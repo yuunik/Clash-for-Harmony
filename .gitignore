@@ -1,0 +1,10 @@
+.idea/
+.hvigor/
+.npm/
+build/
+node_modules/
+oh_modules/
+*.iml
+local.properties
+.DS_Store
+.cxx/
