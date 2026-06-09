@@ -1,0 +1,3 @@
+rootProject.name = 'Clash for Android'
+
+include 'app'

@@ -1,0 +1,8 @@
+package kotlin.jvm.functions;
+
+import kotlin.Function;
+
+/* JADX INFO: loaded from: classes.dex */
+public interface Function6 extends Function {
+    Object invoke(Object obj, Object obj2, Object obj3, Object obj4, Object obj5, Integer num);
+}
