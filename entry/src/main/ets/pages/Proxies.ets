@@ -1,10 +1,16 @@
+interface ProxyNode {
+  name: string;
+  ping: number;
+  type: string;
+}
+
 @Component
 export struct Proxies {
   @State groups: string[] = ["PROXY", "DIRECT", "REJECT", "Auto"];
   @State currentGroup: number = 0;
   
   // Dummy node data
-  @State nodes: any[] = [
+  @State nodes: ProxyNode[] = [
     { name: "Node 1 - HK", ping: 45, type: "ss" },
     { name: "Node 2 - SG", ping: 120, type: "vmess" },
     { name: "Node 3 - JP", ping: 80, type: "trojan" },
@@ -45,7 +51,7 @@ export struct Proxies {
 
       // Nodes Grid/List
       List({ space: 12 }) {
-        ForEach(this.nodes, (node: any) => {
+        ForEach(this.nodes, (node: ProxyNode) => {
           ListItem() {
             Row() {
               Column({ space: 4 }) {

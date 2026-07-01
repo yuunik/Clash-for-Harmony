@@ -1,11 +1,5 @@
 {
   "src": [
-    "pages/Index",
-    "pages/Dashboard",
-    "pages/Logs",
-    "pages/ProfileEditor",
-    "pages/Profiles",
-    "pages/Proxies",
-    "pages/Settings"
+    "pages/Index"
   ]
 }

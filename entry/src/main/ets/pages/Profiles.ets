@@ -1,3 +1,7 @@
+interface ProfileParam {
+  name: string;
+}
+
 @Component
 export struct Profiles {
   @Consume('navPathStack') pageStack: NavPathStack;
@@ -41,7 +45,7 @@ export struct Profiles {
               Image($r('sys.media.ohos_ic_public_edit'))
                 .width(24).height(24).fillColor('#1698CE')
                 .onClick(() => {
-                  this.pageStack.pushPathByName("ProfileEditor", { name: item });
+                  this.pageStack.pushPathByName("ProfileEditor", { name: item } as ProfileParam);
                 })
             }
             .width('90%')

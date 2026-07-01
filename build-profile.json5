@@ -8,7 +8,8 @@
         "compatibleSdkVersion": 23,
         "targetSdkVersion": 23
       }
-    ]
+    ],
+    "signingConfigs": []
   },
   "modules": [
     {

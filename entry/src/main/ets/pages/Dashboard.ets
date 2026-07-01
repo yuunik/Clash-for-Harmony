@@ -12,6 +12,12 @@ import {
   Mode
 } from '@ohos/mpchart';
 
+interface TrafficEvent {
+  type: string;
+  up: number;
+  down: number;
+}
+
 @Component
 export struct Dashboard {
   @State isVpnRunning: boolean = false;
@@ -90,16 +96,20 @@ export struct Dashboard {
     // Register NAPI callback for traffic events
     clashNative.registerCallback((eventJson: string) => {
       try {
-        let event = JSON.parse(eventJson);
+        let event: TrafficEvent = JSON.parse(eventJson) as TrafficEvent;
         if (event.type === "traffic") {
           this.updateChart(event.up, event.down);
         }
-      } catch(e) {}
+      } catch (e) {
+        console.error('Parse error: ' + (e as Error).message);
+      }
     });
 
     vpnExtension.startVpnExtensionAbility(want).then(() => {
       this.isVpnRunning = true;
-    }).catch((error) => {});
+    }).catch((error: Error) => {
+      console.error('Start VPN failed: ' + error.message);
+    });
   }
 
   private stopVpn() {
@@ -112,7 +122,9 @@ export struct Dashboard {
     vpnExtension.stopVpnExtensionAbility(want).then(() => {
       this.isVpnRunning = false;
       clashNative.stopVpn(); // Manually stop native mock thread
-    }).catch((error) => {});
+    }).catch((error: Error) => {
+      console.error('Stop VPN failed: ' + error.message);
+    });
   }
 
   build() {
