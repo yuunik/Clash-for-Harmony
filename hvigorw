@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+DIRNAME=`dirname "$0"`
+APP_HOME=`cd "$DIRNAME" && pwd`
+WRAPPER_MODULE_PATH="$APP_HOME/hvigor/hvigor-wrapper.js"
+NODE_EXE="node"
+exec "$NODE_EXE" "$WRAPPER_MODULE_PATH" "$@"

@@ -1,6 +1,5 @@
-import vpnExtension from '@ohos.net.vpnExtension';
-import Want from '@ohos.app.ability.Want';
-import common from '@ohos.app.ability.common';
+import { vpnExtension } from '@kit.NetworkKit';
+import { Want, common } from '@kit.AbilityKit';
 import clashNative from 'libclash.so';
 import {
   LineChart,

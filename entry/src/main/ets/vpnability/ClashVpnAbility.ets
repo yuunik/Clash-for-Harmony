@@ -1,5 +1,5 @@
-import VpnExtensionAbility from '@ohos.app.ability.VpnExtensionAbility';
-import vpnExtension from '@ohos.net.vpnExtension';
+import { VpnExtensionAbility } from '@kit.AbilityKit';
+import { vpnExtension } from '@kit.NetworkKit';
 import clashNative from 'libclash.so';
 
 export default class ClashVpnAbility extends VpnExtensionAbility {
