@@ -1,0 +1,153 @@
+import { preferences } from '@kit.ArkData';
+import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+
+/**
+ * Persistent app settings, mirroring the Android app's `Property` /
+ * `StoreProvider` pair (app.colorMode, app.launchMode, main.destination...).
+ */
+export class Preferences {
+  private static instance: Preferences = new Preferences();
+
+  private store: preferences.Preferences | null = null;
+  private context: common.UIAbilityContext | null = null;
+
+  static get(): Preferences {
+    return Preferences.instance;
+  }
+
+  async init(context: common.UIAbilityContext): Promise<void> {
+    this.context = context;
+    try {
+      this.store = await preferences.getPreferences(context, 'clash_settings');
+    } catch (error) {
+      const err = error as BusinessError;
+      console.error(`Failed to open preferences: ${err.code} ${err.message}`);
+      this.store = null;
+    }
+  }
+
+  private async ensure(): Promise<preferences.Preferences | null> {
+    if (this.store !== null) {
+      return this.store;
+    }
+    if (this.context !== null) {
+      await this.init(this.context);
+    }
+    return this.store;
+  }
+
+  async getString(key: string, fallback: string): Promise<string> {
+    const store = await this.ensure();
+    if (store === null) {
+      return fallback;
+    }
+    try {
+      const value = await store.get(key, fallback);
+      return value as string;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  async putString(key: string, value: string): Promise<void> {
+    const store = await this.ensure();
+    if (store === null) {
+      return;
+    }
+    try {
+      await store.put(key, value);
+      await store.flush();
+    } catch (error) {
+      console.warn(`Failed to save ${key}`);
+    }
+  }
+
+  async getBoolean(key: string, fallback: boolean): Promise<boolean> {
+    const store = await this.ensure();
+    if (store === null) {
+      return fallback;
+    }
+    try {
+      const value = await store.get(key, fallback);
+      return value as boolean;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  async putBoolean(key: string, value: boolean): Promise<void> {
+    const store = await this.ensure();
+    if (store === null) {
+      return;
+    }
+    try {
+      await store.put(key, value);
+      await store.flush();
+    } catch (error) {
+      console.warn(`Failed to save ${key}`);
+    }
+  }
+
+  async getNumber(key: string, fallback: number): Promise<number> {
+    const store = await this.ensure();
+    if (store === null) {
+      return fallback;
+    }
+    try {
+      const value = await store.get(key, fallback);
+      return value as number;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  async putNumber(key: string, value: number): Promise<void> {
+    const store = await this.ensure();
+    if (store === null) {
+      return;
+    }
+    try {
+      await store.put(key, value);
+      await store.flush();
+    } catch (error) {
+      console.warn(`Failed to save ${key}`);
+    }
+  }
+
+  async getStringSet(key: string): Promise<string[]> {
+    const store = await this.ensure();
+    if (store === null) {
+      return [];
+    }
+    try {
+      const value = await store.get(key, ['default']);
+      return value as string[];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async putStringSet(key: string, value: string[]): Promise<void> {
+    const store = await this.ensure();
+    if (store === null) {
+      return;
+    }
+    try {
+      await store.put(key, value);
+      await store.flush();
+    } catch (error) {
+      console.warn(`Failed to save ${key}`);
+    }
+  }
+}
+
+/** Keys matching the Android app's preference keys. */
+export class PreferenceKeys {
+  static readonly COLOR_MODE: string = 'app.colorMode';
+  static readonly LAUNCH_MODE: string = 'app.launchMode';
+  static readonly DESTINATION: string = 'main.destination';
+  static readonly VISIBLE_GROUPS: string = 'main.visibleGroups';
+  static readonly PROXY_OFFSET: string = 'main.proxyOffset';
+  static readonly AUTO_START: string = 'app.autoStart';
+}

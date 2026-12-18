@@ -1,0 +1,1716 @@
+{
+  "string": [
+    {
+      "name": "i18n_app_name",
+      "value": "Clash"
+    },
+    {
+      "name": "i18n_app_name_debug",
+      "value": "Clash (Debugging)"
+    },
+    {
+      "name": "i18n_components_bug_report_create",
+      "value": "创建 BugReport"
+    },
+    {
+      "name": "i18n_components_bug_report_create_without_encrypt",
+      "value": "创建 BugReport (不加密)"
+    },
+    {
+      "name": "i18n_components_bug_report_saving",
+      "value": "保存中"
+    },
+    {
+      "name": "i18n_components_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_components_file_editor_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "i18n_components_file_editor_commit",
+      "value": "提交"
+    },
+    {
+      "name": "i18n_components_file_editor_edit_file",
+      "value": "编辑文件"
+    },
+    {
+      "name": "i18n_components_file_editor_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_components_file_editor_open",
+      "value": "打开"
+    },
+    {
+      "name": "i18n_components_file_editor_path_tips",
+      "value": "* 文件在 %1$s。"
+    },
+    {
+      "name": "i18n_components_file_editor_view_file",
+      "value": "查看文件"
+    },
+    {
+      "name": "i18n_components_file_picker_title",
+      "value": "选择文件"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_configuration",
+      "value": "Clash 配置"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_proxy_provider",
+      "value": "Clash 代理的外部引用"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_rule_provider",
+      "value": "Clash 规则的外部引用"
+    },
+    {
+      "name": "i18n_components_packages_picker_app_uninstalled",
+      "value": "%1$s (已卸载)"
+    },
+    {
+      "name": "i18n_components_packages_picker_apps",
+      "value": "应用列表"
+    },
+    {
+      "name": "i18n_components_packages_picker_enabled",
+      "value": "已启用"
+    },
+    {
+      "name": "i18n_components_packages_picker_search",
+      "value": "搜索"
+    },
+    {
+      "name": "i18n_components_packages_picker_system_apps",
+      "value": "系统应用"
+    },
+    {
+      "name": "i18n_components_popups_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "i18n_components_popups_error",
+      "value": "错误"
+    },
+    {
+      "name": "i18n_components_popups_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_notification_channels_profile_result",
+      "value": "配置更新结果"
+    },
+    {
+      "name": "i18n_notification_channels_status",
+      "value": "Clash 状态"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_content",
+      "value": "%1$s。"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_title",
+      "value": "%1$s 更新失败"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_content",
+      "value": "配置 %1$s 更新成功。"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_title",
+      "value": "%1$s 已更新"
+    },
+    {
+      "name": "i18n_notification_notifications_state_content",
+      "value": "%1$s↑ %2$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_large_content",
+      "value": "直连: %1$s↑ %2$s↓\\n代理: %3$s↑ %4$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_no_profile",
+      "value": "无配置文件"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_idle",
+      "value": "空闲"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_updating_profile",
+      "value": "更新 %1$d 个配置文件"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_using_listeners",
+      "value": "使用 %1$d 个监听器"
+    },
+    {
+      "name": "i18n_notification_notifications_state_title",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_notifier_items_close_app",
+      "value": "退出 App"
+    },
+    {
+      "name": "i18n_notifier_items_hide_app",
+      "value": "隐藏 App"
+    },
+    {
+      "name": "i18n_notifier_items_show_app",
+      "value": "显示 App"
+    },
+    {
+      "name": "i18n_overview_errors_start_listener",
+      "value": "无法启动监听器 %1$s: %2$s"
+    },
+    {
+      "name": "i18n_overview_general_modes_direct",
+      "value": "直连"
+    },
+    {
+      "name": "i18n_overview_general_modes_global",
+      "value": "全局"
+    },
+    {
+      "name": "i18n_overview_general_modes_rule",
+      "value": "规则"
+    },
+    {
+      "name": "i18n_overview_general_modes_script",
+      "value": "脚本"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_disabled",
+      "value": "已禁用"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_enabled",
+      "value": "已启用"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_unsupported",
+      "value": "不支持"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_address",
+      "value": "地址"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_authenticate",
+      "value": "认证"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_auto_route",
+      "value": "自动路由"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_boost",
+      "value": "增强"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_dns_hijack",
+      "value": "DNS 劫持"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_fake_ip",
+      "value": "FakeIP"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_hosts",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_ipv6",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_listen_at",
+      "value": "监听在"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_secret",
+      "value": "密钥"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_system_proxy",
+      "value": "系统代理"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_udp",
+      "value": "UDP"
+    },
+    {
+      "name": "i18n_overview_listeners_toasts_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "i18n_overview_listeners_types_dns",
+      "value": "DNS 服务器"
+    },
+    {
+      "name": "i18n_overview_listeners_types_external_controller",
+      "value": "外部控制"
+    },
+    {
+      "name": "i18n_overview_listeners_types_http_and_socks5",
+      "value": "HTTP 与 Socks5"
+    },
+    {
+      "name": "i18n_overview_listeners_types_redirect",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_overview_listeners_types_system_proxy",
+      "value": "系统代理"
+    },
+    {
+      "name": "i18n_overview_listeners_types_transport_proxy",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_types_tun",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn_changed",
+      "value": "VPN (已变更)"
+    },
+    {
+      "name": "i18n_overview_logo_description",
+      "value": "Clash Logo"
+    },
+    {
+      "name": "i18n_overview_name",
+      "value": "概览"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_clear_statistics",
+      "value": "清除统计信息"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_manage_providers",
+      "value": "管理外部引用"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_connected",
+      "value": "已连接"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_downloaded",
+      "value": "直连下载"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_uploaded",
+      "value": "直连上传"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_downloaded",
+      "value": "代理下载"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_uploaded",
+      "value": "代理上传"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_relayed",
+      "value": "已转发"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_no_provider",
+      "value": "没有外部引用"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_title",
+      "value": "外部引用"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update",
+      "value": "更新"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_proxy_failed",
+      "value": "更新代理引用 %1$s 失败: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_rule_failed",
+      "value": "更新规则引用 %1$s 失败: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_updated_at",
+      "value": "更新与 %1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_error",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_idle",
+      "value": "没有监听器被启用。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_loading",
+      "value": "载入 Core 状态中..."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_no_profile",
+      "value": "没有激活的配置文件。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_running",
+      "value": "正在使用 %1$s。"
+    },
+    {
+      "name": "i18n_overview_status_tips_idle",
+      "value": "激活任意监听器以转发流量。"
+    },
+    {
+      "name": "i18n_overview_status_tips_no_profile",
+      "value": "激活一个配置文件以转发流量。"
+    },
+    {
+      "name": "i18n_overview_status_types_error",
+      "value": "错误"
+    },
+    {
+      "name": "i18n_overview_status_types_idle",
+      "value": "空闲"
+    },
+    {
+      "name": "i18n_overview_status_types_loading",
+      "value": "载入中"
+    },
+    {
+      "name": "i18n_overview_status_types_no_profile",
+      "value": "无配置文件"
+    },
+    {
+      "name": "i18n_overview_status_types_running",
+      "value": "运行中"
+    },
+    {
+      "name": "i18n_overview_traffic_direct",
+      "value": "直连"
+    },
+    {
+      "name": "i18n_overview_traffic_proxy",
+      "value": "代理"
+    },
+    {
+      "name": "i18n_profiles_create_profile_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "i18n_profiles_create_profile_error",
+      "value": "错误"
+    },
+    {
+      "name": "i18n_profiles_create_profile_file",
+      "value": "文件"
+    },
+    {
+      "name": "i18n_profiles_create_profile_link",
+      "value": "链接"
+    },
+    {
+      "name": "i18n_profiles_create_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_create_profile_open",
+      "value": "打开..."
+    },
+    {
+      "name": "i18n_profiles_create_profile_pick",
+      "value": "选择"
+    },
+    {
+      "name": "i18n_profiles_create_profile_select_profile_type",
+      "value": "选择配置类型。"
+    },
+    {
+      "name": "i18n_profiles_create_profile_submit",
+      "value": "提交"
+    },
+    {
+      "name": "i18n_profiles_create_profile_title",
+      "value": "创建配置"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local",
+      "value": "本地"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local_note",
+      "value": "* 本地类型需要您上传一个 Clash 配置。"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote",
+      "value": "远程"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote_note",
+      "value": "* 远程类型需要您提供一个 Clash 配置的链接。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr",
+      "value": "Cron 表达式"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr_note",
+      "value": "* 需要一个 Cron 表达式。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_daily",
+      "value": "每日"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_disabled",
+      "value": "已禁用"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_expression",
+      "value": "表达式"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval",
+      "value": "固定间隔"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval_note",
+      "value": "* 需要一个持续时间表达式，例如 1h15m30s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_title",
+      "value": "自动更新"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_weekly",
+      "value": "每周"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_commit",
+      "value": "提交"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_download_resource",
+      "value": "下载资源: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_store",
+      "value": "保存配置: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_update_config",
+      "value": "上传配置: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_upload_file",
+      "value": "上传文件: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_name",
+      "value": "名称"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open",
+      "value": "打开"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_description",
+      "value": "编辑 Clash 配置文件。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_title",
+      "value": "编辑配置文件"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_description",
+      "value": "查看 Clash 配置文件。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_title",
+      "value": "查看配置文件"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_no_requires",
+      "value": "代理类型，无需上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_required",
+      "value": "代理类型，需要上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_uploaded",
+      "value": "代理类型，已上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_no_requires",
+      "value": "规则类型，无需上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_required",
+      "value": "规则类型，需要上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_uploaded",
+      "value": "规则类型，已上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_n",
+      "value": "%1$d 个配置文件需要上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_none",
+      "value": "无外部引用。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_one",
+      "value": "一个配置文件需要上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_zero",
+      "value": "所有外部引用已上传。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_title",
+      "value": "外部引用"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_remote_url",
+      "value": "远程链接"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_save",
+      "value": "保存"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_download_resource",
+      "value": "下载资源"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_downloading_resource",
+      "value": "正在从远程服务下载资源..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_fetching_providers",
+      "value": "下载外部引用 (%1$d/%2$d)..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_save_profile",
+      "value": "保存配置"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_update_configuration",
+      "value": "更新配置"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_updating_configuration",
+      "value": "更新配置文件..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_upload_resource",
+      "value": "上传资源"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_uploading_resource",
+      "value": "上传资源至 Clash Core ..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_verifying_configuration",
+      "value": "验证配置文件..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_title",
+      "value": "编辑配置"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_description",
+      "value": "从链接更新 Clash 配置文件。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_title",
+      "value": "更新配置"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload",
+      "value": "上传"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_description",
+      "value": "从本地上传 Clash 配置文件。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_title",
+      "value": "上传配置文件"
+    },
+    {
+      "name": "i18n_profiles_more",
+      "value": "更多"
+    },
+    {
+      "name": "i18n_profiles_name",
+      "value": "配置"
+    },
+    {
+      "name": "i18n_profiles_new_profile",
+      "value": "新配置"
+    },
+    {
+      "name": "i18n_profiles_options_delete",
+      "value": "删除"
+    },
+    {
+      "name": "i18n_profiles_options_edit",
+      "value": "编辑"
+    },
+    {
+      "name": "i18n_profiles_options_title",
+      "value": "选项"
+    },
+    {
+      "name": "i18n_profiles_options_update",
+      "value": "更新"
+    },
+    {
+      "name": "i18n_profiles_status_errors_delete",
+      "value": "无法删除: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_status_errors_select",
+      "value": "无法选择: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_status_errors_update",
+      "value": "无法更新配置 %1$s: %2$s。"
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_message",
+      "value": "正在更新配置 %1$s..."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_title",
+      "value": "更新配置"
+    },
+    {
+      "name": "i18n_profiles_updated_at_local",
+      "value": "%1$s (本地)"
+    },
+    {
+      "name": "i18n_profiles_updated_at_remote",
+      "value": "%1$s (远程)"
+    },
+    {
+      "name": "i18n_proxy_group_header_open_groups_list",
+      "value": "打开代理组列表"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_invisible",
+      "value": "设置不可见"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_visible",
+      "value": "设置可见"
+    },
+    {
+      "name": "i18n_proxy_group_header_url_test",
+      "value": "延迟测试"
+    },
+    {
+      "name": "i18n_proxy_group_header_with_now",
+      "value": "%1$s > %2$s"
+    },
+    {
+      "name": "i18n_proxy_group_header_without_now",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_proxy_name",
+      "value": "代理"
+    },
+    {
+      "name": "i18n_proxy_no_group",
+      "value": "无代理组"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_delay",
+      "value": "%1$dms(%2$dms)"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_url_test",
+      "value": "延迟测试"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_error",
+      "value": "无法设置自动启动: %1$s"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_name",
+      "value": "自动启动"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_disabled",
+      "value": "不允许 App 在系统启动时自动启动。"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_enabled",
+      "value": "允许 App 在系统启动时自动启动。"
+    },
+    {
+      "name": "i18n_settings_app_app_name",
+      "value": "App"
+    },
+    {
+      "name": "i18n_settings_app_ui_name",
+      "value": "UI"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_desc",
+      "value": "跟随系统的 UI 模式。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_name",
+      "value": "跟随系统"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_desc",
+      "value": "总是使用暗色模式。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_name",
+      "value": "暗色"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_desc",
+      "value": "总是使用亮色模式。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_name",
+      "value": "亮色"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_name",
+      "value": "UI 模式"
+    },
+    {
+      "name": "i18n_settings_categories_items_app",
+      "value": "App"
+    },
+    {
+      "name": "i18n_settings_categories_items_help",
+      "value": "帮助"
+    },
+    {
+      "name": "i18n_settings_categories_items_inbounds",
+      "value": "入站"
+    },
+    {
+      "name": "i18n_settings_categories_items_network",
+      "value": "网络"
+    },
+    {
+      "name": "i18n_settings_categories_items_profiles",
+      "value": "配置"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_desc",
+      "value": "在普通用户下运行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_name",
+      "value": "基础模式"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_desc",
+      "value": "在 RunAs 中运行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_name",
+      "value": "特权模式"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_desc",
+      "value": "在 Shizuku 中运行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_name",
+      "value": "特权模式"
+    },
+    {
+      "name": "i18n_settings_errors_install_run_as",
+      "value": "无法安装 RunAs: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_set_listener_cfg",
+      "value": "无法设置监听器设置: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_uninstall_run_as",
+      "value": "无法卸载 RunAs: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_fakeip",
+      "value": "无法更新 FakeIP 设置: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_hosts",
+      "value": "无法更新 Hosts: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_interface",
+      "value": "无法更新接口设置: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_profiles",
+      "value": "无法更新配置设置: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_resolver",
+      "value": "无法更新 DNS 解析器设置: %1$s"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_summary",
+      "value": "打开 BugReport 工具。"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_settings_help_tools_name",
+      "value": "工具"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_disable",
+      "value": "在 DNS 响应中筛除 IPv6 地址。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_enable",
+      "value": "不在 DNS 相应中筛除 IPv6 地址。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_summary",
+      "value": "监听在 %1$s。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_name",
+      "value": "DNS 服务器"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_disable",
+      "value": "不响应在 Hosts 中的地址。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_enable",
+      "value": "响应在 Hosts 中的地址。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_title",
+      "value": "使用 Hosts"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_summary",
+      "value": "监听在 %1$s。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_name",
+      "value": "外部控制"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate",
+      "value": "生成随机密钥"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate_summary",
+      "value": "使用随机生成的密钥。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_none",
+      "value": "允许任何客户端访问。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_some",
+      "value": "使用 Bearer Token 认证客户端。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_title",
+      "value": "密钥"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_summary",
+      "value": "监听在 %1$s。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_name",
+      "value": "HTTP 与 Socks5"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_password",
+      "value": "密码"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_none",
+      "value": "无需认证。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_some",
+      "value": "使用 %1$d 个用户进行认证。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_title",
+      "value": "用户"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_username",
+      "value": "用户名"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_summary",
+      "value": "监听在 %1$s。"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_name",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_host",
+      "value": "域名"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_none",
+      "value": "不排除任何域名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_some",
+      "value": "排除 %1$d 个域名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_title",
+      "value": "排除"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_summary",
+      "value": "监听在 %1$s:0。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_name",
+      "value": "系统代理"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_summary",
+      "value": "监听在 %1$s。"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_title",
+      "value": "监听地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_name",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_disable",
+      "value": "不插入任何路由。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_enabled",
+      "value": "自动设置 TUN 作为默认路由。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_title",
+      "value": "自动设置路由"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_disable",
+      "value": "不允许 TUN 增强 TCP 性能。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_enabled",
+      "value": "允许 TUN 增强 TCP 性能。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_title",
+      "value": "增强"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_summary",
+      "value": "设置 %1$s 作为 TUN 接口的地址。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_title",
+      "value": "设备地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_disable",
+      "value": "不劫持任何 DNS 查询。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_enabled",
+      "value": "劫持所有的 UDP 和 TCP 的 DNS 查询。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_title",
+      "value": "DNS 劫持"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_name",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_all",
+      "value": "允许所有"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_packages",
+      "value": "允许特定应用"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_disallow_packages",
+      "value": "不允许特定应用"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_all",
+      "value": "允许所有应用使用 VPN。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_packages",
+      "value": "仅仅允许在应用列表中的应用使用 VPN。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_disallow_packages",
+      "value": "不允许在应用列表中的应用使用 VPN。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_title",
+      "value": "访问控制模式"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_duplicated",
+      "value": "该应用已在列表中。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_empty",
+      "value": "未找到应用。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_failed",
+      "value": "无法获取已安装应用列表。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_hint",
+      "value": "输入应用的包名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_not_found",
+      "value": "未安装应用 %1。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_self",
+      "value": "本应用始终包含在内。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_title",
+      "value": "选择应用"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_summary",
+      "value": "访问控制应用列表包含 %1$d 个包。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_title",
+      "value": "访问控制应用列表"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_disable",
+      "value": "仅处理指向默认 DNS 服务器的 DNS 流量。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_enable",
+      "value": "处理所有通过 VPN 的 DNS 流量。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_title",
+      "value": "DNS 劫持"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_name",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_as_default",
+      "value": "默认路由"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_exclude_private",
+      "value": "排除私网地址"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_none",
+      "value": "无"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_as_default",
+      "value": "插入默认路由到路由表。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_exclude_private",
+      "value": "插入除了私网地址的网段到路由表。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_none",
+      "value": "不插入任何路由到路由表。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_title",
+      "value": "路由模式"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_domain",
+      "value": "域名"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n",
+      "value": "在系统代理中排除 %1$d 个域名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one",
+      "value": "在系统代理中排除一个域名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero",
+      "value": "不在系统代理中排除任何域名。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_title",
+      "value": "系统代理排除"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_disable",
+      "value": "不为 VpnService 附加系统代理。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_enable",
+      "value": "为 VpnService 附加系统代理。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_title",
+      "value": "系统代理"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_features",
+      "value": "- 开箱即用。\\n- 自动配置的系统代理。\\n- 手动配置的 HTTP/Socks5/Redirect 代理。\\n- 有限的进程规则支持。"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_name",
+      "value": "基础模式"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_summary",
+      "value": "使用普通用户运行。"
+    },
+    {
+      "name": "i18n_settings_launching_manage",
+      "value": "管理"
+    },
+    {
+      "name": "i18n_settings_launching_name",
+      "value": "启动模式"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_foss",
+      "value": "- 需要 RunAs。\\n- 自动配置的系统代理。\\n- 手动配置的 HTTP/Socks5/Redirect 代理。\\n- 完全的进程规则支持。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_premium",
+      "value": "- 需要 RunAs。\\n- 自动配置的 TUN 和系统代理。\\n- 手动配置的 HTTP/Socks5/Redirect 代理。\\n- 完全的进程规则支持。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_desc",
+      "value": "RunAs 是一个内建的权限提升工具。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_install",
+      "value": "安装"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_installed",
+      "value": "安装状态: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_uninstall",
+      "value": "卸载"
+    },
+    {
+      "name": "i18n_settings_launching_runas_name",
+      "value": "RunAs 模式"
+    },
+    {
+      "name": "i18n_settings_launching_runas_summary",
+      "value": "在 RunAs 中运行。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_foss",
+      "value": "- 需要 Shizuku 或 Sui。\\n- 需要 Root。\\n- 自动配置的系统代理。\\n- 手动配置的 HTTP/Socks5/Redirect 代理。\\n- 完全的进程规则支持。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_premium",
+      "value": "- 需要 Shizuku 或者 Sui。\\n- 需要 Root。\\n- 自动配置的 TUN 和系统代理。\\n- 手动配置的 HTTP/Socks5/Redirect 代理。\\n- 完全的进程规则支持。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_desc",
+      "value": "Shizuku/Sui 是一个方便的特权访问框架。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_granted",
+      "value": "未授权"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_root",
+      "value": "不是 Root"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_running",
+      "value": "不在运行"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_request",
+      "value": "请求授权"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_state",
+      "value": "状态: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_unsupported_version",
+      "value": "不支持的版本"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_name",
+      "value": "Shizuku 模式"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_summary",
+      "value": "在 Shizuku 中运行。"
+    },
+    {
+      "name": "i18n_settings_launching_switch",
+      "value": "切换"
+    },
+    {
+      "name": "i18n_settings_name",
+      "value": "设置"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_disable",
+      "value": "仅返回上游 DNS 的结果。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_enable",
+      "value": "返回 FakeIP 以获取原始目的地址。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_title",
+      "value": "启用"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_host",
+      "value": "Host"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_none",
+      "value": "总是返回 FakeIP。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_some",
+      "value": "不返回 FakeIP 如果匹配 %1$d 个域名。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_title",
+      "value": "过滤器"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_name",
+      "value": "Fake IP"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_summary",
+      "value": "返回在 %1$s 网段内的 FakeIP。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_title",
+      "value": "网段"
+    },
+    {
+      "name": "i18n_settings_network_hosts_address",
+      "value": "地址"
+    },
+    {
+      "name": "i18n_settings_network_hosts_hostname",
+      "value": "主机名"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_none",
+      "value": "没有任何静态地址映射。"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_some",
+      "value": "首先查找 %1$d 个静态地址。"
+    },
+    {
+      "name": "i18n_settings_network_hosts_title",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_disable",
+      "value": "使用系统默认的接口。"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_enable",
+      "value": "自动检测接口以转发流量。"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_title",
+      "value": "自动检测接口"
+    },
+    {
+      "name": "i18n_settings_network_iface_name",
+      "value": "接口"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_none",
+      "value": "使用系统默认的接口。"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_some",
+      "value": "使用接口 %1$s 以转发流量。"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_title",
+      "value": "静态接口"
+    },
+    {
+      "name": "i18n_settings_network_nameservers_server",
+      "value": "服务"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_disable",
+      "value": "仅使用 IPv4。"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_enable",
+      "value": "为连接启动双栈。"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_network_outbound_name",
+      "value": "出口"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_summary",
+      "value": "使用 %1$d 个服务器解析 DoT/DoH 的域名。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_title",
+      "value": "Bootstrap 服务器"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_none",
+      "value": "使用默认 GeoIP 代码。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_some",
+      "value": "为 Fallback 使用 GeoIP 代码 %1$s。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_title",
+      "value": "Fallback GeoIP 代码"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_disable",
+      "value": "不为 Fallback 使用 GeoIP 匹配。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_enable",
+      "value": "使用 Fallback 如果记录匹配 GeoIP。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_title",
+      "value": "Fallback GeoIP"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_host",
+      "value": "Host"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_none",
+      "value": "不为 Fallback 使用域名匹配。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_some",
+      "value": "如果记录匹配 %1$d 个域名则使用 Fallback。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_title",
+      "value": "Fallback 域名"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_cidr",
+      "value": "CIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_none",
+      "value": "不为 Fallback 使用子网匹配。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_some",
+      "value": "如果记录匹配 %1$d 个子网则使用 Fallback。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_title",
+      "value": "Fallback IPCIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_none",
+      "value": "总是使用 Primary 服务器。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_some",
+      "value": "使用 %1$d 个服务器如果记录命中过滤器。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_title",
+      "value": "Fallback 服务器"
+    },
+    {
+      "name": "i18n_settings_network_resolver_name",
+      "value": "DNS 解析器"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_summary",
+      "value": "首先使用 %1$d 个服务器。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_title",
+      "value": "Primary 服务器"
+    },
+    {
+      "name": "i18n_settings_preference_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "i18n_settings_preference_delete",
+      "value": "删除"
+    },
+    {
+      "name": "i18n_settings_preference_done",
+      "value": "完成"
+    },
+    {
+      "name": "i18n_settings_preference_new_item",
+      "value": "新项目"
+    },
+    {
+      "name": "i18n_settings_preference_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_preference_value",
+      "value": "值"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_disable",
+      "value": "不使用代理下载配置。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_enable",
+      "value": "使用代理下载配置。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_title",
+      "value": "使用代理下载"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_none",
+      "value": "在配置更新失败时不自动重试。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_some",
+      "value": "在配置更新失败时自动重试 %1$d 次。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_title",
+      "value": "最大重试次数"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_name",
+      "value": "更新器"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_disable",
+      "value": "不在配置文件更新失败时发送通知。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_enable",
+      "value": "在配置文件更新失败时发送通知。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_title",
+      "value": "在失败时通知"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_disable",
+      "value": "不在配置文件更新成功时发送通知。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_enable",
+      "value": "在配置文件更新成功时发送通知。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_title",
+      "value": "在成功时通知"
+    },
+    {
+      "name": "i18n_settings_select_category",
+      "value": "选择一个类别"
+    },
+    {
+      "name": "i18n_startup_core_status_dead",
+      "value": "Clash 已死亡"
+    },
+    {
+      "name": "i18n_startup_core_status_initializing",
+      "value": "Clash 正在初始化"
+    },
+    {
+      "name": "i18n_startup_core_status_message",
+      "value": "消息: %1$s"
+    },
+    {
+      "name": "i18n_startup_core_status_open_bug_report",
+      "value": "打开 BugReport"
+    },
+    {
+      "name": "i18n_startup_core_status_reset_launch_mode",
+      "value": "重置启动模式"
+    },
+    {
+      "name": "i18n_startup_core_status_run_privileged_failed",
+      "value": "以特权运行失败."
+    },
+    {
+      "name": "i18n_startup_core_status_start_failed",
+      "value": "Clash 启动失败"
+    },
+    {
+      "name": "i18n_startup_fatal_error",
+      "value": "致命错误"
+    },
+    {
+      "name": "i18n_startup_running_on_unsupported_os",
+      "value": "在不支持的操作系统上运行。\\n\\n受支持的桌面环境:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\n消息:\\n%1$s"
+    },
+    {
+      "name": "i18n_unit_bytes",
+      "value": "Bytes"
+    },
+    {
+      "name": "i18n_unit_bytes_ps",
+      "value": "Bytes/s"
+    },
+    {
+      "name": "i18n_unit_gib",
+      "value": "GiB"
+    },
+    {
+      "name": "i18n_unit_gib_ps",
+      "value": "GiB/s"
+    },
+    {
+      "name": "i18n_unit_hour",
+      "value": "h"
+    },
+    {
+      "name": "i18n_unit_kib",
+      "value": "KiB"
+    },
+    {
+      "name": "i18n_unit_kib_ps",
+      "value": "KiB/s"
+    },
+    {
+      "name": "i18n_unit_mib",
+      "value": "MiB"
+    },
+    {
+      "name": "i18n_unit_mib_ps",
+      "value": "MiB/s"
+    },
+    {
+      "name": "i18n_unit_min",
+      "value": "m"
+    },
+    {
+      "name": "i18n_unit_sec",
+      "value": "s"
+    },
+    {
+      "name": "i18n_unit_tib",
+      "value": "TiB"
+    },
+    {
+      "name": "i18n_unit_tib_ps",
+      "value": "TiB/s"
+    },
+    {
+      "name": "i18n_window_close",
+      "value": "关闭"
+    }
+  ]
+}

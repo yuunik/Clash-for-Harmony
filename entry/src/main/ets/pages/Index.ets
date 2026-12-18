@@ -1,63 +1,135 @@
-import { Dashboard } from './Dashboard';
+import { HdsNavigation, HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
+import { common } from '@kit.AbilityKit';
+import { CoreService } from '../service/CoreService';
+import { Preferences, PreferenceKeys } from '../common/Preferences';
+import { Overview } from './Overview';
 import { Profiles } from './Profiles';
-import { Proxies } from './Proxies';
-import { Logs } from './Logs';
+import { Proxy } from './Proxies';
 import { Settings } from './Settings';
-import { ProfileEditor } from './ProfileEditor';
+import { Theme } from '../common/Theme';
 
+enum Destination {
+  OVERVIEW = 0,
+  PROFILES = 1,
+  PROXY = 2,
+  SETTINGS = 3
+}
+
+/**
+ * Root shell: an HDS navigation container hosting a floating HDS tab bar.
+ *
+ * The tab bar uses the immersive light sense (沉浸光感) material effect, which
+ * requires:
+ *   - targetSdkVersion >= 26.0.0 (see build-profile.json5)
+ *   - application level switch `ohos.arkui.UIMaterial.state` = enable
+ *     (see module.json5)
+ *   - barOverlap(true) + vertical(false) + barPosition(BarPosition.End)
+ */
 @Entry
 @Component
 struct Index {
-  @Provide('navPathStack') pageStack: NavPathStack = new NavPathStack();
-  @State currentIndex: number = 0;
-  private tabsController: TabsController = new TabsController();
+  @State private currentIndex: number = Destination.OVERVIEW;
+  @State private materialSupported: boolean = false;
 
-  @Builder TabBuilder(title: string, targetIndex: number, iconName: string) {
-    Column() {
-      // Typically an image/icon would be here, simulating with Text for scaffold
-      Text(iconName)
-        .fontSize(20)
-        .fontColor(this.currentIndex === targetIndex ? '#1698CE' : '#6B6B6B')
-      Text(title)
-        .fontColor(this.currentIndex === targetIndex ? '#1698CE' : '#6B6B6B')
-        .fontSize(12)
-        .fontWeight(this.currentIndex === targetIndex ? 500 : 400)
-    }
-    .width('100%')
-    .height(56)
-    .justifyContent(FlexAlign.Center)
-    .onClick(() => {
-      this.currentIndex = targetIndex;
-      this.tabsController.changeIndex(this.currentIndex);
-    })
+  private controller: HdsTabsController = new HdsTabsController();
+  private scroller: Scroller = new Scroller();
+  private core: CoreService = CoreService.get();
+  private prefs: Preferences = Preferences.get();
+
+  aboutToAppear(): void {
+    this.materialSupported = this.checkMaterialSupport();
+    this.restoreDestination();
   }
 
-  @Builder PagesMap(name: string) {
-    if (name === "ProfileEditor") {
-      ProfileEditor()
+  /**
+   * The immersive material only takes effect on devices that support it and
+   * expose one of the system material types.
+   */
+  private checkMaterialSupport(): boolean {
+    try {
+      const types = hdsMaterial.getSystemMaterialTypes();
+      return types !== undefined && types.length > 0;
+    } catch (error) {
+      return false;
     }
+  }
+
+  private async restoreDestination(): Promise<void> {
+    try {
+      const saved = await this.prefs.getString(PreferenceKeys.DESTINATION, '0');
+      const index = parseInt(saved);
+      if (!isNaN(index) && index >= 0 && index <= 3) {
+        this.currentIndex = index;
+        this.controller.changeIndex(index);
+      }
+    } catch (error) {
+      // Keep the default destination.
+    }
+  }
+
+  private onTabChange(index: number): void {
+    this.currentIndex = index;
+    this.prefs.putString(PreferenceKeys.DESTINATION, `${index}`);
   }
 
   build() {
-    Navigation(this.pageStack) {
-      Tabs({ barPosition: BarPosition.End, controller: this.tabsController }) {
-        TabContent() { Dashboard() }.tabBar(this.TabBuilder('Dashboard', 0, '🏠'))
-        TabContent() { Proxies() }.tabBar(this.TabBuilder('Proxies', 1, '🌐'))
-        TabContent() { Profiles() }.tabBar(this.TabBuilder('Profiles', 2, '📄'))
-        TabContent() { Logs() }.tabBar(this.TabBuilder('Logs', 3, '📋'))
-        TabContent() { Settings() }.tabBar(this.TabBuilder('Settings', 4, '⚙️'))
+    HdsNavigation() {
+      HdsTabs({ controller: this.controller }) {
+        TabContent() {
+          Overview()
+        }
+        .tabBar(new BottomTabBarStyle($r('app.media.ic_overview'),
+          $r('app.string.i18n_overview_name')))
+
+        TabContent() {
+          Profiles()
+        }
+        .tabBar(new BottomTabBarStyle($r('app.media.ic_profiles'),
+          $r('app.string.i18n_profiles_name')))
+
+        TabContent() {
+          Proxy()
+        }
+        .tabBar(new BottomTabBarStyle($r('app.media.ic_proxy'),
+          $r('app.string.i18n_proxy_name')))
+
+        TabContent() {
+          Settings()
+        }
+        .tabBar(new BottomTabBarStyle($r('app.media.ic_settings'),
+          $r('app.string.i18n_settings_name')))
       }
+      .barPosition(BarPosition.End)
       .vertical(false)
-      .barHeight(60)
-      .scrollable(false)
-      .onChange((index: number) => {
-        this.currentIndex = index;
+      // The floating style only takes effect when barOverlap is true,
+      // vertical is false and barPosition is BarPosition.End.
+      .barOverlap(true)
+      .barFloatingStyle({
+        barBottomMargin: 12,
+        barSideMargin: 16,
+        barWidth: {
+          smallWidth: 280,
+          mediumWidth: 320,
+          largeWidth: 380
+        },
+        gradientMask: {
+          maskColor: '#66FFFFFF',
+          maskHeight: 120
+        },
+        // Immersive light sense for the floating tab bar.
+        systemMaterialEffect: {
+          materialType: hdsMaterial.MaterialType.ADAPTIVE,
+          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+        }
       })
-      .backgroundColor('#f5f5f5')
+      .onChange((index: number) => {
+        this.onTabChange(index);
+      })
     }
-    .navDestination(this.PagesMap)
     .hideTitleBar(true)
-    .hideNavBar(true) // We hide the native Nav bar because we use Tabs
+    .hideBackButton(true)
     .mode(NavigationMode.Stack)
+    .backgroundColor(Theme.SURFACE)
+    .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.BOTTOM])
   }
 }

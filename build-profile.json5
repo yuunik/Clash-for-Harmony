@@ -1,15 +1,44 @@
 {
   "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\Zhou\\.ohos\\config\\default_Clash-for-Harmony_HbkKplpmimF1Ou-rD33mrDTbs_c_goCDq583GwVsrTY=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BBC1640D0415B700016F612077A6F413042CAEF0BF4A48D453FDE6283CECA95AE0E98E4DAB55672",
+          "profile": "C:\\Users\\Zhou\\.ohos\\config\\default_Clash-for-Harmony_HbkKplpmimF1Ou-rD33mrDTbs_c_goCDq583GwVsrTY=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Zhou\\.ohos\\config\\default_Clash-for-Harmony_HbkKplpmimF1Ou-rD33mrDTbs_c_goCDq583GwVsrTY=.p12",
+          "storePassword": "0000001BC153C430EF1ED34CA03509B3AA7F93D1172154B4DECC94B3AE4EEB3EB26F055C1D74347B9409BE"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        "compileSdkVersion": 23,
-        "compatibleSdkVersion": 23,
-        "targetSdkVersion": 23
+        "compileSdkVersion": "26.0.1",
+        "compatibleSdkVersion": "26.0.0",
+        "targetSdkVersion": "26.0.0",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
       }
     ],
-    "signingConfigs": []
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
   },
   "modules": [
     {

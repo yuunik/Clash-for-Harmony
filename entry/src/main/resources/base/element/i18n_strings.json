@@ -1,0 +1,1716 @@
+{
+  "string": [
+    {
+      "name": "i18n_app_name",
+      "value": "Clash"
+    },
+    {
+      "name": "i18n_app_name_debug",
+      "value": "Clash (Debugging)"
+    },
+    {
+      "name": "i18n_components_bug_report_create",
+      "value": "Create BugReport"
+    },
+    {
+      "name": "i18n_components_bug_report_create_without_encrypt",
+      "value": "Create BugReport (without Encrypt)"
+    },
+    {
+      "name": "i18n_components_bug_report_saving",
+      "value": "Saving"
+    },
+    {
+      "name": "i18n_components_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_components_file_editor_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "i18n_components_file_editor_commit",
+      "value": "Commit"
+    },
+    {
+      "name": "i18n_components_file_editor_edit_file",
+      "value": "Edit File"
+    },
+    {
+      "name": "i18n_components_file_editor_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_components_file_editor_open",
+      "value": "Open"
+    },
+    {
+      "name": "i18n_components_file_editor_path_tips",
+      "value": "* File also available at %1$s."
+    },
+    {
+      "name": "i18n_components_file_editor_view_file",
+      "value": "View File"
+    },
+    {
+      "name": "i18n_components_file_picker_title",
+      "value": "Pick File"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_configuration",
+      "value": "Clash Configuration"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_proxy_provider",
+      "value": "Clash Proxy Provider"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_rule_provider",
+      "value": "Clash Rule Provider"
+    },
+    {
+      "name": "i18n_components_packages_picker_app_uninstalled",
+      "value": "%1$s (Uninstalled)"
+    },
+    {
+      "name": "i18n_components_packages_picker_apps",
+      "value": "Apps"
+    },
+    {
+      "name": "i18n_components_packages_picker_enabled",
+      "value": "Enabled"
+    },
+    {
+      "name": "i18n_components_packages_picker_search",
+      "value": "Search"
+    },
+    {
+      "name": "i18n_components_packages_picker_system_apps",
+      "value": "System Apps"
+    },
+    {
+      "name": "i18n_components_popups_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "i18n_components_popups_error",
+      "value": "Error"
+    },
+    {
+      "name": "i18n_components_popups_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_notification_channels_profile_result",
+      "value": "Profile Update Results"
+    },
+    {
+      "name": "i18n_notification_channels_status",
+      "value": "Clash Status"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_content",
+      "value": "%1$s."
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_title",
+      "value": "%1$s Update Failed"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_content",
+      "value": "Profile %1$s update completed."
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_title",
+      "value": "%1$s Updated"
+    },
+    {
+      "name": "i18n_notification_notifications_state_content",
+      "value": "%1$s↑ %2$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_large_content",
+      "value": "Direct: %1$s↑ %2$s↓\\nProxy: %3$s↑ %4$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_no_profile",
+      "value": "No Profile"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_idle",
+      "value": "Idle"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_updating_profile",
+      "value": "Updating %1$d Profiles"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_using_listeners",
+      "value": "Using %1$d Listeners"
+    },
+    {
+      "name": "i18n_notification_notifications_state_title",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_notifier_items_close_app",
+      "value": "Quit App"
+    },
+    {
+      "name": "i18n_notifier_items_hide_app",
+      "value": "Hide App"
+    },
+    {
+      "name": "i18n_notifier_items_show_app",
+      "value": "Show App"
+    },
+    {
+      "name": "i18n_overview_errors_start_listener",
+      "value": "Unable to start listener %1$s: %2$s"
+    },
+    {
+      "name": "i18n_overview_general_modes_direct",
+      "value": "Direct"
+    },
+    {
+      "name": "i18n_overview_general_modes_global",
+      "value": "Global"
+    },
+    {
+      "name": "i18n_overview_general_modes_rule",
+      "value": "Rule"
+    },
+    {
+      "name": "i18n_overview_general_modes_script",
+      "value": "Script"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_disabled",
+      "value": "Disabled"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_enabled",
+      "value": "Enabled"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_unsupported",
+      "value": "Unsupported"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_address",
+      "value": "Address"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_authenticate",
+      "value": "Authenticate"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_auto_route",
+      "value": "Auto Route"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_boost",
+      "value": "Boost"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_dns_hijack",
+      "value": "DNS Hijack"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_fake_ip",
+      "value": "FakeIP"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_hosts",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_ipv6",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_listen_at",
+      "value": "Listen At"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_secret",
+      "value": "Secret"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_system_proxy",
+      "value": "System Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_udp",
+      "value": "UDP"
+    },
+    {
+      "name": "i18n_overview_listeners_toasts_copied",
+      "value": "Copied"
+    },
+    {
+      "name": "i18n_overview_listeners_types_dns",
+      "value": "DNS Server"
+    },
+    {
+      "name": "i18n_overview_listeners_types_external_controller",
+      "value": "External Controller"
+    },
+    {
+      "name": "i18n_overview_listeners_types_http_and_socks5",
+      "value": "HTTP and Socks5"
+    },
+    {
+      "name": "i18n_overview_listeners_types_redirect",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_overview_listeners_types_system_proxy",
+      "value": "System Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_types_transport_proxy",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_types_tun",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn_changed",
+      "value": "VPN (Changed)"
+    },
+    {
+      "name": "i18n_overview_logo_description",
+      "value": "Clash Logo"
+    },
+    {
+      "name": "i18n_overview_name",
+      "value": "Overview"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_clear_statistics",
+      "value": "Clear Statistics"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_manage_providers",
+      "value": "Manage Providers"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_downloaded",
+      "value": "Direct Downloaded"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_uploaded",
+      "value": "Direct Uploaded"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_downloaded",
+      "value": "Proxy Downloaded"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_uploaded",
+      "value": "Proxy Uploaded"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_relayed",
+      "value": "Relayed"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_no_provider",
+      "value": "No Provider"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_title",
+      "value": "Providers"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update",
+      "value": "Update"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_proxy_failed",
+      "value": "Update proxy provider %1$s failed: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_rule_failed",
+      "value": "Update rule provider %1$s failed: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_updated_at",
+      "value": "Updated at %1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_error",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_idle",
+      "value": "No listener enabled."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_loading",
+      "value": "Loading core status..."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_no_profile",
+      "value": "No active profile loaded."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_running",
+      "value": "Using %1$s."
+    },
+    {
+      "name": "i18n_overview_status_tips_idle",
+      "value": "Active any listener to forward traffic."
+    },
+    {
+      "name": "i18n_overview_status_tips_no_profile",
+      "value": "Active a profile to forward traffic."
+    },
+    {
+      "name": "i18n_overview_status_types_error",
+      "value": "Error"
+    },
+    {
+      "name": "i18n_overview_status_types_idle",
+      "value": "Idle"
+    },
+    {
+      "name": "i18n_overview_status_types_loading",
+      "value": "Loading"
+    },
+    {
+      "name": "i18n_overview_status_types_no_profile",
+      "value": "No Profile"
+    },
+    {
+      "name": "i18n_overview_status_types_running",
+      "value": "Running"
+    },
+    {
+      "name": "i18n_overview_traffic_direct",
+      "value": "Direct"
+    },
+    {
+      "name": "i18n_overview_traffic_proxy",
+      "value": "Proxy"
+    },
+    {
+      "name": "i18n_profiles_create_profile_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "i18n_profiles_create_profile_error",
+      "value": "Error"
+    },
+    {
+      "name": "i18n_profiles_create_profile_file",
+      "value": "File"
+    },
+    {
+      "name": "i18n_profiles_create_profile_link",
+      "value": "Link"
+    },
+    {
+      "name": "i18n_profiles_create_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_create_profile_open",
+      "value": "Open..."
+    },
+    {
+      "name": "i18n_profiles_create_profile_pick",
+      "value": "Pick"
+    },
+    {
+      "name": "i18n_profiles_create_profile_select_profile_type",
+      "value": "Select type of profile."
+    },
+    {
+      "name": "i18n_profiles_create_profile_submit",
+      "value": "Submit"
+    },
+    {
+      "name": "i18n_profiles_create_profile_title",
+      "value": "Create Profile"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local",
+      "value": "Local"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local_note",
+      "value": "* Local type requires you upload a clash configuration."
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote",
+      "value": "Remote"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote_note",
+      "value": "* Remote type requires you provide link to a clash configuration."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr",
+      "value": "Cron Expression"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr_note",
+      "value": "* Need a cron expression."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_daily",
+      "value": "Daily"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_disabled",
+      "value": "Disabled"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_expression",
+      "value": "Expression"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval",
+      "value": "Fixed Interval"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval_note",
+      "value": "* Need a duration expr, eg. 1h15m30s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_title",
+      "value": "Auto Update"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_weekly",
+      "value": "Weekly"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_commit",
+      "value": "Commit"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_download_resource",
+      "value": "Download resource: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_store",
+      "value": "Save profile: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_update_config",
+      "value": "Update configuration: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_upload_file",
+      "value": "Upload file: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_name",
+      "value": "Name"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open",
+      "value": "Open"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_description",
+      "value": "Edit clash configuration."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_title",
+      "value": "Edit Configuration"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_description",
+      "value": "View clash configuration."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_title",
+      "value": "View Configuration"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_no_requires",
+      "value": "Proxy, no upload requires."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_required",
+      "value": "Proxy, upload required."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_uploaded",
+      "value": "Proxy, uploaded."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_no_requires",
+      "value": "Rule, no upload requires."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_required",
+      "value": "Rule, upload required."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_uploaded",
+      "value": "Rule, uploaded."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_n",
+      "value": "%1$d providers require upload."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_none",
+      "value": "No provider."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_one",
+      "value": "one provider requires upload."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_zero",
+      "value": "All providers uploaded."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_title",
+      "value": "Providers"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_remote_url",
+      "value": "Remote URL"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_save",
+      "value": "Save"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_download_resource",
+      "value": "Download Resource"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_downloading_resource",
+      "value": "Downloading resource from remote server..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_fetching_providers",
+      "value": "Fetching providers (%1$d/%2$d)..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_save_profile",
+      "value": "Save Profile"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_update_configuration",
+      "value": "Update Configuration"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_updating_configuration",
+      "value": "Updating configuration..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_upload_resource",
+      "value": "Upload Resource"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_uploading_resource",
+      "value": "Uploading resource to clash core..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_verifying_configuration",
+      "value": "Verifying configuration..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_title",
+      "value": "Edit Profile"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_description",
+      "value": "Update clash configuration from update link."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_title",
+      "value": "Update Config"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload",
+      "value": "Upload"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_description",
+      "value": "Upload clash configuration from local file."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_title",
+      "value": "Upload Config"
+    },
+    {
+      "name": "i18n_profiles_more",
+      "value": "More"
+    },
+    {
+      "name": "i18n_profiles_name",
+      "value": "Profiles"
+    },
+    {
+      "name": "i18n_profiles_new_profile",
+      "value": "New Profile"
+    },
+    {
+      "name": "i18n_profiles_options_delete",
+      "value": "Delete"
+    },
+    {
+      "name": "i18n_profiles_options_edit",
+      "value": "Edit"
+    },
+    {
+      "name": "i18n_profiles_options_title",
+      "value": "Options"
+    },
+    {
+      "name": "i18n_profiles_options_update",
+      "value": "Update"
+    },
+    {
+      "name": "i18n_profiles_status_errors_delete",
+      "value": "Unable to delete profile: %1$s."
+    },
+    {
+      "name": "i18n_profiles_status_errors_select",
+      "value": "Unable to select: %1$s."
+    },
+    {
+      "name": "i18n_profiles_status_errors_update",
+      "value": "Unable to update profile %1$s: %2$s."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_message",
+      "value": "Updating profile %1$s..."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_title",
+      "value": "Update Profile"
+    },
+    {
+      "name": "i18n_profiles_updated_at_local",
+      "value": "%1$s (Local)"
+    },
+    {
+      "name": "i18n_profiles_updated_at_remote",
+      "value": "%1$s (Remote)"
+    },
+    {
+      "name": "i18n_proxy_group_header_open_groups_list",
+      "value": "Open groups list"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_invisible",
+      "value": "Set invisible"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_visible",
+      "value": "Set visible"
+    },
+    {
+      "name": "i18n_proxy_group_header_url_test",
+      "value": "Url Test"
+    },
+    {
+      "name": "i18n_proxy_group_header_with_now",
+      "value": "%1$s > %2$s"
+    },
+    {
+      "name": "i18n_proxy_group_header_without_now",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_proxy_name",
+      "value": "Proxy"
+    },
+    {
+      "name": "i18n_proxy_no_group",
+      "value": "No Group"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_delay",
+      "value": "%1$dms(%2$dms)"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_url_test",
+      "value": "Url Test"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_error",
+      "value": "Unable set auto start: %1$s"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_name",
+      "value": "Auto Start"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_disabled",
+      "value": "Disallow app auto start on boot."
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_enabled",
+      "value": "Allow app auto start on boot."
+    },
+    {
+      "name": "i18n_settings_app_app_name",
+      "value": "App"
+    },
+    {
+      "name": "i18n_settings_app_ui_name",
+      "value": "UI"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_desc",
+      "value": "Use ui mode follow system."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_name",
+      "value": "Follow System"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_desc",
+      "value": "Always use dark mode."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_name",
+      "value": "Dark"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_desc",
+      "value": "Always use light mode."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_name",
+      "value": "Light"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_name",
+      "value": "UI Mode"
+    },
+    {
+      "name": "i18n_settings_categories_items_app",
+      "value": "App"
+    },
+    {
+      "name": "i18n_settings_categories_items_help",
+      "value": "Help"
+    },
+    {
+      "name": "i18n_settings_categories_items_inbounds",
+      "value": "Inbounds"
+    },
+    {
+      "name": "i18n_settings_categories_items_network",
+      "value": "Network"
+    },
+    {
+      "name": "i18n_settings_categories_items_profiles",
+      "value": "Profiles"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_desc",
+      "value": "Running as normal user."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_name",
+      "value": "Basic"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_desc",
+      "value": "Running in RunAs."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_name",
+      "value": "Privileged"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_desc",
+      "value": "Running in Shizuku."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_name",
+      "value": "Privileged"
+    },
+    {
+      "name": "i18n_settings_errors_install_run_as",
+      "value": "Unable to install RunAs: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_set_listener_cfg",
+      "value": "Unable to set listener configuration: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_uninstall_run_as",
+      "value": "Unable to uninstall RunAs: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_fakeip",
+      "value": "Unable to update fake ip configuration: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_hosts",
+      "value": "Unable to update hosts: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_interface",
+      "value": "Unable to update interface configuration: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_profiles",
+      "value": "Unable to update profiles configuration: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_resolver",
+      "value": "Unable to update resolver configuration: %1$s"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_summary",
+      "value": "Open BugReport tool."
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_settings_help_tools_name",
+      "value": "Tools"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_disable",
+      "value": "Filter out ipv6 address in dns respond."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_enable",
+      "value": "Not filter out ipv6 address in dns respond."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_summary",
+      "value": "Listen at %1$s."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_name",
+      "value": "DNS Server"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_disable",
+      "value": "Not respond address in hosts."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_enable",
+      "value": "Respond address in hosts."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_title",
+      "value": "Use Hosts"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_summary",
+      "value": "Listen at %1$s."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_name",
+      "value": "External Controller"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate",
+      "value": "Generate Random Secret"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate_summary",
+      "value": "Use a randomly generated secret."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_none",
+      "value": "Allow any client."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_some",
+      "value": "Authenticate clients with bearer token."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_title",
+      "value": "Secret"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_summary",
+      "value": "Listen at %1$s."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_name",
+      "value": "HTTP and Socks5"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_password",
+      "value": "Password"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_none",
+      "value": "No authenticate required."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_some",
+      "value": "Authenticate with %1$d users."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_title",
+      "value": "Users"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_username",
+      "value": "Username"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_summary",
+      "value": "Listen at %1$s."
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_name",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_host",
+      "value": "Host"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_none",
+      "value": "Not exclude any host."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_some",
+      "value": "Exclude %1$d hosts."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_title",
+      "value": "Excludes"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_summary",
+      "value": "Listen at %1$s:0."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_name",
+      "value": "System Proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_summary",
+      "value": "Listen at %1$s."
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_title",
+      "value": "Listen Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_name",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_disable",
+      "value": "Not insert any route to route table."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_enabled",
+      "value": "Auto insert tun as default gateway to route table."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_title",
+      "value": "Auto Route"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_disable",
+      "value": "Disallow enhance TUN TCP performance."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_enabled",
+      "value": "Allow enhance TUN TCP performance."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_title",
+      "value": "Boost"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_summary",
+      "value": "Set %1$s as tun interface address."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_title",
+      "value": "Device Address"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_disable",
+      "value": "Not hijack any dns query."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_enabled",
+      "value": "Hijack all udp/tcp dns query through tun device."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_title",
+      "value": "DNS Hijack"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_name",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_all",
+      "value": "Allow All"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_packages",
+      "value": "Allow Packages"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_disallow_packages",
+      "value": "Disallow Packages"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_all",
+      "value": "Allow all apps use VPN."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_packages",
+      "value": "Only allow apps in packages list use VPN."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_disallow_packages",
+      "value": "Disallow apps in packages list use VPN."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_title",
+      "value": "Access Control Mode"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_duplicated",
+      "value": "The application is already in the list."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_empty",
+      "value": "No application found."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_failed",
+      "value": "Unable to list the installed applications."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_hint",
+      "value": "Enter the bundle name of an application."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_not_found",
+      "value": "The application %1 is not installed."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_self",
+      "value": "This application is always included."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_title",
+      "value": "Select Applications"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_summary",
+      "value": "Access control packages list has %1$d packages."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_title",
+      "value": "Access Control Packages"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_disable",
+      "value": "Handle dns traffic to default dns server only."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_enable",
+      "value": "Handle all dns traffic through VPN."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_title",
+      "value": "DNS Hijack"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_name",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_as_default",
+      "value": "As Default"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_exclude_private",
+      "value": "Exclude Private"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_none",
+      "value": "None"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_as_default",
+      "value": "Insert default route to route table."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_exclude_private",
+      "value": "Insert routes that exclude private subnet to route table."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_none",
+      "value": "Not insert any route to route table."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_title",
+      "value": "Route Mode"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_domain",
+      "value": "Domain"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n",
+      "value": "Exclude %1$d hosts in system proxy."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one",
+      "value": "Exclude a host in system proxy."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero",
+      "value": "Not exclude any host in system proxy."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_title",
+      "value": "System Proxy Excludes"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_disable",
+      "value": "Not attach system proxy to VpnService."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_enable",
+      "value": "Attach system proxy to VpnService."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_title",
+      "value": "System Proxy"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_features",
+      "value": "- Out of the box.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Limited process rules support."
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_name",
+      "value": "Basic Mode"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_summary",
+      "value": "Running as normal user."
+    },
+    {
+      "name": "i18n_settings_launching_manage",
+      "value": "Manage"
+    },
+    {
+      "name": "i18n_settings_launching_name",
+      "value": "Launching"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_foss",
+      "value": "- RunAs required.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_premium",
+      "value": "- RunAs required.\\n- Auto configured TUN and System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_desc",
+      "value": "RunAs is a built-in privileged permission elevator."
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_install",
+      "value": "Install"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_installed",
+      "value": "Installed: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_uninstall",
+      "value": "Uninstall"
+    },
+    {
+      "name": "i18n_settings_launching_runas_name",
+      "value": "RunAs Mode"
+    },
+    {
+      "name": "i18n_settings_launching_runas_summary",
+      "value": "Running in RunAs."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_foss",
+      "value": "- Shizuku or Sui required.\\n- Root required.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_premium",
+      "value": "- Shizuku or Sui required.\\n- Root required.\\n- Auto configured TUN and System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_desc",
+      "value": "Shizuku/Sui is a framework allow app access root convenient."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_granted",
+      "value": "Not Granted"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_root",
+      "value": "Not Root"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_running",
+      "value": "Not Running"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_request",
+      "value": "Request"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_state",
+      "value": "State: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_unsupported_version",
+      "value": "Unsupported Version"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_name",
+      "value": "Shizuku Mode"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_summary",
+      "value": "Running in Shizuku."
+    },
+    {
+      "name": "i18n_settings_launching_switch",
+      "value": "Switch"
+    },
+    {
+      "name": "i18n_settings_name",
+      "value": "Settings"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_disable",
+      "value": "Respond just upstream returned."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_enable",
+      "value": "Respond fake-ip to retrieve destination host."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_title",
+      "value": "Enabled"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_host",
+      "value": "Host"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_none",
+      "value": "Always respond fake-ip."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_some",
+      "value": "Respond real-ip if matched %1$d hosts."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_title",
+      "value": "Filter"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_name",
+      "value": "Fake IP"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_summary",
+      "value": "Return fake-ip in range %1$s."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_title",
+      "value": "Range"
+    },
+    {
+      "name": "i18n_settings_network_hosts_address",
+      "value": "Address"
+    },
+    {
+      "name": "i18n_settings_network_hosts_hostname",
+      "value": "Hostname"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_none",
+      "value": "No any static address mapping."
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_some",
+      "value": "Find %1$d static addresses first."
+    },
+    {
+      "name": "i18n_settings_network_hosts_title",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_disable",
+      "value": "Use default outbound interface."
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_enable",
+      "value": "Auto detect default interface to forward traffic."
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_title",
+      "value": "Auto Detect Interface"
+    },
+    {
+      "name": "i18n_settings_network_iface_name",
+      "value": "Interface"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_none",
+      "value": "Use default outbound interface."
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_some",
+      "value": "Use interface %1$s to forward traffic."
+    },
+    {
+      "name": "i18n_settings_network_iface_static_title",
+      "value": "Static Interface"
+    },
+    {
+      "name": "i18n_settings_network_nameservers_server",
+      "value": "Server"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_disable",
+      "value": "Dial IPv4 only for connections."
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_enable",
+      "value": "Dial dual stack for connections."
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_network_outbound_name",
+      "value": "Outbound"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_summary",
+      "value": "Use %1$d servers to resolve DoT/DoH domains."
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_title",
+      "value": "Bootstrap NameServers"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_none",
+      "value": "Use default geoip code for fallback."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_some",
+      "value": "Use geoip code %1$s for fallback."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_title",
+      "value": "Fallback Geoip Code"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_disable",
+      "value": "Not use fallback by geoip matching."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_enable",
+      "value": "Use fallback if record match geoip code."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_title",
+      "value": "Fallback GeoIP"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_host",
+      "value": "Host"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_none",
+      "value": "Not use fallback by host matching."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_some",
+      "value": "Use fallback if address match %1$d hosts."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_title",
+      "value": "Fallback Hosts"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_cidr",
+      "value": "CIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_none",
+      "value": "Not use fallback by subnets matching."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_some",
+      "value": "Use fallback if address match %1$d subnets."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_title",
+      "value": "Fallback IPCIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_none",
+      "value": "Always use primary servers."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_some",
+      "value": "Use %1$d server if record match filter."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_title",
+      "value": "Fallback NameServers"
+    },
+    {
+      "name": "i18n_settings_network_resolver_name",
+      "value": "Resolver"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_summary",
+      "value": "Use %1$d servers first."
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_title",
+      "value": "Primary NameServers"
+    },
+    {
+      "name": "i18n_settings_preference_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "i18n_settings_preference_delete",
+      "value": "Delete"
+    },
+    {
+      "name": "i18n_settings_preference_done",
+      "value": "Done"
+    },
+    {
+      "name": "i18n_settings_preference_new_item",
+      "value": "New Item"
+    },
+    {
+      "name": "i18n_settings_preference_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_preference_value",
+      "value": "Value"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_disable",
+      "value": "Not use proxy to download profile."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_enable",
+      "value": "Use proxy to download profile."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_title",
+      "value": "Download with Proxy"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_none",
+      "value": "Not auto retry when profile update failed."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_some",
+      "value": "Auto retry %1$d times when profile update failed."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_title",
+      "value": "Max Retry Count"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_name",
+      "value": "Updater"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_disable",
+      "value": "Send notification when profile update failed."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_enable",
+      "value": "Send notification when profile update failed."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_title",
+      "value": "Notify on Failure"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_disable",
+      "value": "Not send notification when profile updated."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_enable",
+      "value": "Send notification when profile updated."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_title",
+      "value": "Notify on Success"
+    },
+    {
+      "name": "i18n_settings_select_category",
+      "value": "Select a category"
+    },
+    {
+      "name": "i18n_startup_core_status_dead",
+      "value": "Clash Dead"
+    },
+    {
+      "name": "i18n_startup_core_status_initializing",
+      "value": "Clash Initializing"
+    },
+    {
+      "name": "i18n_startup_core_status_message",
+      "value": "Message: %1$s"
+    },
+    {
+      "name": "i18n_startup_core_status_open_bug_report",
+      "value": "Open BugReport"
+    },
+    {
+      "name": "i18n_startup_core_status_reset_launch_mode",
+      "value": "Reset Launch Mode"
+    },
+    {
+      "name": "i18n_startup_core_status_run_privileged_failed",
+      "value": "Run privileged failed."
+    },
+    {
+      "name": "i18n_startup_core_status_start_failed",
+      "value": "Clash Start Failed"
+    },
+    {
+      "name": "i18n_startup_fatal_error",
+      "value": "Fatal Error"
+    },
+    {
+      "name": "i18n_startup_running_on_unsupported_os",
+      "value": "Running on unsupported OS.\\n\\nSupported Desktop Environment:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\nMessage:\\n%1$s"
+    },
+    {
+      "name": "i18n_unit_bytes",
+      "value": "Bytes"
+    },
+    {
+      "name": "i18n_unit_bytes_ps",
+      "value": "Bytes/s"
+    },
+    {
+      "name": "i18n_unit_gib",
+      "value": "GiB"
+    },
+    {
+      "name": "i18n_unit_gib_ps",
+      "value": "GiB/s"
+    },
+    {
+      "name": "i18n_unit_hour",
+      "value": "h"
+    },
+    {
+      "name": "i18n_unit_kib",
+      "value": "KiB"
+    },
+    {
+      "name": "i18n_unit_kib_ps",
+      "value": "KiB/s"
+    },
+    {
+      "name": "i18n_unit_mib",
+      "value": "MiB"
+    },
+    {
+      "name": "i18n_unit_mib_ps",
+      "value": "MiB/s"
+    },
+    {
+      "name": "i18n_unit_min",
+      "value": "m"
+    },
+    {
+      "name": "i18n_unit_sec",
+      "value": "s"
+    },
+    {
+      "name": "i18n_unit_tib",
+      "value": "TiB"
+    },
+    {
+      "name": "i18n_unit_tib_ps",
+      "value": "TiB/s"
+    },
+    {
+      "name": "i18n_window_close",
+      "value": "Close"
+    }
+  ]
+}

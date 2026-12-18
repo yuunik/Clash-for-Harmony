@@ -1,0 +1,410 @@
+import { http, webSocket } from '@kit.NetworkKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import {
+  ClashProxy, ClashProvider, ClashProviderAll, ClashProfile, ClashProfileAll,
+  ClashProfilesConfig, ClashExecutorStatus, ClashGeneralConfig, ClashListener,
+  ClashListenerAll, ClashListenerConfig, ClashConnectionsCount, ClashTransmitBytes,
+  ClashNetworkInterface, ClashNetworkOutbound, ClashResolver, ClashFakeIP, ClashHosts,
+  ClashSessionSpec, ClashSessionResult, ClashSessionProviderAll, ClashSessionAttributes,
+  ClashSessionStoreStatus
+} from '../model/ClashModels';
+
+/**
+ * Thin REST client for the Clash core's local control API.
+ *
+ * The core exposes the same endpoint set that the Android client consumes:
+ *   /general /status /listeners /proxies /providers /profiles /network ...
+ */
+export class ClashApi {
+  private baseUrl: string = '';
+  private secret: string = '';
+
+  configure(host: string, port: number, secret: string): void {
+    this.baseUrl = `http://${host}:${port}`;
+    this.secret = secret;
+  }
+
+  get configured(): boolean {
+    return this.baseUrl.length > 0;
+  }
+
+  private headers(): Record<string, string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json; charset=utf-8' };
+    if (this.secret.length > 0) {
+      headers['Authorization'] = `Bearer ${this.secret}`;
+    }
+    return headers;
+  }
+
+  private async requestRaw(method: http.RequestMethod, path: string, body?: string): Promise<string> {
+    const request = http.createHttp();
+    try {
+      const response = await request.request(`${this.baseUrl}${path}`, {
+        method: method,
+        header: this.headers(),
+        extraData: body,
+        expectDataType: http.HttpDataType.STRING,
+        connectTimeout: 5000,
+        readTimeout: 10000
+      });
+      if (response.responseCode < 200 || response.responseCode >= 300) {
+        throw new Error(`HTTP ${response.responseCode}: ${response.result}`);
+      }
+      return typeof response.result === 'string' ? response.result : JSON.stringify(response.result);
+    } finally {
+      request.destroy();
+    }
+  }
+
+  private async requestJson<T>(method: http.RequestMethod, path: string, body?: string): Promise<T> {
+    const raw = await this.requestRaw(method, path, body);
+    if (raw.length === 0) {
+      throw new Error(`Empty response for ${path}`);
+    }
+    return JSON.parse(raw) as T;
+  }
+
+  private async requestUnit(method: http.RequestMethod, path: string, body?: string): Promise<void> {
+    await this.requestRaw(method, path, body);
+  }
+
+  private static encode(value: string): string {
+    return encodeURIComponent(value);
+  }
+
+  // ---- General / status -------------------------------------------------
+
+  async getGeneral(): Promise<ClashGeneralConfig> {
+    return this.requestJson<ClashGeneralConfig>(http.RequestMethod.GET, '/general');
+  }
+
+  async patchGeneral(mode: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/general', JSON.stringify({ mode: mode }));
+  }
+
+  async getStatus(): Promise<ClashExecutorStatus> {
+    return this.requestJson<ClashExecutorStatus>(http.RequestMethod.GET, '/status');
+  }
+
+  // ---- Listeners --------------------------------------------------------
+
+  async getListeners(): Promise<ClashListener[]> {
+    const all = await this.requestJson<ClashListenerAll>(http.RequestMethod.GET, '/listeners');
+    const result: ClashListener[] = [];
+    const map = all.listeners;
+    if (map) {
+      for (const key of Object.keys(map)) {
+        const listener = map[key];
+        result.push({
+          type: key,
+          enabled: listener.enabled,
+          status: listener.status
+        });
+      }
+    }
+    return result;
+  }
+
+  async setListenerEnabled(type: string, enabled: boolean): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PUT,
+      `/listeners/${ClashApi.encode(type)}/enabled`,
+      JSON.stringify({ enabled: enabled })
+    );
+  }
+
+  async getListenerConfig(type: string): Promise<ClashListenerConfig> {
+    return this.requestJson<ClashListenerConfig>(
+      http.RequestMethod.GET, `/listeners/${ClashApi.encode(type)}/config`);
+  }
+
+  async patchListenerConfig(type: string, config: ClashListenerConfig): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PATCH,
+      `/listeners/${ClashApi.encode(type)}/config`,
+      JSON.stringify(config)
+    );
+  }
+
+  // ---- Proxies ----------------------------------------------------------
+
+  async getProxy(name: string): Promise<ClashProxy> {
+    return this.requestJson<ClashProxy>(http.RequestMethod.GET, `/proxies/${ClashApi.encode(name)}`);
+  }
+
+  async selectProxy(group: string, name: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PUT,
+      `/proxies/${ClashApi.encode(group)}`,
+      JSON.stringify({ name: name })
+    );
+  }
+
+  // ---- Providers --------------------------------------------------------
+
+  async getProxyProviders(): Promise<ClashProvider[]> {
+    const all = await this.requestJson<ClashProviderAll>(http.RequestMethod.GET, '/providers/proxies');
+    return ClashApi.toProviderList(all);
+  }
+
+  async getRuleProviders(): Promise<ClashProvider[]> {
+    const all = await this.requestJson<ClashProviderAll>(http.RequestMethod.GET, '/providers/rules');
+    return ClashApi.toProviderList(all);
+  }
+
+  private static toProviderList(all: ClashProviderAll): ClashProvider[] {
+    const result: ClashProvider[] = [];
+    const map = all.providers;
+    if (map) {
+      for (const key of Object.keys(map)) {
+        result.push(map[key]);
+      }
+    }
+    return result;
+  }
+
+  async updateProxyProvider(name: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PUT, `/providers/proxies/${ClashApi.encode(name)}`);
+  }
+
+  async updateRuleProvider(name: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PUT, `/providers/rules/${ClashApi.encode(name)}`);
+  }
+
+  async testProxyProvider(name: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.GET, `/providers/proxies/${ClashApi.encode(name)}/healthcheck`);
+  }
+
+  async testProviderProxy(provider: string, proxy: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.GET,
+      `/providers/proxies/${ClashApi.encode(provider)}/${ClashApi.encode(proxy)}/healthcheck`
+    );
+  }
+
+  // ---- Profiles ---------------------------------------------------------
+
+  async getProfiles(): Promise<ClashProfile[]> {
+    const all = await this.requestJson<ClashProfileAll>(http.RequestMethod.GET, '/profiles');
+    return all.profiles ?? [];
+  }
+
+  async selectProfile(id: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PUT, `/profiles/${ClashApi.encode(id)}`);
+  }
+
+  async updateProfile(id: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PUT, `/profiles/${ClashApi.encode(id)}`);
+  }
+
+  async deleteProfile(id: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.DELETE, `/profiles/${ClashApi.encode(id)}`);
+  }
+
+  async getProfilesConfig(): Promise<ClashProfilesConfig> {
+    return this.requestJson<ClashProfilesConfig>(http.RequestMethod.GET, '/profiles/config');
+  }
+
+  async patchProfilesConfig(config: ClashProfilesConfig): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/profiles/config', JSON.stringify(config));
+  }
+
+  // ---- Sessions (profile editor scratch space) --------------------------
+
+  async createSession(spec: ClashSessionSpec): Promise<ClashSessionResult> {
+    return this.requestJson<ClashSessionResult>(
+      http.RequestMethod.POST, '/profiles/sessions', JSON.stringify(spec));
+  }
+
+  async deleteSession(id: string): Promise<void> {
+    await this.requestUnit(http.RequestMethod.DELETE, `/profiles/sessions/${ClashApi.encode(id)}`);
+  }
+
+  async getSessionAttributes(id: string): Promise<ClashSessionAttributes> {
+    return this.requestJson<ClashSessionAttributes>(
+      http.RequestMethod.GET, `/profiles/sessions/${ClashApi.encode(id)}/attributes`);
+  }
+
+  async putSessionAttributes(id: string, attributes: ClashSessionAttributes): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PUT,
+      `/profiles/sessions/${ClashApi.encode(id)}/attributes`,
+      JSON.stringify(attributes)
+    );
+  }
+
+  /** Triggers a refresh of the session configuration from its remote link. */
+  async updateSessionConfig(id: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PUT, `/profiles/sessions/${ClashApi.encode(id)}/config`);
+  }
+
+  async getSessionProviders(id: string): Promise<ClashSessionProviderAll> {
+    return this.requestJson<ClashSessionProviderAll>(
+      http.RequestMethod.GET, `/profiles/sessions/${ClashApi.encode(id)}/providers`);
+  }
+
+  async getSessionConfig(id: string): Promise<string> {
+    return this.requestRaw(http.RequestMethod.GET, `/profiles/sessions/${ClashApi.encode(id)}/config`);
+  }
+
+  async putSessionConfig(id: string, content: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.PUT, `/profiles/sessions/${ClashApi.encode(id)}/config`, content);
+  }
+
+  async getSessionProvider(id: string, type: string, name: string): Promise<string> {
+    const kind = type === 'Rule' ? 'rules' : 'proxies';
+    return this.requestRaw(
+      http.RequestMethod.GET,
+      `/profiles/sessions/${ClashApi.encode(id)}/providers/${kind}/${ClashApi.encode(name)}`);
+  }
+
+  async putSessionProvider(id: string, type: string, name: string, content: string): Promise<void> {
+    const kind = type === 'Rule' ? 'rules' : 'proxies';
+    await this.requestUnit(
+      http.RequestMethod.PUT,
+      `/profiles/sessions/${ClashApi.encode(id)}/providers/${kind}/${ClashApi.encode(name)}`,
+      content
+    );
+  }
+
+  /**
+   * Stores the session, turning it into a real profile.
+   *
+   * The reference client opens a WebSocket on `/profiles/sessions/{id}/store`
+   * and consumes a stream of `StoreStatus` frames until the stage turns into
+   * `Completed` (success) or `Failed` (error).
+   */
+  async storeSession(id: string, onProgress?: (status: ClashSessionStoreStatus) => void): Promise<void> {
+    const url = this.websocketUrl(`/profiles/sessions/${ClashApi.encode(id)}/store`);
+    const socket = webSocket.createWebSocket();
+    const header: Record<string, string> = this.headers();
+    return new Promise<void>((resolve, reject) => {
+      let settled = false;
+      const succeed = (): void => {
+        if (!settled) {
+          settled = true;
+          socket.close();
+          resolve();
+        }
+      };
+      const fail = (message: string): void => {
+        if (!settled) {
+          settled = true;
+          socket.close();
+          reject(new Error(message));
+        }
+      };
+      socket.on('open', (): void => {
+        // The core starts streaming the store status right after the handshake.
+      });
+      socket.on('message', (error: BusinessError, data: string | ArrayBuffer): void => {
+        if (error !== undefined && error !== null) {
+          fail(error.message);
+          return;
+        }
+        if (typeof data !== 'string') {
+          return;
+        }
+        try {
+          const status = JSON.parse(data) as ClashSessionStoreStatus;
+          if (status.stage === 'Completed') {
+            succeed();
+            return;
+          }
+          if (status.stage === 'Failed') {
+            fail(status.error ?? 'Unknown');
+            return;
+          }
+          if (onProgress !== undefined) {
+            onProgress(status);
+          }
+        } catch (error) {
+          // Ignore frames that do not carry a store status.
+        }
+      });
+      socket.on('error', (error: BusinessError): void => {
+        fail(error.message);
+      });
+      socket.on('close', (): void => {
+        fail('Connection closed');
+      });
+      socket.connect(url, { header: header })
+        .catch((error: BusinessError) => {
+          fail(error.message);
+        });
+    });
+  }
+
+  /** Builds the WebSocket URL of the core control API. */
+  private websocketUrl(path: string): string {
+    return `ws://${this.baseUrl.replace(/^https?:\/\//, '')}${path}`;
+  }
+
+  // ---- Network ----------------------------------------------------------
+
+  async getInterface(): Promise<ClashNetworkInterface> {
+    return this.requestJson<ClashNetworkInterface>(http.RequestMethod.GET, '/network/interface');
+  }
+
+  async patchInterface(value: ClashNetworkInterface): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/network/interface', JSON.stringify(value));
+  }
+
+  async getOutbound(): Promise<ClashNetworkOutbound> {
+    return this.requestJson<ClashNetworkOutbound>(http.RequestMethod.GET, '/network/outbound');
+  }
+
+  async patchOutbound(value: ClashNetworkOutbound): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/network/outbound', JSON.stringify(value));
+  }
+
+  async getResolver(): Promise<ClashResolver> {
+    return this.requestJson<ClashResolver>(http.RequestMethod.GET, '/network/resolver');
+  }
+
+  async patchResolver(value: ClashResolver): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/network/resolver', JSON.stringify(value));
+  }
+
+  async getFakeIP(): Promise<ClashFakeIP> {
+    return this.requestJson<ClashFakeIP>(http.RequestMethod.GET, '/network/fakeip');
+  }
+
+  async patchFakeIP(value: ClashFakeIP): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/network/fakeip', JSON.stringify(value));
+  }
+
+  async getHosts(): Promise<ClashHosts> {
+    return this.requestJson<ClashHosts>(http.RequestMethod.GET, '/network/hosts');
+  }
+
+  async patchHosts(value: ClashHosts): Promise<void> {
+    await this.requestUnit(http.RequestMethod.PATCH, '/network/hosts', JSON.stringify(value));
+  }
+
+  // ---- Statistics -------------------------------------------------------
+
+  async resetStatistics(): Promise<void> {
+    await this.requestUnit(http.RequestMethod.DELETE, '/connections/count');
+    await this.requestUnit(http.RequestMethod.DELETE, '/bandwidth');
+  }
+
+  /**
+   * Polls the streaming endpoints over plain HTTP.
+   * The Android client uses WebSockets for these; polling keeps the same
+   * payloads while working with cores that only expose the REST surface.
+   */
+  async pollTraffic(): Promise<ClashTransmitBytes> {
+    return this.requestJson<ClashTransmitBytes>(http.RequestMethod.GET, '/traffic');
+  }
+
+  async pollBandwidth(): Promise<ClashTransmitBytes> {
+    return this.requestJson<ClashTransmitBytes>(http.RequestMethod.GET, '/bandwidth');
+  }
+
+  async pollConnectionsCount(): Promise<ClashConnectionsCount> {
+    return this.requestJson<ClashConnectionsCount>(http.RequestMethod.GET, '/connections/count');
+  }
+}

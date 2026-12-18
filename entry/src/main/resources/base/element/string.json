@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "Clash for Harmony"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "Clash proxy client"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "Clash"
     }
   ]
 }

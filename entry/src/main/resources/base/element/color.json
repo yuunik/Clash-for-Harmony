@@ -3,6 +3,66 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "primary",
+      "value": "#3B7DD8"
+    },
+    {
+      "name": "on_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "primary_container",
+      "value": "#D6E3FF"
+    },
+    {
+      "name": "on_primary_container",
+      "value": "#001A41"
+    },
+    {
+      "name": "secondary",
+      "value": "#565E71"
+    },
+    {
+      "name": "secondary_container",
+      "value": "#DAE2F9"
+    },
+    {
+      "name": "on_secondary_container",
+      "value": "#131C2B"
+    },
+    {
+      "name": "surface",
+      "value": "#F9F9FF"
+    },
+    {
+      "name": "surface_container",
+      "value": "#EDEDF4"
+    },
+    {
+      "name": "on_surface",
+      "value": "#1A1B20"
+    },
+    {
+      "name": "on_surface_variant",
+      "value": "#44474F"
+    },
+    {
+      "name": "outline",
+      "value": "#757780"
+    },
+    {
+      "name": "outline_variant",
+      "value": "#C5C6D0"
+    },
+    {
+      "name": "error",
+      "value": "#BA1A1A"
+    },
+    {
+      "name": "success",
+      "value": "#2E7D32"
     }
   ]
 }
