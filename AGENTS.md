@@ -83,6 +83,21 @@ Use the command above unless you have verified the wrapper actually runs.
 - Core or native changes: rebuild through `core_go/build.sh` (Go) or the CMake
   step respectively, and say whether the resulting library was refreshed.
 
+## README and docs
+
+- `README.md` is the public description: feature list, page/settings map, directory
+  layout, build steps, operation guide, and references.
+- After finishing a change, check whether the README is still accurate. Update it in
+  the same change whenever the work alters:
+  - user-visible behavior, pages, tabs, settings categories or controls;
+  - the resource, icon, i18n or color-mode layout;
+  - build requirements, commands, outputs, or native/core wiring;
+  - dependencies, bundle identity, or setup/operation steps.
+- Skip the README for internal refactors, tests, formatting, or fixes that leave
+  the public surface unchanged.
+- Keep the README truthful: describe only controls and states that are actually
+  wired, and record known limitations instead of implying a feature exists.
+
 ## UI must be semantic
 
 Applies to every new or restructured screen:
