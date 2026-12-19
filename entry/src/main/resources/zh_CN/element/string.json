@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Clash for Harmony"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Clash 代理客户端"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Clash"
+    }
+  ]
+}

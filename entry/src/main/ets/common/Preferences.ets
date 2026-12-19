@@ -150,4 +150,5 @@ export class PreferenceKeys {
   static readonly VISIBLE_GROUPS: string = 'main.visibleGroups';
   static readonly PROXY_OFFSET: string = 'main.proxyOffset';
   static readonly AUTO_START: string = 'app.autoStart';
+  static readonly ACTIVE_PROFILE: string = 'main.activeProfile';
 }

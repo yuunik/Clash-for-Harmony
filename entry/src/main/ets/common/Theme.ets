@@ -12,6 +12,7 @@ export class Theme {
   static readonly PRIMARY_CONTAINER: ResourceColor = $r('app.color.primary_container');
   static readonly ON_PRIMARY_CONTAINER: ResourceColor = $r('app.color.on_primary_container');
   static readonly SECONDARY: ResourceColor = $r('app.color.secondary');
+  static readonly ON_SECONDARY: ResourceColor = $r('app.color.on_secondary');
   static readonly SECONDARY_CONTAINER: ResourceColor = $r('app.color.secondary_container');
   static readonly ON_SECONDARY_CONTAINER: ResourceColor = $r('app.color.on_secondary_container');
   static readonly SURFACE: ResourceColor = $r('app.color.surface');
@@ -29,4 +30,17 @@ export class Theme {
 
   /** Standard horizontal page padding, matching the Android preference padding. */
   static readonly PAGE_PADDING: number = 16;
+
+  /**
+   * Colours sampled from the Android reference build.
+   *
+   * The reference client renders the overview page on a very light lavender
+   * surface, uses a pale blue container for the status / mode / listener
+   * cards, a deep blue for the selected mode and the primary actions, and a
+   * slate grey for the notice bar and the proxy empty state.
+   */
+  static readonly NOTICE_BAR: ResourceColor = $r('app.color.secondary');
+  static readonly CHIP_BACKGROUND: ResourceColor = $r('app.color.secondary');
+  static readonly TRAFFIC_LABEL: ResourceColor = $r('app.color.primary');
+  static readonly STATISTICS_CARD: ResourceColor = $r('app.color.surface_container');
 }

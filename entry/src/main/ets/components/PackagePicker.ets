@@ -76,10 +76,9 @@ export struct PackagePicker {
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-      Image($r('app.media.ic_delete'))
-        .width(20)
-        .height(20)
-        .fillColor(Theme.ERROR)
+      SymbolGlyph($r('sys.symbol.trash'))
+        .fontSize(20)
+        .fontColor([Theme.ERROR])
         .onClick(() => {
           this.removePackage(bundleName);
         })

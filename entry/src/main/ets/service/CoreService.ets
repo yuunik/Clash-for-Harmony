@@ -4,6 +4,8 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { Want } from '@kit.AbilityKit';
 import { BUNDLE_NAME, VPN_ABILITY_NAME, CORE_HOST, DEFAULT_CORE_PORT } from '../common/Constants';
 import { ClashApi } from './ClashApi';
+import { LocalCore } from './LocalCore';
+import { CoreApi } from './CoreApi';
 import { CoreSecret } from './CoreSecret';
 import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './VpnPlan';
 import {
@@ -24,7 +26,23 @@ export interface CoreSnapshot {
 export class CoreService {
   private static instance: CoreService = new CoreService();
 
-  readonly api: ClashApi = new ClashApi();
+  private localCore: LocalCore = new LocalCore();
+  private httpApi: ClashApi = new ClashApi();
+  private useHttp: boolean = false;
+
+  /**
+   * Active control surface. The in-process {@link LocalCore} backs the UI
+   * before a real kernel process is attached; once the VPN extension starts
+   * the running kernel's REST controller is used instead.
+   */
+  get api(): CoreApi {
+    return this.useHttp ? this.httpApi : this.localCore;
+  }
+
+  /** Binds the application context to the sandbox-backed local core. */
+  attach(context: common.UIAbilityContext): void {
+    this.localCore.attach(context);
+  }
 
   private running: boolean = false;
   private pollTimer: number = -1;
@@ -95,7 +113,8 @@ export class CoreService {
     // The core protects its control API with a bearer token; the token is
     // generated on the device and shared with the extension ability.
     const secret = await CoreSecret.get();
-    this.api.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
+    this.httpApi.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
+    this.useHttp = true;
     await this.syncVpnPlan();
     this.startPolling();
   }
@@ -117,6 +136,7 @@ export class CoreService {
       console.error(`Failed to stop VPN: ${err.code} ${err.message}`);
     }
     this.running = false;
+    this.useHttp = false;
     this.notifyRunning();
   }
 
@@ -141,27 +161,25 @@ export class CoreService {
 
   /** Pulls the full core state in one pass. */
   async refresh(): Promise<void> {
-    if (!this.api.configured) {
-      return;
-    }
-    const status = await this.api.getStatus();
-    const general = await this.api.getGeneral();
-    const listeners = await this.api.getListeners();
+    const core = this.api;
+    const status = await core.getStatus();
+    const general = await core.getGeneral();
+    const listeners = await core.getListeners();
     let traffic = this.snapshot.traffic;
     let bandwidth = this.snapshot.bandwidth;
     let connections = this.snapshot.connections;
     try {
-      traffic = await this.api.pollTraffic();
+      traffic = await core.pollTraffic();
     } catch (error) {
       // Traffic counters are optional on some cores.
     }
     try {
-      bandwidth = await this.api.pollBandwidth();
+      bandwidth = await core.pollBandwidth();
     } catch (error) {
       // Bandwidth totals are optional on some cores.
     }
     try {
-      connections = await this.api.pollConnectionsCount();
+      connections = await core.pollConnectionsCount();
     } catch (error) {
       // Connection counters are optional on some cores.
     }

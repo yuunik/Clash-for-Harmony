@@ -135,10 +135,9 @@ export struct ProfileCreator {
       .layoutWeight(1)
 
       if (this.createType === type) {
-        Image($r('app.media.ic_check'))
-          .width(20)
-          .height(20)
-          .fillColor(Theme.PRIMARY)
+        SymbolGlyph($r('sys.symbol.checkmark'))
+          .fontSize(20)
+          .fontColor([Theme.PRIMARY])
       }
     }
     .width('100%')

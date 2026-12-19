@@ -103,7 +103,21 @@ export struct Settings {
     } catch (error) {
       // Defaults are already applied.
     }
+    await this.loadProfilesConfig();
     await this.loadNetwork();
+  }
+
+  private async loadProfilesConfig(): Promise<void> {
+    try {
+      const config = await this.core.api.getProfilesConfig();
+      const updater = config.updater;
+      this.updaterWithTunnel = updater.withTunnel;
+      this.updaterNotifySuccess = updater.notify.onSuccess;
+      this.updaterNotifyFailure = updater.notify.onFailure;
+      this.updaterMaxRetryCount = String(updater.maxRetryCount);
+    } catch (error) {
+      // Keep the defaults when the core is unreachable.
+    }
   }
 
   private async loadNetwork(): Promise<void> {
@@ -197,21 +211,86 @@ export struct Settings {
     }
   }
 
+  /**
+   * Verified system symbol for a top level category. The inbounds category has
+   * no matching semantic symbol in the registry, so it keeps its original
+   * image resource (see `CategoryRow`).
+   */
+  private categorySymbol(index: number): Resource {
+    switch (index) {
+      case 1:
+        return $r('sys.symbol.gearshape');
+      case 3:
+        return $r('sys.symbol.folder');
+      case 4:
+        return $r('sys.symbol.wifi');
+      default:
+        return $r('sys.symbol.questionmark_circle');
+    }
+  }
+
+  /**
+   * Launch mode summary card shown on top of the category list.
+   *
+   * The reference client shows the current launch mode with its description
+   * and opens the launching page when the card is tapped.
+   */
   @Builder
-  CategoryRow(index: number) {
-    Row() {
-      Text(this.categoryTitle(index))
-        .fontSize(16)
-        .fontColor(Theme.ON_SURFACE)
-        .layoutWeight(1)
-      Image($r('app.media.ic_arrow_right'))
-        .width(16)
-        .height(16)
-        .fillColor(Theme.OUTLINE)
+  LaunchModeCard() {
+    Row({ space: 12 }) {
+      SymbolGlyph($r('sys.symbol.hash'))
+        .fontSize(24)
+        .fontColor([Theme.PRIMARY])
+
+      Column({ space: 2 }) {
+        Text($r('app.string.i18n_settings_categories_launch_mode_basic_name'))
+          .fontSize(18)
+          .fontColor(Theme.PRIMARY)
+        Text($r('app.string.i18n_settings_categories_launch_mode_basic_desc'))
+          .fontSize(14)
+          .fontColor(Theme.PRIMARY)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
     }
     .width('100%')
-    .padding({ left: 16, right: 16, top: 14, bottom: 14 })
+    .padding(16)
+    .alignItems(VerticalAlign.Center)
+    .margin({ bottom: 24 })
+    .borderRadius(Theme.RADIUM_MEDIUM)
     .backgroundColor(Theme.SURFACE)
+    .border({ width: 1, color: Theme.OUTLINE_VARIANT })
+    .onClick(() => {
+      this.category = 0;
+      this.inboundType = '';
+    })
+  }
+
+  /**
+   * Top level category entry: an icon and its label, without any card
+   * decoration, exactly like the reference client.
+   */
+  @Builder
+  CategoryRow(index: number) {
+    Row({ space: 12 }) {
+      if (index === 2) {
+        Image($r('app.media.ic_settings_inbounds'))
+          .width(24)
+          .height(24)
+          .fillColor(Theme.PRIMARY)
+      } else {
+        SymbolGlyph(this.categorySymbol(index))
+          .fontSize(24)
+          .fontColor([Theme.PRIMARY])
+      }
+      Text(this.categoryTitle(index))
+        .fontSize(18)
+        .fontColor(Theme.PRIMARY)
+    }
+    .width('100%')
+    .height(76)
+    .padding({ left: 16 })
+    .alignItems(VerticalAlign.Center)
     .onClick(() => {
       this.category = index;
       this.inboundType = '';
@@ -536,10 +615,9 @@ export struct Settings {
             .fontSize(16)
             .fontColor(Theme.ON_SURFACE)
             .layoutWeight(1)
-          Image($r('app.media.ic_arrow_right'))
-            .width(16)
-            .height(16)
-            .fillColor(Theme.OUTLINE)
+          SymbolGlyph($r('sys.symbol.chevron_right'))
+            .fontSize(16)
+            .fontColor([Theme.OUTLINE])
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 14, bottom: 14 })
@@ -817,6 +895,18 @@ export struct Settings {
           summary: $r('app.string.i18n_settings_inbounds_external_controller_secret_generate_summary'),
           onTap: () => {
             this.generateSecret();
+          }
+        })
+      } else if (this.inboundType === ClashListenerType.TRANS_PROXY) {
+        TextFieldPreference({
+          title: $r('app.string.i18n_settings_inbounds_transproxy_listen_address_title'),
+          summary: I18n.format(
+            $r('app.string.i18n_settings_inbounds_transproxy_listen_address_summary'),
+            [this.inboundListenAt]),
+          value: this.inboundListenAt,
+          onTextCommit: (value: string) => {
+            this.inboundListenAt = value;
+            this.saveInbound();
           }
         })
       } else {
@@ -1323,20 +1413,18 @@ export struct Settings {
 
   build() {
     Column() {
-      Row() {
-        Text(this.category < 0
-          ? $r('app.string.i18n_settings_name')
-          : (this.inboundType.length > 0
+      if (this.category >= 0) {
+        Row() {
+          Text(this.inboundType.length > 0
             ? this.inboundTitle(this.inboundType)
-            : this.categoryTitle(this.category)))
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(Theme.ON_SURFACE)
-          .layoutWeight(1)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Blank()
-        if (this.category >= 0) {
+            : this.categoryTitle(this.category))
+            .fontSize(24)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Theme.ON_SURFACE)
+            .layoutWeight(1)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Blank()
           Text($r('app.string.i18n_components_popups_cancel'))
             .fontSize(15)
             .fontColor(Theme.PRIMARY)
@@ -1348,14 +1436,15 @@ export struct Settings {
               }
             })
         }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 16, bottom: 8 })
       }
-      .width('100%')
-      .padding({ left: 16, right: 16, top: 16, bottom: 8 })
 
       Scroll() {
         if (this.category < 0) {
-          Column({ space: 2 }) {
-            this.CategoryRow(0)
+          Column() {
+            this.LaunchModeCard()
+
             this.CategoryRow(1)
             this.CategoryRow(2)
             this.CategoryRow(3)
@@ -1363,6 +1452,7 @@ export struct Settings {
             this.CategoryRow(5)
           }
           .width('100%')
+          .padding({ left: 16, right: 16, top: 8 })
         } else {
           this.CategoryContent()
         }

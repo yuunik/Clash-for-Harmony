@@ -1,0 +1,1716 @@
+{
+  "string": [
+    {
+      "name": "i18n_app_name",
+      "value": "Clash"
+    },
+    {
+      "name": "i18n_app_name_debug",
+      "value": "Clash (デバッグ)"
+    },
+    {
+      "name": "i18n_components_bug_report_create",
+      "value": "BugReport を作成"
+    },
+    {
+      "name": "i18n_components_bug_report_create_without_encrypt",
+      "value": "BugReport を作成 (暗号化なし)"
+    },
+    {
+      "name": "i18n_components_bug_report_saving",
+      "value": "保存中"
+    },
+    {
+      "name": "i18n_components_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_components_file_editor_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "i18n_components_file_editor_commit",
+      "value": "コミット"
+    },
+    {
+      "name": "i18n_components_file_editor_edit_file",
+      "value": "ファイルを編集"
+    },
+    {
+      "name": "i18n_components_file_editor_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_components_file_editor_open",
+      "value": "開く"
+    },
+    {
+      "name": "i18n_components_file_editor_path_tips",
+      "value": "* ファイルは %1$s でも利用できます。"
+    },
+    {
+      "name": "i18n_components_file_editor_view_file",
+      "value": "ファイルを表示"
+    },
+    {
+      "name": "i18n_components_file_picker_title",
+      "value": "ファイルを選択"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_configuration",
+      "value": "Clash 設定"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_proxy_provider",
+      "value": "Clash プロキシプロバイダー"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_rule_provider",
+      "value": "Clash ルールプロバイダー"
+    },
+    {
+      "name": "i18n_components_packages_picker_app_uninstalled",
+      "value": "%1$s (アンインストール済み)"
+    },
+    {
+      "name": "i18n_components_packages_picker_apps",
+      "value": "アプリ"
+    },
+    {
+      "name": "i18n_components_packages_picker_enabled",
+      "value": "有効"
+    },
+    {
+      "name": "i18n_components_packages_picker_search",
+      "value": "検索"
+    },
+    {
+      "name": "i18n_components_packages_picker_system_apps",
+      "value": "システムアプリ"
+    },
+    {
+      "name": "i18n_components_popups_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "i18n_components_popups_error",
+      "value": "エラー"
+    },
+    {
+      "name": "i18n_components_popups_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_notification_channels_profile_result",
+      "value": "プロファイル更新結果"
+    },
+    {
+      "name": "i18n_notification_channels_status",
+      "value": "Clash ステータス"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_content",
+      "value": "%1$s."
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_title",
+      "value": "%1$s の更新に失敗しました"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_content",
+      "value": "プロファイル %1$s の更新が完了しました。"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_title",
+      "value": "%1$s 更新済み"
+    },
+    {
+      "name": "i18n_notification_notifications_state_content",
+      "value": "%1$s↑ %2$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_large_content",
+      "value": "直結: %1$s↑ %2$s↓\\nプロキシ: %3$s↑ %4$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_no_profile",
+      "value": "プロファイルなし"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_idle",
+      "value": "アイドル"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_updating_profile",
+      "value": "%1$d 件のプロファイルを更新中"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_using_listeners",
+      "value": "%1$d 個のリスナーを使用中"
+    },
+    {
+      "name": "i18n_notification_notifications_state_title",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_notifier_items_close_app",
+      "value": "アプリを終了"
+    },
+    {
+      "name": "i18n_notifier_items_hide_app",
+      "value": "アプリを隠す"
+    },
+    {
+      "name": "i18n_notifier_items_show_app",
+      "value": "アプリを表示"
+    },
+    {
+      "name": "i18n_overview_errors_start_listener",
+      "value": "リスナー %1$s を起動できません: %2$s"
+    },
+    {
+      "name": "i18n_overview_general_modes_direct",
+      "value": "直結"
+    },
+    {
+      "name": "i18n_overview_general_modes_global",
+      "value": "グローバル"
+    },
+    {
+      "name": "i18n_overview_general_modes_rule",
+      "value": "ルール"
+    },
+    {
+      "name": "i18n_overview_general_modes_script",
+      "value": "スクリプト"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_disabled",
+      "value": "無効"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_enabled",
+      "value": "有効"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_unsupported",
+      "value": "未対応"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_address",
+      "value": "アドレス"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_authenticate",
+      "value": "認証"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_auto_route",
+      "value": "自動ルート"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_boost",
+      "value": "ブースト"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_dns_hijack",
+      "value": "DNS ハイジャック"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_fake_ip",
+      "value": "FakeIP"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_hosts",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_ipv6",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_listen_at",
+      "value": "リッスン先"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_secret",
+      "value": "シークレット"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_system_proxy",
+      "value": "システムプロキシ"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_udp",
+      "value": "UDP"
+    },
+    {
+      "name": "i18n_overview_listeners_toasts_copied",
+      "value": "コピー済み"
+    },
+    {
+      "name": "i18n_overview_listeners_types_dns",
+      "value": "DNS サーバー"
+    },
+    {
+      "name": "i18n_overview_listeners_types_external_controller",
+      "value": "外部コントローラー"
+    },
+    {
+      "name": "i18n_overview_listeners_types_http_and_socks5",
+      "value": "HTTP と Socks5"
+    },
+    {
+      "name": "i18n_overview_listeners_types_redirect",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_overview_listeners_types_system_proxy",
+      "value": "システムプロキシ"
+    },
+    {
+      "name": "i18n_overview_listeners_types_transport_proxy",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_types_tun",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn_changed",
+      "value": "VPN (変更済み)"
+    },
+    {
+      "name": "i18n_overview_logo_description",
+      "value": "Clash ロゴ"
+    },
+    {
+      "name": "i18n_overview_name",
+      "value": "概要"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_clear_statistics",
+      "value": "統計をクリア"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_manage_providers",
+      "value": "プロバイダー管理"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_connected",
+      "value": "接続済み"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_downloaded",
+      "value": "直結ダウンロード"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_uploaded",
+      "value": "直結アップロード"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_downloaded",
+      "value": "プロキシダウンロード"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_uploaded",
+      "value": "プロキシアップロード"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_relayed",
+      "value": "中継"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_no_provider",
+      "value": "プロバイダーなし"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_title",
+      "value": "プロバイダー"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update",
+      "value": "更新"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_proxy_failed",
+      "value": "プロキシプロバイダー %1$s の更新に失敗: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_rule_failed",
+      "value": "ルールプロバイダー %1$s の更新に失敗: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_updated_at",
+      "value": "%1$s に更新"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_error",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_idle",
+      "value": "リスナーが有効になっていません。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_loading",
+      "value": "コアの状態を読み込み中..."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_no_profile",
+      "value": "有効なプロファイルが読み込まれていません。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_running",
+      "value": "%1$s を使用中。"
+    },
+    {
+      "name": "i18n_overview_status_tips_idle",
+      "value": "トラフィックを転送するにはリスナーを有効にしてください。"
+    },
+    {
+      "name": "i18n_overview_status_tips_no_profile",
+      "value": "トラフィックを転送するにはプロファイルを有効にしてください。"
+    },
+    {
+      "name": "i18n_overview_status_types_error",
+      "value": "エラー"
+    },
+    {
+      "name": "i18n_overview_status_types_idle",
+      "value": "アイドル"
+    },
+    {
+      "name": "i18n_overview_status_types_loading",
+      "value": "読み込み中"
+    },
+    {
+      "name": "i18n_overview_status_types_no_profile",
+      "value": "プロファイルなし"
+    },
+    {
+      "name": "i18n_overview_status_types_running",
+      "value": "実行中"
+    },
+    {
+      "name": "i18n_overview_traffic_direct",
+      "value": "直結"
+    },
+    {
+      "name": "i18n_overview_traffic_proxy",
+      "value": "プロキシ"
+    },
+    {
+      "name": "i18n_profiles_create_profile_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "i18n_profiles_create_profile_error",
+      "value": "エラー"
+    },
+    {
+      "name": "i18n_profiles_create_profile_file",
+      "value": "ファイル"
+    },
+    {
+      "name": "i18n_profiles_create_profile_link",
+      "value": "リンク"
+    },
+    {
+      "name": "i18n_profiles_create_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_create_profile_open",
+      "value": "開く..."
+    },
+    {
+      "name": "i18n_profiles_create_profile_pick",
+      "value": "選択"
+    },
+    {
+      "name": "i18n_profiles_create_profile_select_profile_type",
+      "value": "プロファイルの種類を選択してください。"
+    },
+    {
+      "name": "i18n_profiles_create_profile_submit",
+      "value": "送信"
+    },
+    {
+      "name": "i18n_profiles_create_profile_title",
+      "value": "プロファイル作成"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local",
+      "value": "ローカル"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local_note",
+      "value": "* ローカルは Clash 設定のアップロードが必要です。"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote",
+      "value": "リモート"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote_note",
+      "value": "* リモートは Clash 設定へのリンクが必要です。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr",
+      "value": "Cron 式"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr_note",
+      "value": "* Cron 式が必要です。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_daily",
+      "value": "毎日"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_disabled",
+      "value": "無効"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_expression",
+      "value": "式"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval",
+      "value": "固定間隔"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval_note",
+      "value": "* 期間式が必要です（例: 1h15m30s）。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_title",
+      "value": "自動更新"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_weekly",
+      "value": "毎週"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_commit",
+      "value": "コミット"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_download_resource",
+      "value": "リソースをダウンロード: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_store",
+      "value": "プロファイルを保存: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_update_config",
+      "value": "設定を更新: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_upload_file",
+      "value": "ファイルをアップロード: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_name",
+      "value": "名前"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open",
+      "value": "開く"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_description",
+      "value": "Clash 設定を編集します。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_title",
+      "value": "設定を編集"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_description",
+      "value": "Clash 設定を表示します。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_title",
+      "value": "設定を表示"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_no_requires",
+      "value": "プロキシ、アップロード不要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_required",
+      "value": "プロキシ、アップロード必要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_uploaded",
+      "value": "プロキシ、アップロード済み。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_no_requires",
+      "value": "ルール、アップロード不要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_required",
+      "value": "ルール、アップロード必要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_uploaded",
+      "value": "ルール、アップロード済み。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_n",
+      "value": "%1$d 件のプロバイダーがアップロード必要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_none",
+      "value": "プロバイダーなし。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_one",
+      "value": "1 件のプロバイダーがアップロード必要。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_zero",
+      "value": "すべてのプロバイダーがアップロード済み。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_title",
+      "value": "プロバイダー"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_remote_url",
+      "value": "リモート URL"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_save",
+      "value": "保存"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_download_resource",
+      "value": "リソースをダウンロード"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_downloading_resource",
+      "value": "リモートサーバーからリソースをダウンロード中..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_fetching_providers",
+      "value": "プロバイダーを取得中 (%1$d/%2$d)..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_save_profile",
+      "value": "プロファイルを保存"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_update_configuration",
+      "value": "設定を更新"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_updating_configuration",
+      "value": "設定を更新中..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_upload_resource",
+      "value": "リソースをアップロード"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_uploading_resource",
+      "value": "Clash コアへリソースをアップロード中..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_verifying_configuration",
+      "value": "設定を検証中..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_title",
+      "value": "プロファイルを編集"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_description",
+      "value": "更新リンクから Clash 設定を更新します。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_title",
+      "value": "設定を更新"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload",
+      "value": "アップロード"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_description",
+      "value": "ローカルファイルから Clash 設定をアップロードします。"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_title",
+      "value": "設定をアップロード"
+    },
+    {
+      "name": "i18n_profiles_more",
+      "value": "その他"
+    },
+    {
+      "name": "i18n_profiles_name",
+      "value": "プロファイル"
+    },
+    {
+      "name": "i18n_profiles_new_profile",
+      "value": "新規プロファイル"
+    },
+    {
+      "name": "i18n_profiles_options_delete",
+      "value": "削除"
+    },
+    {
+      "name": "i18n_profiles_options_edit",
+      "value": "編集"
+    },
+    {
+      "name": "i18n_profiles_options_title",
+      "value": "オプション"
+    },
+    {
+      "name": "i18n_profiles_options_update",
+      "value": "更新"
+    },
+    {
+      "name": "i18n_profiles_status_errors_delete",
+      "value": "プロファイルを削除できません: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_status_errors_select",
+      "value": "選択できません: %1$s。"
+    },
+    {
+      "name": "i18n_profiles_status_errors_update",
+      "value": "プロファイル %1$s を更新できません: %2$s。"
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_message",
+      "value": "プロファイル %1$s を更新中..."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_title",
+      "value": "プロファイルを更新"
+    },
+    {
+      "name": "i18n_profiles_updated_at_local",
+      "value": "%1$s (ローカル)"
+    },
+    {
+      "name": "i18n_profiles_updated_at_remote",
+      "value": "%1$s (リモート)"
+    },
+    {
+      "name": "i18n_proxy_group_header_open_groups_list",
+      "value": "グループリストを開く"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_invisible",
+      "value": "非表示に設定"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_visible",
+      "value": "表示に設定"
+    },
+    {
+      "name": "i18n_proxy_group_header_url_test",
+      "value": "遅延テスト"
+    },
+    {
+      "name": "i18n_proxy_group_header_with_now",
+      "value": "%1$s > %2$s"
+    },
+    {
+      "name": "i18n_proxy_group_header_without_now",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_proxy_name",
+      "value": "プロキシ"
+    },
+    {
+      "name": "i18n_proxy_no_group",
+      "value": "グループなし"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_delay",
+      "value": "%1$dms(%2$dms)"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_url_test",
+      "value": "遅延テスト"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_error",
+      "value": "自動起動を設定できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_name",
+      "value": "自動起動"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_disabled",
+      "value": "起動時の自動起動を許可しない。"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_enabled",
+      "value": "起動時の自動起動を許可する。"
+    },
+    {
+      "name": "i18n_settings_app_app_name",
+      "value": "アプリ"
+    },
+    {
+      "name": "i18n_settings_app_ui_name",
+      "value": "UI"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_desc",
+      "value": "システムに従う UI モード。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_name",
+      "value": "システムに従う"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_desc",
+      "value": "常にダークモードを使用。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_name",
+      "value": "ダーク"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_desc",
+      "value": "常にライトモードを使用。"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_name",
+      "value": "ライト"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_name",
+      "value": "UI モード"
+    },
+    {
+      "name": "i18n_settings_categories_items_app",
+      "value": "アプリ"
+    },
+    {
+      "name": "i18n_settings_categories_items_help",
+      "value": "ヘルプ"
+    },
+    {
+      "name": "i18n_settings_categories_items_inbounds",
+      "value": "インバウンド"
+    },
+    {
+      "name": "i18n_settings_categories_items_network",
+      "value": "ネットワーク"
+    },
+    {
+      "name": "i18n_settings_categories_items_profiles",
+      "value": "プロファイル"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_desc",
+      "value": "通常ユーザーとして実行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_name",
+      "value": "ベーシック"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_desc",
+      "value": "RunAs で実行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_name",
+      "value": "特権"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_desc",
+      "value": "Shizuku で実行。"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_name",
+      "value": "特権"
+    },
+    {
+      "name": "i18n_settings_errors_install_run_as",
+      "value": "RunAs をインストールできません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_set_listener_cfg",
+      "value": "リスナー設定を設定できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_uninstall_run_as",
+      "value": "RunAs をアンインストールできません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_fakeip",
+      "value": "FakeIP 設定を更新できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_hosts",
+      "value": "Hosts を更新できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_interface",
+      "value": "インターフェース設定を更新できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_profiles",
+      "value": "プロファイル設定を更新できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_resolver",
+      "value": "リゾルバ設定を更新できません: %1$s"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_summary",
+      "value": "BugReport ツールを開きます。"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_settings_help_tools_name",
+      "value": "ツール"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_disable",
+      "value": "DNS 応答で IPv6 アドレスを除外。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_enable",
+      "value": "DNS 応答で IPv6 アドレスを除外しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_summary",
+      "value": "%1$s でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_name",
+      "value": "DNS サーバー"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_disable",
+      "value": "Hosts のアドレスを応答しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_enable",
+      "value": "Hosts のアドレスを応答する。"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_title",
+      "value": "Hosts を使用"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_summary",
+      "value": "%1$s でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_name",
+      "value": "外部コントローラー"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate",
+      "value": "ランダムシークレットを生成"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate_summary",
+      "value": "ランダム生成されたシークレットを使用。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_none",
+      "value": "すべてのクライアントを許可。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_some",
+      "value": "Bearer トークンでクライアントを認証。"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_title",
+      "value": "シークレット"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_summary",
+      "value": "%1$s でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_name",
+      "value": "HTTP と Socks5"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_password",
+      "value": "パスワード"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_none",
+      "value": "認証不要。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_some",
+      "value": "%1$d ユーザーで認証。"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_title",
+      "value": "ユーザー"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_username",
+      "value": "ユーザー名"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_summary",
+      "value": "%1$s でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_name",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_host",
+      "value": "ホスト"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_none",
+      "value": "ホストを除外しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_some",
+      "value": "%1$d ホストを除外。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_title",
+      "value": "除外"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_summary",
+      "value": "%1$s:0 でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_name",
+      "value": "システムプロキシ"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_summary",
+      "value": "%1$s でリッスン。"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_title",
+      "value": "リッスンアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_name",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_disable",
+      "value": "ルートテーブルにルートを追加しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_enabled",
+      "value": "TUN をデフォルトゲートウェイとして自動追加。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_title",
+      "value": "自動ルート"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_disable",
+      "value": "TUN の TCP 性能向上を許可しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_enabled",
+      "value": "TUN の TCP 性能向上を許可。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_title",
+      "value": "ブースト"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_summary",
+      "value": "%1$s を TUN インターフェースアドレスに設定。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_title",
+      "value": "デバイスアドレス"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_disable",
+      "value": "DNS クエリをハイジャックしない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_enabled",
+      "value": "TUN デバイス経由ですべての UDP/TCP DNS クエリをハイジャック。"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_title",
+      "value": "DNS ハイジャック"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_name",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_all",
+      "value": "すべて許可"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_packages",
+      "value": "アプリを許可"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_disallow_packages",
+      "value": "アプリを禁止"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_all",
+      "value": "すべてのアプリが VPN を使用できます。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_packages",
+      "value": "リスト内のアプリのみ VPN を使用可能。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_disallow_packages",
+      "value": "リスト内のアプリは VPN を使用不可。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_title",
+      "value": "アクセス制御モード"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_duplicated",
+      "value": "アプリは既にリストにあります。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_empty",
+      "value": "アプリが見つかりません。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_failed",
+      "value": "インストール済みアプリを一覧できません。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_hint",
+      "value": "アプリのバンドル名を入力してください。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_not_found",
+      "value": "アプリ %1 はインストールされていません。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_self",
+      "value": "このアプリは常に含まれます。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_title",
+      "value": "アプリを選択"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_summary",
+      "value": "アクセス制御リストに %1$d パッケージ。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_title",
+      "value": "アクセス制御パッケージ"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_disable",
+      "value": "デフォルト DNS サーバー宛の DNS トラフィックのみ処理。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_enable",
+      "value": "VPN 経由ですべての DNS トラフィックを処理。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_title",
+      "value": "DNS ハイジャック"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_name",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_as_default",
+      "value": "デフォルトとして"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_exclude_private",
+      "value": "プライベート除外"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_none",
+      "value": "なし"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_as_default",
+      "value": "デフォルトルートをルートテーブルに追加。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_exclude_private",
+      "value": "プライベートサブネットを除外したルートを追加。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_none",
+      "value": "ルートテーブルにルートを追加しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_title",
+      "value": "ルートモード"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_domain",
+      "value": "ドメイン"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n",
+      "value": "システムプロキシで %1$d ホストを除外。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one",
+      "value": "システムプロキシで 1 ホストを除外。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero",
+      "value": "システムプロキシでホストを除外しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_title",
+      "value": "システムプロキシ除外"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_disable",
+      "value": "VpnService にシステムプロキシを接続しない。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_enable",
+      "value": "VpnService にシステムプロキシを接続。"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_title",
+      "value": "システムプロキシ"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_features",
+      "value": "- すぐに使えます。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールは限定的にサポート。"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_name",
+      "value": "ベーシックモード"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_summary",
+      "value": "通常ユーザーとして実行。"
+    },
+    {
+      "name": "i18n_settings_launching_manage",
+      "value": "管理"
+    },
+    {
+      "name": "i18n_settings_launching_name",
+      "value": "起動モード"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_foss",
+      "value": "- RunAs が必要です。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_premium",
+      "value": "- RunAs が必要です。\\n- TUN とシステムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_desc",
+      "value": "RunAs は内蔵の特権昇格ツールです。"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_install",
+      "value": "インストール"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_installed",
+      "value": "インストール済み: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_uninstall",
+      "value": "アンインストール"
+    },
+    {
+      "name": "i18n_settings_launching_runas_name",
+      "value": "RunAs モード"
+    },
+    {
+      "name": "i18n_settings_launching_runas_summary",
+      "value": "RunAs で実行。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_foss",
+      "value": "- Shizuku または Sui が必要です。\\n- Root が必要です。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_premium",
+      "value": "- Shizuku または Sui が必要です。\\n- Root が必要です。\\n- TUN とシステムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_desc",
+      "value": "Shizuku/Sui はアプリが Root にアクセスしやすくするフレームワークです。"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_granted",
+      "value": "未付与"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_root",
+      "value": "Root なし"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_running",
+      "value": "未実行"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_request",
+      "value": "リクエスト"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_state",
+      "value": "状態: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_unsupported_version",
+      "value": "未対応バージョン"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_name",
+      "value": "Shizuku モード"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_summary",
+      "value": "Shizuku で実行。"
+    },
+    {
+      "name": "i18n_settings_launching_switch",
+      "value": "切り替え"
+    },
+    {
+      "name": "i18n_settings_name",
+      "value": "設定"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_disable",
+      "value": "上流の応答をそのまま返します。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_enable",
+      "value": "宛先ホストを取得するため FakeIP を返します。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_title",
+      "value": "有効"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_host",
+      "value": "ホスト"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_none",
+      "value": "常に FakeIP を返します。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_some",
+      "value": "%1$d ホストに一致する場合実 IP を返します。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_title",
+      "value": "フィルター"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_name",
+      "value": "Fake IP"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_summary",
+      "value": "%1$s の範囲で FakeIP を返します。"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_title",
+      "value": "範囲"
+    },
+    {
+      "name": "i18n_settings_network_hosts_address",
+      "value": "アドレス"
+    },
+    {
+      "name": "i18n_settings_network_hosts_hostname",
+      "value": "ホスト名"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_none",
+      "value": "静的アドレスマッピングなし。"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_some",
+      "value": "まず %1$d 件の静的アドレスを検索。"
+    },
+    {
+      "name": "i18n_settings_network_hosts_title",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_disable",
+      "value": "デフォルトの出口インターフェースを使用。"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_enable",
+      "value": "既定のインターフェースを自動検出して転送。"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_title",
+      "value": "インターフェース自動検出"
+    },
+    {
+      "name": "i18n_settings_network_iface_name",
+      "value": "インターフェース"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_none",
+      "value": "デフォルトの出口インターフェースを使用。"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_some",
+      "value": "インターフェース %1$s を使用して転送。"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_title",
+      "value": "固定インターフェース"
+    },
+    {
+      "name": "i18n_settings_network_nameservers_server",
+      "value": "サーバー"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_disable",
+      "value": "接続は IPv4 のみ使用。"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_enable",
+      "value": "接続はデュアルスタックを使用。"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_network_outbound_name",
+      "value": "アウトバウンド"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_summary",
+      "value": "%1$d サーバーで DoT/DoH ドメインを解決。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_title",
+      "value": "Bootstrap DNS"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_none",
+      "value": "既定の GeoIP コードをフォールバックに使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_some",
+      "value": "フォールバックに GeoIP コード %1$s を使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_title",
+      "value": "フォールバック GeoIP コード"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_disable",
+      "value": "GeoIP 一致によるフォールバックを使用しない。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_enable",
+      "value": "レコードが GeoIP コードに一致すればフォールバック使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_title",
+      "value": "フォールバック GeoIP"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_host",
+      "value": "ホスト"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_none",
+      "value": "ホスト一致によるフォールバックを使用しない。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_some",
+      "value": "アドレスが %1$d ホストに一致すればフォールバック使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_title",
+      "value": "フォールバック Hosts"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_cidr",
+      "value": "CIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_none",
+      "value": "サブネット一致によるフォールバックを使用しない。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_some",
+      "value": "アドレスが %1$d サブネットに一致すればフォールバック使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_title",
+      "value": "フォールバック IPCIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_none",
+      "value": "常にプライマリサーバーを使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_some",
+      "value": "レコードがフィルターに一致すれば %1$d サーバーを使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_title",
+      "value": "フォールバック DNS"
+    },
+    {
+      "name": "i18n_settings_network_resolver_name",
+      "value": "リゾルバ"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_summary",
+      "value": "まず %1$d サーバーを使用。"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_title",
+      "value": "プライマリ DNS"
+    },
+    {
+      "name": "i18n_settings_preference_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "i18n_settings_preference_delete",
+      "value": "削除"
+    },
+    {
+      "name": "i18n_settings_preference_done",
+      "value": "完了"
+    },
+    {
+      "name": "i18n_settings_preference_new_item",
+      "value": "新しい項目"
+    },
+    {
+      "name": "i18n_settings_preference_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_preference_value",
+      "value": "値"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_disable",
+      "value": "プロファイルのダウンロードにプロキシを使用しない。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_enable",
+      "value": "プロファイルのダウンロードにプロキシを使用。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_title",
+      "value": "プロキシでダウンロード"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_none",
+      "value": "プロファイル更新失敗時に自動リトライしない。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_some",
+      "value": "プロファイル更新失敗時に %1$d 回自動リトライ。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_title",
+      "value": "最大リトライ回数"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_name",
+      "value": "更新機能"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_disable",
+      "value": "プロファイル更新失敗時に通知を送信しない。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_enable",
+      "value": "プロファイル更新失敗時に通知を送信。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_title",
+      "value": "失敗時に通知"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_disable",
+      "value": "プロファイル更新成功時に通知しない。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_enable",
+      "value": "プロファイル更新成功時に通知を送信。"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_title",
+      "value": "成功時に通知"
+    },
+    {
+      "name": "i18n_settings_select_category",
+      "value": "カテゴリを選択"
+    },
+    {
+      "name": "i18n_startup_core_status_dead",
+      "value": "Clash 停止"
+    },
+    {
+      "name": "i18n_startup_core_status_initializing",
+      "value": "Clash 初期化中"
+    },
+    {
+      "name": "i18n_startup_core_status_message",
+      "value": "メッセージ: %1$s"
+    },
+    {
+      "name": "i18n_startup_core_status_open_bug_report",
+      "value": "BugReport を開く"
+    },
+    {
+      "name": "i18n_startup_core_status_reset_launch_mode",
+      "value": "起動モードをリセット"
+    },
+    {
+      "name": "i18n_startup_core_status_run_privileged_failed",
+      "value": "特権実行に失敗しました。"
+    },
+    {
+      "name": "i18n_startup_core_status_start_failed",
+      "value": "Clash 起動失敗"
+    },
+    {
+      "name": "i18n_startup_fatal_error",
+      "value": "致命的なエラー"
+    },
+    {
+      "name": "i18n_startup_running_on_unsupported_os",
+      "value": "対応していない OS で実行されています。\\n\\n対応デスクトップ環境:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\nメッセージ:\\n%1$s"
+    },
+    {
+      "name": "i18n_unit_bytes",
+      "value": "バイト"
+    },
+    {
+      "name": "i18n_unit_bytes_ps",
+      "value": "バイト/s"
+    },
+    {
+      "name": "i18n_unit_gib",
+      "value": "GiB"
+    },
+    {
+      "name": "i18n_unit_gib_ps",
+      "value": "GiB/s"
+    },
+    {
+      "name": "i18n_unit_hour",
+      "value": "h"
+    },
+    {
+      "name": "i18n_unit_kib",
+      "value": "KiB"
+    },
+    {
+      "name": "i18n_unit_kib_ps",
+      "value": "KiB/s"
+    },
+    {
+      "name": "i18n_unit_mib",
+      "value": "MiB"
+    },
+    {
+      "name": "i18n_unit_mib_ps",
+      "value": "MiB/s"
+    },
+    {
+      "name": "i18n_unit_min",
+      "value": "m"
+    },
+    {
+      "name": "i18n_unit_sec",
+      "value": "s"
+    },
+    {
+      "name": "i18n_unit_tib",
+      "value": "TiB"
+    },
+    {
+      "name": "i18n_unit_tib_ps",
+      "value": "TiB/s"
+    },
+    {
+      "name": "i18n_window_close",
+      "value": "閉じる"
+    }
+  ]
+}

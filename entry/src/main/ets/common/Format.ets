@@ -17,7 +17,7 @@ export function formatSize(bytes: number, perSecond: boolean = false): string {
   const suffix: string = perSecond ? '/s' : '';
   const abs: number = Math.abs(bytes);
   if (abs < UNIT_KIB) {
-    return `${Math.round(bytes)} B${suffix}`;
+    return `${Math.round(bytes)} Bytes${suffix}`;
   }
   if (abs < UNIT_MIB) {
     return `${(bytes / UNIT_KIB).toFixed(1)} KiB${suffix}`;

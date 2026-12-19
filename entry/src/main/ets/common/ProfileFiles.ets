@@ -12,6 +12,14 @@ import { BusinessError } from '@kit.BasicServicesKit';
  * so the core accepts the session exactly like the reference implementation.
  */
 export class ProfileFiles {
+  /** Application context used to resolve the sandbox directories. */
+  private static context: common.Context | null = null;
+
+  /** Binds the application context so the sandbox directories can be resolved. */
+  static attach(context: common.Context): void {
+    ProfileFiles.context = context;
+  }
+
   /** Picks a single document and returns its content URI. */
   static async pickDocument(context: common.Context, suffixFilters: string[]): Promise<string> {
     const documentPicker = new picker.DocumentViewPicker(context);
@@ -56,6 +64,32 @@ export class ProfileFiles {
   }
 
   /**
+   * Decodes an uploaded configuration payload.
+   *
+   * The payload is the Base64 form of the gzip compressed file. The Android
+   * client encodes it with the default Base64 flags, which inserts a line
+   * break every 76 characters, so the whitespace is removed before decoding.
+   * A payload that does not carry the gzip magic number is returned as-is,
+   * which keeps plain Base64 uploads working as well.
+   */
+  static async decodeUpload(payload: string): Promise<Uint8Array> {
+    const cleaned = payload.replace(/\s/g, '');
+    if (cleaned.length === 0) {
+      return new Uint8Array(0);
+    }
+    const compressed = new util.Base64Helper().decodeSync(cleaned);
+    if (!ProfileFiles.isGzip(compressed)) {
+      return compressed;
+    }
+    return ProfileFiles.gunzip(compressed);
+  }
+
+  /** Returns whether the given bytes start with the gzip magic number. */
+  static isGzip(bytes: Uint8Array): boolean {
+    return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+  }
+
+  /**
    * Compresses the given bytes with gzip.
    *
    * The `zlib` module only exposes file based gzip streams, so the payload is
@@ -65,20 +99,59 @@ export class ProfileFiles {
     const source: ArrayBuffer = bytes.buffer.slice(
       bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const gzip = zlib.createGZipSync();
-    // `gzwrite` requires a file descriptor bound to a gzip stream, so the
-    // compressed output is produced through an in-memory temporary file.
+    const temporary = ProfileFiles.createTemporaryFile();
+    try {
+      await gzip.gzopen(temporary, 'wb');
+      await gzip.gzwrite(source, bytes.byteLength);
+      await gzip.gzclosew();
+      return await ProfileFiles.readBytes(temporary);
+    } finally {
+      try {
+        fileIo.unlinkSync(temporary);
+      } catch (error) {
+        // The temporary file is best-effort cleanup.
+      }
+    }
+  }
+
+  /**
+   * Decompresses gzip data.
+   *
+   * The compressed payload is staged in a temporary file inside the
+   * application cache directory, because the `zlib` module only exposes file
+   * based gzip streams.
+   */
+  static async gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+    const source: ArrayBuffer = bytes.buffer.slice(
+      bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    const gzip = zlib.createGZipSync();
     const temporary = ProfileFiles.createTemporaryFile();
     try {
       const file = fileIo.openSync(temporary, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE |
         fileIo.OpenMode.TRUNC);
       try {
-        await gzip.gzdopen(file.fd, 'wb');
-        await gzip.gzwrite(source, bytes.byteLength);
-        await gzip.gzclosew();
+        fileIo.writeSync(file.fd, source);
       } finally {
         fileIo.closeSync(file);
       }
-      return await ProfileFiles.readBytes(temporary);
+      await gzip.gzopen(temporary, 'rb');
+      const chunk = new ArrayBuffer(65536);
+      const parts: Uint8Array[] = [];
+      let total = 0;
+      let read = await gzip.gzread(chunk);
+      while (read > 0) {
+        parts.push(new Uint8Array(chunk.slice(0, read)));
+        total += read;
+        read = await gzip.gzread(chunk);
+      }
+      await gzip.gzcloser();
+      const result = new Uint8Array(total);
+      let offset = 0;
+      for (const part of parts) {
+        result.set(part, offset);
+        offset += part.length;
+      }
+      return result;
     } finally {
       try {
         fileIo.unlinkSync(temporary);
@@ -91,11 +164,18 @@ export class ProfileFiles {
   /** Creates an empty temporary file inside the application cache. */
   private static createTemporaryFile(): string {
     const cache = ProfileFiles.cacheDirectory();
+    if (!fileIo.accessSync(cache)) {
+      fileIo.mkdirSync(cache, true);
+    }
     return `${cache}/clash-upload-${Date.now()}.tmp`;
   }
 
-  /** Returns the application cache directory. */
+  /** Returns the application cache directory, falling back to the default sandbox root. */
   static cacheDirectory(): string {
+    const context = ProfileFiles.context;
+    if (context !== null && context.cacheDir !== undefined && context.cacheDir.length > 0) {
+      return context.cacheDir;
+    }
     return '/data/storage/el2/base/cache';
   }
 

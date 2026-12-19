@@ -2,7 +2,6 @@ import { CoreService } from '../service/CoreService';
 import { ClashProxy, ClashProxyType } from '../model/ClashModels';
 import { Theme } from '../common/Theme';
 import { formatDelay } from '../common/Format';
-import { EmptyState } from '../components/Common';
 
 /**
  * Proxy page, mirroring the Android `ProxyBody`: a list of proxy groups with
@@ -137,6 +136,20 @@ export struct Proxy {
     }
   }
 
+  /**
+   * Empty state of the proxy page: the reference client renders a single
+   * slate chip labelled "No Group" in the middle of the page.
+   */
+  @Builder
+  EmptyChip() {
+    Text($r('app.string.i18n_proxy_no_group'))
+      .fontSize(15)
+      .fontColor(Theme.ON_SECONDARY)
+      .backgroundColor(Theme.CHIP_BACKGROUND)
+      .borderRadius(6)
+      .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+  }
+
   @Builder
   GroupHeader(group: ClashProxy) {
     Row() {
@@ -148,10 +161,9 @@ export struct Proxy {
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-      Image($r('app.media.ic_refresh'))
-        .width(20)
-        .height(20)
-        .fillColor(Theme.ON_PRIMARY_CONTAINER)
+      SymbolGlyph($r('sys.symbol.arrow_clockwise'))
+        .fontSize(20)
+        .fontColor([Theme.ON_PRIMARY_CONTAINER])
         .padding(4)
         .onClick(() => {
           this.urlTest(group);
@@ -197,10 +209,9 @@ export struct Proxy {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
 
-      Image($r('app.media.ic_refresh'))
-        .width(20)
-        .height(20)
-        .fillColor(this.testing.indexOf(proxy.name) >= 0 ? Theme.OUTLINE : Theme.PRIMARY)
+      SymbolGlyph($r('sys.symbol.arrow_clockwise'))
+        .fontSize(20)
+        .fontColor([this.testing.indexOf(proxy.name) >= 0 ? Theme.OUTLINE : Theme.PRIMARY])
         .padding(4)
         .onClick(() => {
           this.urlTest(proxy);
@@ -240,7 +251,7 @@ export struct Proxy {
               this.selectGroup(group.name);
               this.showGroupList = false;
             })
-          })
+          }, (group: ClashProxy) => group.name)
         }
         .width('100%')
       }
@@ -257,7 +268,13 @@ export struct Proxy {
     Stack({ alignContent: Alignment.TopEnd }) {
       Column() {
         if (this.groups.length === 0) {
-          EmptyState({ message: $r('app.string.i18n_proxy_no_group') })
+          Column() {
+            this.EmptyChip()
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
         } else {
           List({ space: 8 }) {
             ListItemGroup({ header: this.GroupHeaderBuilder() }) {
@@ -265,7 +282,7 @@ export struct Proxy {
                 ListItem() {
                   this.MemberItem(proxy)
                 }
-              })
+              }, (proxy: ClashProxy) => proxy.name)
             }
           }
           .width('100%')
@@ -287,16 +304,17 @@ export struct Proxy {
           .height('60%')
         }
 
-        Image($r('app.media.ic_list'))
-          .width(24)
-          .height(24)
-          .fillColor(Theme.PRIMARY)
-          .padding(8)
-          .borderRadius(Theme.RADIUM_SMALL)
-          .backgroundColor(Theme.SURFACE)
-          .onClick(() => {
-            this.showGroupList = !this.showGroupList;
-          })
+        if (this.groups.length > 0) {
+          SymbolGlyph($r('sys.symbol.list_bullet'))
+            .fontSize(24)
+            .fontColor([Theme.PRIMARY])
+            .padding(8)
+            .borderRadius(Theme.RADIUM_SMALL)
+            .backgroundColor(Theme.SURFACE)
+            .onClick(() => {
+              this.showGroupList = !this.showGroupList;
+            })
+        }
       }
       .padding({ top: 12, right: 12 })
       .alignItems(HorizontalAlign.End)

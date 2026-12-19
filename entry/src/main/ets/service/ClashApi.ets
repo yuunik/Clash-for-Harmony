@@ -1,5 +1,7 @@
 import { http, webSocket } from '@kit.NetworkKit';
+import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { CoreApi } from './CoreApi';
 import {
   ClashProxy, ClashProvider, ClashProviderAll, ClashProfile, ClashProfileAll,
   ClashProfilesConfig, ClashExecutorStatus, ClashGeneralConfig, ClashListener,
@@ -15,13 +17,21 @@ import {
  * The core exposes the same endpoint set that the Android client consumes:
  *   /general /status /listeners /proxies /providers /profiles /network ...
  */
-export class ClashApi {
+export class ClashApi implements CoreApi {
   private baseUrl: string = '';
   private secret: string = '';
 
   configure(host: string, port: number, secret: string): void {
     this.baseUrl = `http://${host}:${port}`;
     this.secret = secret;
+  }
+
+  /** The HTTP client is configured by host/port/secret, so the context is unused. */
+  attach(context: common.Context): void {
+  }
+
+  isReady(): boolean {
+    return this.configured;
   }
 
   get configured(): boolean {

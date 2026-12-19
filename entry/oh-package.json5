@@ -5,7 +5,5 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {
-    "@ohos/mpchart": "^3.0.0"
-  }
+  "dependencies": {}
 }

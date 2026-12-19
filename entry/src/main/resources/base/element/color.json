@@ -2,11 +2,11 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#FDF8FE"
     },
     {
       "name": "primary",
-      "value": "#3B7DD8"
+      "value": "#245AA4"
     },
     {
       "name": "on_primary",
@@ -14,31 +14,35 @@
     },
     {
       "name": "primary_container",
-      "value": "#D6E3FF"
+      "value": "#D4E1FD"
     },
     {
       "name": "on_primary_container",
-      "value": "#001A41"
+      "value": "#071731"
     },
     {
       "name": "secondary",
-      "value": "#565E71"
+      "value": "#565D71"
+    },
+    {
+      "name": "on_secondary",
+      "value": "#FFFFFF"
     },
     {
       "name": "secondary_container",
-      "value": "#DAE2F9"
+      "value": "#ECEEF7"
     },
     {
       "name": "on_secondary_container",
-      "value": "#131C2B"
+      "value": "#1A1B20"
     },
     {
       "name": "surface",
-      "value": "#F9F9FF"
+      "value": "#FDF8FE"
     },
     {
       "name": "surface_container",
-      "value": "#EDEDF4"
+      "value": "#ECEEF7"
     },
     {
       "name": "on_surface",
@@ -50,11 +54,11 @@
     },
     {
       "name": "outline",
-      "value": "#757780"
+      "value": "#73757E"
     },
     {
       "name": "outline_variant",
-      "value": "#C5C6D0"
+      "value": "#DBD9FD"
     },
     {
       "name": "error",

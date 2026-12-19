@@ -519,10 +519,9 @@ export struct ProfileEditor {
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
 
-        Image($r('app.media.ic_arrow_right'))
-          .width(16)
-          .height(16)
-          .fillColor(Theme.OUTLINE)
+        SymbolGlyph($r('sys.symbol.chevron_right'))
+          .fontSize(16)
+          .fontColor([Theme.OUTLINE])
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 12, bottom: 12 })
@@ -543,10 +542,9 @@ export struct ProfileEditor {
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
 
-        Image($r('app.media.ic_arrow_right'))
-          .width(16)
-          .height(16)
-          .fillColor(Theme.OUTLINE)
+        SymbolGlyph($r('sys.symbol.chevron_right'))
+          .fontSize(16)
+          .fontColor([Theme.OUTLINE])
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 12, bottom: 12 })
@@ -575,10 +573,9 @@ export struct ProfileEditor {
       .layoutWeight(1)
 
       if (this.autoUpdateMode === mode) {
-        Image($r('app.media.ic_check'))
-          .width(20)
-          .height(20)
-          .fillColor(Theme.PRIMARY)
+        SymbolGlyph($r('sys.symbol.checkmark'))
+          .fontSize(20)
+          .fontColor([Theme.PRIMARY])
       }
     }
     .width('100%')

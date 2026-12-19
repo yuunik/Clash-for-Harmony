@@ -1,4 +1,10 @@
 import { Theme } from '../common/Theme';
+import {
+  HdsListItemCard,
+  SuffixSwitch,
+  SuffixArrow,
+  SuffixTextAndArrow
+} from '@kit.UIDesignKit';
 
 export interface SelectorOption {
   label: ResourceStr;
@@ -7,6 +13,9 @@ export interface SelectorOption {
 
 /**
  * Switch preference row, matching the Android `Switch` preference widget.
+ *
+ * Rendered with the HDS structured list-item card; the public props and the
+ * `onValueChange` callback are kept unchanged.
  */
 @Component
 export struct SwitchPreference {
@@ -17,30 +26,22 @@ export struct SwitchPreference {
   onValueChange: (value: boolean) => void = () => {};
 
   build() {
-    Row() {
-      Column({ space: 2 }) {
-        Text(this.title)
-          .fontSize(16)
-          .fontColor(this.isEnabled ? Theme.ON_SURFACE : Theme.OUTLINE)
-        if (this.summary !== '') {
-          Text(this.summary)
-            .fontSize(12)
-            .fontColor(Theme.ON_SURFACE_VARIANT)
-        }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      Toggle({ type: ToggleType.Switch, isOn: this.value })
-        .enabled(this.isEnabled)
-        .selectedColor(Theme.PRIMARY)
-        .onChange((next: boolean) => {
+    HdsListItemCard({
+      textItem: {
+        primaryText: { text: this.title },
+        secondaryText: this.summary !== '' ? { text: this.summary } : undefined
+      },
+      suffixItem: new SuffixSwitch({
+        isCheck: this.value,
+        enable: this.isEnabled,
+        selectColor: Theme.PRIMARY,
+        onChange: (next: boolean) => {
           this.onValueChange(next);
-        })
-    }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 12 })
-    .backgroundColor(Theme.SURFACE)
+        }
+      }),
+      enable: this.isEnabled,
+      cardBackgroundColor: Theme.SURFACE
+    })
   }
 }
 
@@ -59,38 +60,29 @@ export struct SelectorPreference {
 
   @State private showSheet: boolean = false;
 
-  build() {
-    Row() {
-      Column({ space: 2 }) {
-        Text(this.title)
-          .fontSize(16)
-          .fontColor(this.isEnabled ? Theme.ON_SURFACE : Theme.OUTLINE)
-        if (this.summary !== '') {
-          Text(this.summary)
-            .fontSize(12)
-            .fontColor(Theme.ON_SURFACE_VARIANT)
-        }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      Text(this.selectedIndex >= 0 && this.selectedIndex < this.options.length
-        ? this.options[this.selectedIndex].label : '')
-        .fontSize(14)
-        .fontColor(Theme.PRIMARY)
-
-      Image($r('app.media.ic_arrow_right'))
-        .width(16)
-        .height(16)
-        .fillColor(Theme.OUTLINE)
-        .margin({ left: 4 })
+  private selectedLabel(): ResourceStr {
+    if (this.selectedIndex >= 0 && this.selectedIndex < this.options.length) {
+      return this.options[this.selectedIndex].label;
     }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 12 })
-    .backgroundColor(Theme.SURFACE)
-    .onClick(() => {
-      if (this.isEnabled) {
-        this.showSheet = true;
+    return '';
+  }
+
+  build() {
+    HdsListItemCard({
+      textItem: {
+        primaryText: { text: this.title },
+        secondaryText: this.summary !== '' ? { text: this.summary } : undefined
+      },
+      suffixItem: new SuffixTextAndArrow(
+        { text: this.selectedLabel() },
+        { color: Theme.OUTLINE }
+      ),
+      enable: this.isEnabled,
+      cardBackgroundColor: Theme.SURFACE,
+      onClick: () => {
+        if (this.isEnabled) {
+          this.showSheet = true;
+        }
       }
     })
     .bindSheet($$this.showSheet, this.buildSelectorSheet(), {
@@ -120,10 +112,9 @@ export struct SelectorPreference {
             .layoutWeight(1)
 
             if (index === this.selectedIndex) {
-              Image($r('app.media.ic_check'))
-                .width(20)
-                .height(20)
-                .fillColor(Theme.PRIMARY)
+              SymbolGlyph($r('sys.symbol.checkmark'))
+                .fontSize(20)
+                .fontColor([Theme.PRIMARY])
             }
           }
           .width('100%')
@@ -142,6 +133,9 @@ export struct SelectorPreference {
 
 /**
  * Text field preference row, matching the Android `TextField` preference widget.
+ *
+ * The card has no HDS slot for an inline input field, so the text editor keeps
+ * its native layout while the surrounding surface still follows the theme.
  */
 @Component
 export struct TextFieldPreference {
@@ -202,30 +196,16 @@ export struct LinkPreference {
   onTap: () => void = () => {};
 
   build() {
-    Row() {
-      Column({ space: 2 }) {
-        Text(this.title)
-          .fontSize(16)
-          .fontColor(Theme.PRIMARY)
-        if (this.summary !== '') {
-          Text(this.summary)
-            .fontSize(12)
-            .fontColor(Theme.ON_SURFACE_VARIANT)
-        }
+    HdsListItemCard({
+      textItem: {
+        primaryText: { text: this.title },
+        secondaryText: this.summary !== '' ? { text: this.summary } : undefined
+      },
+      suffixItem: new SuffixArrow({ color: Theme.OUTLINE }),
+      cardBackgroundColor: Theme.SURFACE,
+      onClick: () => {
+        this.onTap();
       }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      Image($r('app.media.ic_arrow_right'))
-        .width(16)
-        .height(16)
-        .fillColor(Theme.OUTLINE)
-    }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 12 })
-    .backgroundColor(Theme.SURFACE)
-    .onClick(() => {
-      this.onTap();
     })
   }
 }
@@ -246,31 +226,17 @@ export struct UniqueListPreference {
   @State private draft: string = '';
 
   build() {
-    Row() {
-      Column({ space: 2 }) {
-        Text(this.title)
-          .fontSize(16)
-          .fontColor(Theme.ON_SURFACE)
-        if (this.summary !== '') {
-          Text(this.summary)
-            .fontSize(12)
-            .fontColor(Theme.ON_SURFACE_VARIANT)
-        }
+    HdsListItemCard({
+      textItem: {
+        primaryText: { text: this.title },
+        secondaryText: this.summary !== '' ? { text: this.summary } : undefined
+      },
+      suffixItem: new SuffixArrow({ color: Theme.OUTLINE }),
+      cardBackgroundColor: Theme.SURFACE,
+      onClick: () => {
+        this.draft = '';
+        this.showSheet = true;
       }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      Image($r('app.media.ic_arrow_right'))
-        .width(16)
-        .height(16)
-        .fillColor(Theme.OUTLINE)
-    }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 12 })
-    .backgroundColor(Theme.SURFACE)
-    .onClick(() => {
-      this.draft = '';
-      this.showSheet = true;
     })
     .bindSheet($$this.showSheet, this.buildEditor(), {
       height: SheetSize.LARGE,
@@ -295,7 +261,7 @@ export struct UniqueListPreference {
             this.draft = next;
           })
 
-        Button('Add')
+        Button($r('app.string.i18n_settings_preference_new_item'))
           .fontSize(14)
           .backgroundColor(Theme.PRIMARY)
           .onClick(() => {
@@ -319,10 +285,9 @@ export struct UniqueListPreference {
                 .fontSize(15)
                 .fontColor(Theme.ON_SURFACE)
                 .layoutWeight(1)
-              Image($r('app.media.ic_delete'))
-                .width(20)
-                .height(20)
-                .fillColor(Theme.ERROR)
+              SymbolGlyph($r('sys.symbol.trash'))
+                .fontSize(20)
+                .fontColor([Theme.ERROR])
                 .onClick(() => {
                   const next = this.items.slice();
                   next.splice(index, 1);

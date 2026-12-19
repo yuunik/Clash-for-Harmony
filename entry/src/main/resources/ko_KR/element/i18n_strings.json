@@ -1,0 +1,1716 @@
+{
+  "string": [
+    {
+      "name": "i18n_app_name",
+      "value": "Clash"
+    },
+    {
+      "name": "i18n_app_name_debug",
+      "value": "Clash(디버깅)"
+    },
+    {
+      "name": "i18n_components_bug_report_create",
+      "value": "BugReport 생성"
+    },
+    {
+      "name": "i18n_components_bug_report_create_without_encrypt",
+      "value": "BugReport 생성(암호화 없음)"
+    },
+    {
+      "name": "i18n_components_bug_report_saving",
+      "value": "저장 중"
+    },
+    {
+      "name": "i18n_components_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_components_file_editor_cancel",
+      "value": "취소"
+    },
+    {
+      "name": "i18n_components_file_editor_commit",
+      "value": "확인"
+    },
+    {
+      "name": "i18n_components_file_editor_edit_file",
+      "value": "파일 편집"
+    },
+    {
+      "name": "i18n_components_file_editor_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_components_file_editor_open",
+      "value": "열기"
+    },
+    {
+      "name": "i18n_components_file_editor_path_tips",
+      "value": "* 파일은 %1$s 에서도 확인할 수 있습니다."
+    },
+    {
+      "name": "i18n_components_file_editor_view_file",
+      "value": "파일 보기"
+    },
+    {
+      "name": "i18n_components_file_picker_title",
+      "value": "파일 선택"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_configuration",
+      "value": "Clash 설정"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_proxy_provider",
+      "value": "Clash 프록시 프로바이더"
+    },
+    {
+      "name": "i18n_components_file_picker_types_clash_rule_provider",
+      "value": "Clash 규칙 프로바이더"
+    },
+    {
+      "name": "i18n_components_packages_picker_app_uninstalled",
+      "value": "%1$s(삭제됨)"
+    },
+    {
+      "name": "i18n_components_packages_picker_apps",
+      "value": "앱"
+    },
+    {
+      "name": "i18n_components_packages_picker_enabled",
+      "value": "사용"
+    },
+    {
+      "name": "i18n_components_packages_picker_search",
+      "value": "검색"
+    },
+    {
+      "name": "i18n_components_packages_picker_system_apps",
+      "value": "시스템 앱"
+    },
+    {
+      "name": "i18n_components_popups_cancel",
+      "value": "취소"
+    },
+    {
+      "name": "i18n_components_popups_error",
+      "value": "오류"
+    },
+    {
+      "name": "i18n_components_popups_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_notification_channels_profile_result",
+      "value": "프로필 업데이트 결과"
+    },
+    {
+      "name": "i18n_notification_channels_status",
+      "value": "Clash 상태"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_content",
+      "value": "%1$s."
+    },
+    {
+      "name": "i18n_notification_notifications_profile_update_failed_title",
+      "value": "%1$s 업데이트 실패"
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_content",
+      "value": "프로필 %1$s 업데이트 완료."
+    },
+    {
+      "name": "i18n_notification_notifications_profile_updated_title",
+      "value": "%1$s 업데이트됨"
+    },
+    {
+      "name": "i18n_notification_notifications_state_content",
+      "value": "%1$s↑ %2$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_large_content",
+      "value": "직접: %1$s↑ %2$s↓\\n프록시: %3$s↑ %4$s↓"
+    },
+    {
+      "name": "i18n_notification_notifications_state_no_profile",
+      "value": "프로필 없음"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_idle",
+      "value": "유휴"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_updating_profile",
+      "value": "프로필 %1$d개 업데이트 중"
+    },
+    {
+      "name": "i18n_notification_notifications_state_subtitle_using_listeners",
+      "value": "리스너 %1$d개 사용"
+    },
+    {
+      "name": "i18n_notification_notifications_state_title",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_notifier_items_close_app",
+      "value": "앱 종료"
+    },
+    {
+      "name": "i18n_notifier_items_hide_app",
+      "value": "앱 숨기기"
+    },
+    {
+      "name": "i18n_notifier_items_show_app",
+      "value": "앱 표시"
+    },
+    {
+      "name": "i18n_overview_errors_start_listener",
+      "value": "리스너 %1$s 시작 실패: %2$s"
+    },
+    {
+      "name": "i18n_overview_general_modes_direct",
+      "value": "직접"
+    },
+    {
+      "name": "i18n_overview_general_modes_global",
+      "value": "전역"
+    },
+    {
+      "name": "i18n_overview_general_modes_rule",
+      "value": "규칙"
+    },
+    {
+      "name": "i18n_overview_general_modes_script",
+      "value": "스크립트"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_disabled",
+      "value": "사용 안 함"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_enabled",
+      "value": "사용"
+    },
+    {
+      "name": "i18n_overview_listeners_field_values_unsupported",
+      "value": "지원 안 됨"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_address",
+      "value": "주소"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_authenticate",
+      "value": "인증"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_auto_route",
+      "value": "자동 라우트"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_boost",
+      "value": "성능 향상"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_dns_hijack",
+      "value": "DNS 하이재킹"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_fake_ip",
+      "value": "FakeIP"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_hosts",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_ipv6",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_listen_at",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_secret",
+      "value": "시크릿"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_system_proxy",
+      "value": "시스템 프록시"
+    },
+    {
+      "name": "i18n_overview_listeners_fields_udp",
+      "value": "UDP"
+    },
+    {
+      "name": "i18n_overview_listeners_toasts_copied",
+      "value": "복사됨"
+    },
+    {
+      "name": "i18n_overview_listeners_types_dns",
+      "value": "DNS 서버"
+    },
+    {
+      "name": "i18n_overview_listeners_types_external_controller",
+      "value": "외부 컨트롤러"
+    },
+    {
+      "name": "i18n_overview_listeners_types_http_and_socks5",
+      "value": "HTTP 및 Socks5"
+    },
+    {
+      "name": "i18n_overview_listeners_types_redirect",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_overview_listeners_types_system_proxy",
+      "value": "시스템 프록시"
+    },
+    {
+      "name": "i18n_overview_listeners_types_transport_proxy",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_overview_listeners_types_tun",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_overview_listeners_types_vpn_changed",
+      "value": "VPN(변경됨)"
+    },
+    {
+      "name": "i18n_overview_logo_description",
+      "value": "Clash 로고"
+    },
+    {
+      "name": "i18n_overview_name",
+      "value": "개요"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_clear_statistics",
+      "value": "통계 지우기"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_manage_providers",
+      "value": "프로바이더 관리"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_connected",
+      "value": "연결됨"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_downloaded",
+      "value": "직접 다운로드"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_direct_uploaded",
+      "value": "직접 업로드"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_downloaded",
+      "value": "프록시 다운로드"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_proxy_uploaded",
+      "value": "프록시 업로드"
+    },
+    {
+      "name": "i18n_overview_statistics_fields_relayed",
+      "value": "중계됨"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_no_provider",
+      "value": "프로바이더 없음"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_title",
+      "value": "프로바이더"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update",
+      "value": "업데이트"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_proxy_failed",
+      "value": "프록시 프로바이더 %1$s 업데이트 실패: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_update_rule_failed",
+      "value": "규칙 프로바이더 %1$s 업데이트 실패: %2$s"
+    },
+    {
+      "name": "i18n_overview_statistics_providers_updated_at",
+      "value": "%1$s 에 업데이트됨"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_error",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_idle",
+      "value": "사용 중인 리스너가 없습니다."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_loading",
+      "value": "코어 상태 불러오는 중..."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_no_profile",
+      "value": "활성 프로필이 로드되지 않았습니다."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_running",
+      "value": "%1$s 사용 중."
+    },
+    {
+      "name": "i18n_overview_status_tips_idle",
+      "value": "트래픽을 전송하려면 리스너를 활성화하세요."
+    },
+    {
+      "name": "i18n_overview_status_tips_no_profile",
+      "value": "트래픽을 전송하려면 프로필을 활성화하세요."
+    },
+    {
+      "name": "i18n_overview_status_types_error",
+      "value": "오류"
+    },
+    {
+      "name": "i18n_overview_status_types_idle",
+      "value": "유휴"
+    },
+    {
+      "name": "i18n_overview_status_types_loading",
+      "value": "로딩"
+    },
+    {
+      "name": "i18n_overview_status_types_no_profile",
+      "value": "프로필 없음"
+    },
+    {
+      "name": "i18n_overview_status_types_running",
+      "value": "실행 중"
+    },
+    {
+      "name": "i18n_overview_traffic_direct",
+      "value": "직접"
+    },
+    {
+      "name": "i18n_overview_traffic_proxy",
+      "value": "프록시"
+    },
+    {
+      "name": "i18n_profiles_create_profile_cancel",
+      "value": "취소"
+    },
+    {
+      "name": "i18n_profiles_create_profile_error",
+      "value": "오류"
+    },
+    {
+      "name": "i18n_profiles_create_profile_file",
+      "value": "파일"
+    },
+    {
+      "name": "i18n_profiles_create_profile_link",
+      "value": "링크"
+    },
+    {
+      "name": "i18n_profiles_create_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_create_profile_open",
+      "value": "열기..."
+    },
+    {
+      "name": "i18n_profiles_create_profile_pick",
+      "value": "선택"
+    },
+    {
+      "name": "i18n_profiles_create_profile_select_profile_type",
+      "value": "프로필 유형을 선택하세요."
+    },
+    {
+      "name": "i18n_profiles_create_profile_submit",
+      "value": "제출"
+    },
+    {
+      "name": "i18n_profiles_create_profile_title",
+      "value": "프로필 생성"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local",
+      "value": "로컬"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_local_note",
+      "value": "* 로컬 유형은 Clash 설정을 업로드해야 합니다."
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote",
+      "value": "원격"
+    },
+    {
+      "name": "i18n_profiles_create_profile_type_remote_note",
+      "value": "* 원격 유형은 Clash 설정 링크가 필요합니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr",
+      "value": "Cron 표현식"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_cron_expr_note",
+      "value": "* Cron 표현식이 필요합니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_daily",
+      "value": "매일"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_disabled",
+      "value": "사용 안 함"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_expression",
+      "value": "식"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval",
+      "value": "고정 간격"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_fixed_interval_note",
+      "value": "* 기간 표현식이 필요합니다(예: 1h15m30s)."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_title",
+      "value": "자동 업데이트"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_auto_update_weekly",
+      "value": "매주"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_cancel",
+      "value": "취소"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_commit",
+      "value": "확인"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_download_resource",
+      "value": "리소스 다운로드: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_store",
+      "value": "프로필 저장: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_update_config",
+      "value": "설정 업데이트: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_errors_upload_file",
+      "value": "파일 업로드: %1$s."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_name",
+      "value": "이름"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open",
+      "value": "열기"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_description",
+      "value": "Clash 설정을 편집합니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_edit_title",
+      "value": "설정 편집"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_description",
+      "value": "Clash 설정을 봅니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_open_configuration_view_title",
+      "value": "설정 보기"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_no_requires",
+      "value": "프록시, 업로드 불필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_required",
+      "value": "프록시, 업로드 필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_proxy_uploaded",
+      "value": "프록시, 업로드됨."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_no_requires",
+      "value": "규칙, 업로드 불필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_required",
+      "value": "규칙, 업로드 필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_description_rule_uploaded",
+      "value": "규칙, 업로드됨."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_n",
+      "value": "프로바이더 %1$d개 업로드 필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_none",
+      "value": "프로바이더 없음."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_one",
+      "value": "프로바이더 1개 업로드 필요."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_requires_upload_zero",
+      "value": "모든 프로바이더 업로드됨."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_providers_title",
+      "value": "프로바이더"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_remote_url",
+      "value": "원격 URL"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_save",
+      "value": "저장"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_download_resource",
+      "value": "리소스 다운로드"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_downloading_resource",
+      "value": "원격 서버에서 리소스 다운로드 중..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_fetching_providers",
+      "value": "프로바이더 가져오는 중(%1$d/%2$d)..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_save_profile",
+      "value": "프로필 저장"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_update_configuration",
+      "value": "설정 업데이트"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_updating_configuration",
+      "value": "설정 업데이트 중..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_upload_resource",
+      "value": "리소스 업로드"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_uploading_resource",
+      "value": "Clash 코어로 리소스 업로드 중..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_status_verifying_configuration",
+      "value": "설정 검증 중..."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_title",
+      "value": "프로필 편집"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_description",
+      "value": "업데이트 링크에서 Clash 설정을 업데이트합니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_update_config_title",
+      "value": "설정 업데이트"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload",
+      "value": "업로드"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_description",
+      "value": "로컬 파일에서 Clash 설정을 업로드합니다."
+    },
+    {
+      "name": "i18n_profiles_edit_profile_upload_config_title",
+      "value": "설정 업로드"
+    },
+    {
+      "name": "i18n_profiles_more",
+      "value": "더보기"
+    },
+    {
+      "name": "i18n_profiles_name",
+      "value": "프로필"
+    },
+    {
+      "name": "i18n_profiles_new_profile",
+      "value": "새 프로필"
+    },
+    {
+      "name": "i18n_profiles_options_delete",
+      "value": "삭제"
+    },
+    {
+      "name": "i18n_profiles_options_edit",
+      "value": "편집"
+    },
+    {
+      "name": "i18n_profiles_options_title",
+      "value": "옵션"
+    },
+    {
+      "name": "i18n_profiles_options_update",
+      "value": "업데이트"
+    },
+    {
+      "name": "i18n_profiles_status_errors_delete",
+      "value": "프로필을 삭제할 수 없습니다: %1$s."
+    },
+    {
+      "name": "i18n_profiles_status_errors_select",
+      "value": "선택할 수 없습니다: %1$s."
+    },
+    {
+      "name": "i18n_profiles_status_errors_update",
+      "value": "프로필 %1$s 업데이트 실패: %2$s."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_message",
+      "value": "프로필 %1$s 업데이트 중..."
+    },
+    {
+      "name": "i18n_profiles_status_update_profile_title",
+      "value": "프로필 업데이트"
+    },
+    {
+      "name": "i18n_profiles_updated_at_local",
+      "value": "%1$s(로컬)"
+    },
+    {
+      "name": "i18n_profiles_updated_at_remote",
+      "value": "%1$s(원격)"
+    },
+    {
+      "name": "i18n_proxy_group_header_open_groups_list",
+      "value": "그룹 목록 열기"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_invisible",
+      "value": "비공개로 설정"
+    },
+    {
+      "name": "i18n_proxy_group_header_set_visible",
+      "value": "공개로 설정"
+    },
+    {
+      "name": "i18n_proxy_group_header_url_test",
+      "value": "지연 테스트"
+    },
+    {
+      "name": "i18n_proxy_group_header_with_now",
+      "value": "%1$s > %2$s"
+    },
+    {
+      "name": "i18n_proxy_group_header_without_now",
+      "value": "%1$s"
+    },
+    {
+      "name": "i18n_proxy_name",
+      "value": "프록시"
+    },
+    {
+      "name": "i18n_proxy_no_group",
+      "value": "그룹 없음"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_delay",
+      "value": "%1$dms(%2$dms)"
+    },
+    {
+      "name": "i18n_proxy_proxy_item_url_test",
+      "value": "지연 테스트"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_error",
+      "value": "자동 시작 설정 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_name",
+      "value": "자동 시작"
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_disabled",
+      "value": "부팅 시 앱 자동 시작을 허용하지 않음."
+    },
+    {
+      "name": "i18n_settings_app_app_auto_start_summary_enabled",
+      "value": "부팅 시 앱 자동 시작을 허용함."
+    },
+    {
+      "name": "i18n_settings_app_app_name",
+      "value": "앱"
+    },
+    {
+      "name": "i18n_settings_app_ui_name",
+      "value": "UI"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_desc",
+      "value": "시스템에 따르는 UI 모드."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_auto_name",
+      "value": "시스템 따름"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_desc",
+      "value": "항상 다크 모드 사용."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_dark_name",
+      "value": "다크"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_desc",
+      "value": "항상 라이트 모드 사용."
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_light_name",
+      "value": "라이트"
+    },
+    {
+      "name": "i18n_settings_app_ui_ui_mode_name",
+      "value": "UI 모드"
+    },
+    {
+      "name": "i18n_settings_categories_items_app",
+      "value": "앱"
+    },
+    {
+      "name": "i18n_settings_categories_items_help",
+      "value": "도움말"
+    },
+    {
+      "name": "i18n_settings_categories_items_inbounds",
+      "value": "인바운드"
+    },
+    {
+      "name": "i18n_settings_categories_items_network",
+      "value": "네트워크"
+    },
+    {
+      "name": "i18n_settings_categories_items_profiles",
+      "value": "프로필"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_desc",
+      "value": "일반 사용자로 실행."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_basic_name",
+      "value": "기본"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_desc",
+      "value": "RunAs로 실행."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_run_as_name",
+      "value": "권한"
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_desc",
+      "value": "Shizuku로 실행."
+    },
+    {
+      "name": "i18n_settings_categories_launch_mode_shizuku_name",
+      "value": "권한"
+    },
+    {
+      "name": "i18n_settings_errors_install_run_as",
+      "value": "RunAs 설치 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_set_listener_cfg",
+      "value": "리스너 설정 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_uninstall_run_as",
+      "value": "RunAs 삭제 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_fakeip",
+      "value": "FakeIP 설정 업데이트 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_hosts",
+      "value": "Hosts 업데이트 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_interface",
+      "value": "인터페이스 설정 업데이트 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_profiles",
+      "value": "프로필 설정 업데이트 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_errors_update_resolver",
+      "value": "리졸버 설정 업데이트 실패: %1$s"
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_summary",
+      "value": "BugReport 도구를 엽니다."
+    },
+    {
+      "name": "i18n_settings_help_tools_bug_report_title",
+      "value": "BugReport"
+    },
+    {
+      "name": "i18n_settings_help_tools_name",
+      "value": "도구"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_disable",
+      "value": "DNS 응답에서 IPv6 주소를 걸러냄."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_summary_enable",
+      "value": "DNS 응답에서 IPv6 주소를 걸러내지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_summary",
+      "value": "%1$s 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_name",
+      "value": "DNS 서버"
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_disable",
+      "value": "Hosts 주소에 응답하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_summary_enable",
+      "value": "Hosts 주소에 응답함."
+    },
+    {
+      "name": "i18n_settings_inbounds_dns_use_hosts_title",
+      "value": "Hosts 사용"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_summary",
+      "value": "%1$s 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_name",
+      "value": "외부 컨트롤러"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate",
+      "value": "무작위 시크릿 생성"
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_generate_summary",
+      "value": "무작위로 생성된 시크릿 사용."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_none",
+      "value": "모든 클라이언트 허용."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_summary_some",
+      "value": "Bearer 토큰으로 클라이언트 인증."
+    },
+    {
+      "name": "i18n_settings_inbounds_external_controller_secret_title",
+      "value": "시크릿"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_summary",
+      "value": "%1$s 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_name",
+      "value": "HTTP 및 Socks5"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_password",
+      "value": "비밀번호"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_none",
+      "value": "인증 불필요."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_summary_some",
+      "value": "사용자 %1$d명으로 인증."
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_title",
+      "value": "사용자"
+    },
+    {
+      "name": "i18n_settings_inbounds_http_and_socks5_users_username",
+      "value": "사용자 이름"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_summary",
+      "value": "%1$s 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_redirect_name",
+      "value": "Redirect"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_host",
+      "value": "호스트"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_none",
+      "value": "호스트를 제외하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_summary_some",
+      "value": "호스트 %1$d개 제외."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_excludes_title",
+      "value": "제외"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_summary",
+      "value": "%1$s:0 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_system_proxy_name",
+      "value": "시스템 프록시"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_summary",
+      "value": "%1$s 에서 수신."
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_listen_address_title",
+      "value": "수신 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_transproxy_name",
+      "value": "Transport Proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_disable",
+      "value": "라우팅 테이블에 경로를 추가하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_summary_enabled",
+      "value": "TUN을 기본 게이트웨이로 자동 추가."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_auto_route_title",
+      "value": "자동 라우트"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_disable",
+      "value": "TUN TCP 성능 향상을 허용하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_summary_enabled",
+      "value": "TUN TCP 성능 향상을 허용함."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_boost_title",
+      "value": "성능 향상"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_summary",
+      "value": "%1$s 을 TUN 인터페이스 주소로 설정."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_device_address_title",
+      "value": "기기 주소"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_disable",
+      "value": "DNS 쿼리를 하이재킹하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_summary_enabled",
+      "value": "TUN 장치를 통해 모든 UDP/TCP DNS 쿼리를 하이재킹."
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_dns_hijack_title",
+      "value": "DNS 하이재킹"
+    },
+    {
+      "name": "i18n_settings_inbounds_tun_name",
+      "value": "TUN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_all",
+      "value": "모두 허용"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_allow_packages",
+      "value": "앱 허용"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_items_disallow_packages",
+      "value": "앱 차단"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_all",
+      "value": "모든 앱이 VPN을 사용하도록 허용."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_allow_packages",
+      "value": "목록에 있는 앱만 VPN 사용 허용."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_summary_disallow_packages",
+      "value": "목록에 있는 앱 VPN 사용 차단."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_mode_title",
+      "value": "액세스 제어 모드"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_duplicated",
+      "value": "앱이 이미 목록에 있습니다."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_empty",
+      "value": "앱을 찾을 수 없습니다."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_failed",
+      "value": "설치된 앱을 불러올 수 없습니다."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_hint",
+      "value": "앱 번들 이름을 입력하세요."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_not_found",
+      "value": "앱 %1 이(가) 설치되지 않았습니다."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_self",
+      "value": "이 앱은 항상 포함됩니다."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_title",
+      "value": "앱 선택"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_summary",
+      "value": "액세스 제어 목록에 패키지 %1$d개."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_access_control_packages_title",
+      "value": "액세스 제어 패키지"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_disable",
+      "value": "기본 DNS 서버로의 DNS 트래픽만 처리."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_summary_enable",
+      "value": "VPN을 통해 모든 DNS 트래픽 처리."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_dns_hijack_title",
+      "value": "DNS 하이재킹"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_name",
+      "value": "VPN"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_as_default",
+      "value": "기본값으로"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_exclude_private",
+      "value": "사설망 제외"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_items_none",
+      "value": "없음"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_as_default",
+      "value": "기본 경로를 라우팅 테이블에 추가."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_exclude_private",
+      "value": "사설 서브넷을 제외한 경로를 추가."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_summary_none",
+      "value": "라우팅 테이블에 경로를 추가하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_route_mode_title",
+      "value": "라우트 모드"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_domain",
+      "value": "도메인"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n",
+      "value": "시스템 프록시에서 호스트 %1$d개 제외."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one",
+      "value": "시스템 프록시에서 호스트 1개 제외."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero",
+      "value": "시스템 프록시에서 호스트를 제외하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_title",
+      "value": "시스템 프록시 제외"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_disable",
+      "value": "VpnService에 시스템 프록시를 연결하지 않음."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_enable",
+      "value": "VpnService에 시스템 프록시를 연결함."
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_title",
+      "value": "시스템 프록시"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_features",
+      "value": "- 간편하게 바로 사용 가능.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙은 제한적으로 지원."
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_name",
+      "value": "기본 모드"
+    },
+    {
+      "name": "i18n_settings_launching_basic_mode_summary",
+      "value": "일반 사용자로 실행."
+    },
+    {
+      "name": "i18n_settings_launching_manage",
+      "value": "관리"
+    },
+    {
+      "name": "i18n_settings_launching_name",
+      "value": "실행 모드"
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_foss",
+      "value": "- RunAs 필요.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+    },
+    {
+      "name": "i18n_settings_launching_runas_features_premium",
+      "value": "- RunAs 필요.\\n- TUN 및 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_desc",
+      "value": "RunAs는 내장된 권한 상승 도구입니다."
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_install",
+      "value": "설치"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_installed",
+      "value": "설치됨: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_runas_managing_uninstall",
+      "value": "삭제"
+    },
+    {
+      "name": "i18n_settings_launching_runas_name",
+      "value": "RunAs 모드"
+    },
+    {
+      "name": "i18n_settings_launching_runas_summary",
+      "value": "RunAs로 실행."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_foss",
+      "value": "- Shizuku 또는 Sui 필요.\\n- Root 필요.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_features_premium",
+      "value": "- Shizuku 또는 Sui 필요.\\n- Root 필요.\\n- TUN 및 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_desc",
+      "value": "Shizuku/Sui는 앱이 Root에 편리하게 접근하도록 하는 프레임워크입니다."
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_granted",
+      "value": "권한 없음"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_root",
+      "value": "Root 아님"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_not_running",
+      "value": "실행 중 아님"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_request",
+      "value": "요청"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_state",
+      "value": "상태: %1$s"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_managing_unsupported_version",
+      "value": "지원하지 않는 버전"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_name",
+      "value": "Shizuku 모드"
+    },
+    {
+      "name": "i18n_settings_launching_shizuku_summary",
+      "value": "Shizuku로 실행."
+    },
+    {
+      "name": "i18n_settings_launching_switch",
+      "value": "전환"
+    },
+    {
+      "name": "i18n_settings_name",
+      "value": "설정"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_disable",
+      "value": "상류 서버의 응답을 그대로 반환."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_summary_enable",
+      "value": "목적지 호스트를 가져오기 위해 FakeIP 반환."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_enabled_title",
+      "value": "사용"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_host",
+      "value": "호스트"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_none",
+      "value": "항상 FakeIP 반환."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_summary_some",
+      "value": "호스트 %1$d개에 일치하면 실제 IP 반환."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_filter_title",
+      "value": "필터"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_name",
+      "value": "Fake IP"
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_summary",
+      "value": "%1$s 범위에서 FakeIP 반환."
+    },
+    {
+      "name": "i18n_settings_network_fake_ip_range_title",
+      "value": "범위"
+    },
+    {
+      "name": "i18n_settings_network_hosts_address",
+      "value": "주소"
+    },
+    {
+      "name": "i18n_settings_network_hosts_hostname",
+      "value": "호스트명"
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_none",
+      "value": "정적 주소 매핑 없음."
+    },
+    {
+      "name": "i18n_settings_network_hosts_summary_some",
+      "value": "먼저 정적 주소 %1$d개 검색."
+    },
+    {
+      "name": "i18n_settings_network_hosts_title",
+      "value": "Hosts"
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_disable",
+      "value": "기본 발신 인터페이스 사용."
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_summary_enable",
+      "value": "기본 인터페이스를 자동 감지하여 트래픽 전송."
+    },
+    {
+      "name": "i18n_settings_network_iface_auto_detect_title",
+      "value": "인터페이스 자동 감지"
+    },
+    {
+      "name": "i18n_settings_network_iface_name",
+      "value": "인터페이스"
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_none",
+      "value": "기본 발신 인터페이스 사용."
+    },
+    {
+      "name": "i18n_settings_network_iface_static_summary_some",
+      "value": "인터페이스 %1$s 로 트래픽 전송."
+    },
+    {
+      "name": "i18n_settings_network_iface_static_title",
+      "value": "고정 인터페이스"
+    },
+    {
+      "name": "i18n_settings_network_nameservers_server",
+      "value": "서버"
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_disable",
+      "value": "연결 시 IPv4만 사용."
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_summary_enable",
+      "value": "연결 시 이중 스택 사용."
+    },
+    {
+      "name": "i18n_settings_network_outbound_ipv6_title",
+      "value": "IPv6"
+    },
+    {
+      "name": "i18n_settings_network_outbound_name",
+      "value": "아웃바운드"
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_summary",
+      "value": "%1$d개 서버로 DoT/DoH 도메인 확인."
+    },
+    {
+      "name": "i18n_settings_network_resolver_bootstrap_servers_title",
+      "value": "부트스트랩 DNS"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_none",
+      "value": "기본 GeoIP 코드를 폴백으로 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_summary_some",
+      "value": "폴백으로 GeoIP 코드 %1$s 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_code_title",
+      "value": "폴백 GeoIP 코드"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_disable",
+      "value": "GeoIP 일치 기반 폴백 사용 안 함."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_summary_enable",
+      "value": "레코드가 GeoIP 코드와 일치하면 폴백 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_geoip_title",
+      "value": "폴백 GeoIP"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_host",
+      "value": "호스트"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_none",
+      "value": "호스트 일치 기반 폴백 사용 안 함."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_summary_some",
+      "value": "주소가 호스트 %1$d개와 일치하면 폴백 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_hosts_title",
+      "value": "폴백 Hosts"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_cidr",
+      "value": "CIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_none",
+      "value": "서브넷 일치 기반 폴백 사용 안 함."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_summary_some",
+      "value": "주소가 서브넷 %1$d개와 일치하면 폴백 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_ipcidr_title",
+      "value": "폴백 IPCIDR"
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_none",
+      "value": "항상 기본 서버 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_summary_some",
+      "value": "레코드가 필터와 일치하면 서버 %1$d개 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_fallback_servers_title",
+      "value": "폴백 DNS"
+    },
+    {
+      "name": "i18n_settings_network_resolver_name",
+      "value": "리졸버"
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_summary",
+      "value": "먼저 서버 %1$d개 사용."
+    },
+    {
+      "name": "i18n_settings_network_resolver_primary_server_title",
+      "value": "기본 DNS"
+    },
+    {
+      "name": "i18n_settings_preference_cancel",
+      "value": "취소"
+    },
+    {
+      "name": "i18n_settings_preference_delete",
+      "value": "삭제"
+    },
+    {
+      "name": "i18n_settings_preference_done",
+      "value": "완료"
+    },
+    {
+      "name": "i18n_settings_preference_new_item",
+      "value": "새 항목"
+    },
+    {
+      "name": "i18n_settings_preference_ok",
+      "value": "OK"
+    },
+    {
+      "name": "i18n_settings_preference_value",
+      "value": "값"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_disable",
+      "value": "프로필 다운로드에 프록시 사용 안 함."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_enable",
+      "value": "프로필 다운로드에 프록시 사용."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_title",
+      "value": "프록시로 다운로드"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_none",
+      "value": "프로필 업데이트 실패 시 자동 재시도 안 함."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_summary_some",
+      "value": "프로필 업데이트 실패 시 %1$d회 자동 재시도."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_max_retry_count_title",
+      "value": "최대 재시도 횟수"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_name",
+      "value": "업데이터"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_disable",
+      "value": "프로필 업데이트 실패 시 알림을 보내지 않음."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_summary_enable",
+      "value": "프로필 업데이트 실패 시 알림 보냄."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_failed_title",
+      "value": "실패 시 알림"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_disable",
+      "value": "프로필 업데이트 성공 시 알림 보내지 않음."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_summary_enable",
+      "value": "프로필 업데이트 성공 시 알림 보냄."
+    },
+    {
+      "name": "i18n_settings_profiles_updater_notify_on_success_title",
+      "value": "성공 시 알림"
+    },
+    {
+      "name": "i18n_settings_select_category",
+      "value": "카테고리 선택"
+    },
+    {
+      "name": "i18n_startup_core_status_dead",
+      "value": "Clash 중지됨"
+    },
+    {
+      "name": "i18n_startup_core_status_initializing",
+      "value": "Clash 초기화 중"
+    },
+    {
+      "name": "i18n_startup_core_status_message",
+      "value": "메시지: %1$s"
+    },
+    {
+      "name": "i18n_startup_core_status_open_bug_report",
+      "value": "BugReport 열기"
+    },
+    {
+      "name": "i18n_startup_core_status_reset_launch_mode",
+      "value": "실행 모드 재설정"
+    },
+    {
+      "name": "i18n_startup_core_status_run_privileged_failed",
+      "value": "권한 실행 실패."
+    },
+    {
+      "name": "i18n_startup_core_status_start_failed",
+      "value": "Clash 시작 실패"
+    },
+    {
+      "name": "i18n_startup_fatal_error",
+      "value": "치명적 오류"
+    },
+    {
+      "name": "i18n_startup_running_on_unsupported_os",
+      "value": "지원하지 않는 OS에서 실행 중입니다.\\n\\n지원 데스크톱 환경:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\n메시지:\\n%1$s"
+    },
+    {
+      "name": "i18n_unit_bytes",
+      "value": "바이트"
+    },
+    {
+      "name": "i18n_unit_bytes_ps",
+      "value": "바이트/s"
+    },
+    {
+      "name": "i18n_unit_gib",
+      "value": "GiB"
+    },
+    {
+      "name": "i18n_unit_gib_ps",
+      "value": "GiB/s"
+    },
+    {
+      "name": "i18n_unit_hour",
+      "value": "h"
+    },
+    {
+      "name": "i18n_unit_kib",
+      "value": "KiB"
+    },
+    {
+      "name": "i18n_unit_kib_ps",
+      "value": "KiB/s"
+    },
+    {
+      "name": "i18n_unit_mib",
+      "value": "MiB"
+    },
+    {
+      "name": "i18n_unit_mib_ps",
+      "value": "MiB/s"
+    },
+    {
+      "name": "i18n_unit_min",
+      "value": "m"
+    },
+    {
+      "name": "i18n_unit_sec",
+      "value": "s"
+    },
+    {
+      "name": "i18n_unit_tib",
+      "value": "TiB"
+    },
+    {
+      "name": "i18n_unit_tib_ps",
+      "value": "TiB/s"
+    },
+    {
+      "name": "i18n_window_close",
+      "value": "닫기"
+    }
+  ]
+}

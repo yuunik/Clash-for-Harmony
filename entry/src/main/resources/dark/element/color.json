@@ -6,15 +6,15 @@
     },
     {
       "name": "primary",
-      "value": "#A6C8FF"
+      "value": "#A9C4F5"
     },
     {
       "name": "on_primary",
-      "value": "#00315C"
+      "value": "#0B2A52"
     },
     {
       "name": "primary_container",
-      "value": "#004881"
+      "value": "#274166"
     },
     {
       "name": "on_primary_container",
@@ -22,15 +22,19 @@
     },
     {
       "name": "secondary",
-      "value": "#BAC3DB"
+      "value": "#BFC5D6"
+    },
+    {
+      "name": "on_secondary",
+      "value": "#2A2F3A"
     },
     {
       "name": "secondary_container",
-      "value": "#39445A"
+      "value": "#262A31"
     },
     {
       "name": "on_secondary_container",
-      "value": "#DAE2F9"
+      "value": "#E2E2E9"
     },
     {
       "name": "surface",
