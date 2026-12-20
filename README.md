@@ -265,8 +265,10 @@ library is packaged.
 3. Import by URL, text, or picked file; the single attached bottom sheet switches between the create
    flow and the editor.
 4. Use the profile card's options (the icon at its top right) to set it active, edit YAML, update the
-   remote subscription, copy its subscription link, or delete it. Committing an edit writes the YAML
-   back to the profile on disk, which is what makes the "profile changed" bar on Overview appear.
+   remote subscription, copy its subscription link, or delete it. On a phone, swiping a row left
+   reveals the same delete button; wide windows keep the two-column grid, where a swipe has no
+   meaning. Committing an edit writes the YAML back to the profile on disk, which is what makes the
+   "profile changed" bar on Overview appear.
    **Copy link** puts the remote URL on the clipboard; a local profile has no link, so its name is
    copied instead.
 5. When the profile list cannot be read, a card shows the reason with a **Retry** action instead of
