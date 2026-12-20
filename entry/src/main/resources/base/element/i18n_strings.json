@@ -1811,6 +1811,46 @@
     {
       "name": "i18n_proxy_load_failed_title",
       "value": "Unable to read the proxy groups"
+    },
+    {
+      "name": "i18n_notification_tunnel_title",
+      "value": "Tunnel is running"
+    },
+    {
+      "name": "i18n_notification_tunnel_text",
+      "value": "↑ %1$s   ↓ %2$s"
+    },
+    {
+      "name": "i18n_notification_tunnel_action_disconnect",
+      "value": "Disconnect"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_title",
+      "value": "Tunnel closed"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_text",
+      "value": "The kernel stopped answering, so the tunnel was closed."
+    },
+    {
+      "name": "i18n_profiles_options_copy_url",
+      "value": "Copy link"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_title",
+      "value": "Copy diagnostics"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_summary",
+      "value": "Put the current state on the clipboard, ready to paste into a report."
+    },
+    {
+      "name": "i18n_components_clipboard_copied",
+      "value": "Copied"
+    },
+    {
+      "name": "i18n_components_clipboard_failed",
+      "value": "The clipboard refused the text"
     }
   ]
 }

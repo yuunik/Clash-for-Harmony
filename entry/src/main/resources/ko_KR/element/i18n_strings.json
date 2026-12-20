@@ -1811,6 +1811,46 @@
     {
       "name": "i18n_proxy_load_failed_title",
       "value": "프록시 그룹을 읽을 수 없습니다"
+    },
+    {
+      "name": "i18n_notification_tunnel_title",
+      "value": "터널 실행 중"
+    },
+    {
+      "name": "i18n_notification_tunnel_text",
+      "value": "↑ %1$s   ↓ %2$s"
+    },
+    {
+      "name": "i18n_notification_tunnel_action_disconnect",
+      "value": "연결 끊기"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_title",
+      "value": "터널 종료됨"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_text",
+      "value": "커널이 응답하지 않아 터널을 닫았습니다."
+    },
+    {
+      "name": "i18n_profiles_options_copy_url",
+      "value": "링크 복사"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_title",
+      "value": "진단 정보 복사"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_summary",
+      "value": "현재 상태를 클립보드에 복사합니다."
+    },
+    {
+      "name": "i18n_components_clipboard_copied",
+      "value": "복사됨"
+    },
+    {
+      "name": "i18n_components_clipboard_failed",
+      "value": "클립보드에 쓸 수 없습니다"
     }
   ]
 }

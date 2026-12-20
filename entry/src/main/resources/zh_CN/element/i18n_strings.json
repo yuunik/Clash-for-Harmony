@@ -1811,6 +1811,46 @@
     {
       "name": "i18n_proxy_load_failed_title",
       "value": "无法读取代理组"
+    },
+    {
+      "name": "i18n_notification_tunnel_title",
+      "value": "隧道运行中"
+    },
+    {
+      "name": "i18n_notification_tunnel_text",
+      "value": "↑ %1$s   ↓ %2$s"
+    },
+    {
+      "name": "i18n_notification_tunnel_action_disconnect",
+      "value": "断开连接"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_title",
+      "value": "隧道已断开"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_text",
+      "value": "内核不再响应，隧道已关闭。"
+    },
+    {
+      "name": "i18n_profiles_options_copy_url",
+      "value": "复制链接"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_title",
+      "value": "复制诊断信息"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_summary",
+      "value": "把当前状态复制到剪贴板，方便粘贴进反馈。"
+    },
+    {
+      "name": "i18n_components_clipboard_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "i18n_components_clipboard_failed",
+      "value": "剪贴板拒绝了这次写入"
     }
   ]
 }

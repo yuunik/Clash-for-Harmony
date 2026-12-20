@@ -7,6 +7,8 @@ import { Preferences, PreferenceKeys } from '../common/Preferences';
 import { ThemeManager } from '../common/ThemeManager';
 import { common } from '@kit.AbilityKit';
 import { BugReporter } from '../service/BugReporter';
+import { Diagnostics } from '../service/Diagnostics';
+import { Clipboard } from '../service/Clipboard';
 import {
   SelectorOption, SwitchPreference, SelectorPreference, TextFieldPreference,
   LinkPreference, UniqueListPreference, PairListPreference
@@ -1377,8 +1379,26 @@ export struct Settings {
           this.createBugReport();
         }
       })
+
+      LinkPreference({
+        title: $r('app.string.i18n_settings_help_tools_copy_diagnostics_title'),
+        summary: $r('app.string.i18n_settings_help_tools_copy_diagnostics_summary'),
+        onTap: () => {
+          this.copyDiagnostics();
+        }
+      })
     }
     .width('100%')
+  }
+
+  /** Puts the state block on the clipboard so a report can quote it. */
+  private async copyDiagnostics(): Promise<void> {
+    const copied: boolean = await Clipboard.copy(Diagnostics.build());
+    if (copied) {
+      this.notifySuccess(I18n.text($r('app.string.i18n_components_clipboard_copied')));
+      return;
+    }
+    this.notifyError(I18n.text($r('app.string.i18n_components_clipboard_failed')));
   }
 
   private async createBugReport(): Promise<void> {

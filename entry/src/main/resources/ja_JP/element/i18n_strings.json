@@ -1811,6 +1811,46 @@
     {
       "name": "i18n_proxy_load_failed_title",
       "value": "プロキシグループを読み込めません"
+    },
+    {
+      "name": "i18n_notification_tunnel_title",
+      "value": "トンネル稼働中"
+    },
+    {
+      "name": "i18n_notification_tunnel_text",
+      "value": "↑ %1$s   ↓ %2$s"
+    },
+    {
+      "name": "i18n_notification_tunnel_action_disconnect",
+      "value": "切断"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_title",
+      "value": "トンネル停止"
+    },
+    {
+      "name": "i18n_notification_tunnel_stopped_text",
+      "value": "カーネルが応答しなくなったため、トンネルを閉じました。"
+    },
+    {
+      "name": "i18n_profiles_options_copy_url",
+      "value": "リンクをコピー"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_title",
+      "value": "診断情報をコピー"
+    },
+    {
+      "name": "i18n_settings_help_tools_copy_diagnostics_summary",
+      "value": "現在の状態をクリップボードにコピーします。"
+    },
+    {
+      "name": "i18n_components_clipboard_copied",
+      "value": "コピーしました"
+    },
+    {
+      "name": "i18n_components_clipboard_failed",
+      "value": "クリップボードに書き込めませんでした"
     }
   ]
 }

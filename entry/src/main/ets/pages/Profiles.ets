@@ -2,6 +2,7 @@ import { CoreService } from '../service/CoreService';
 import { ClashProfile } from '../model/ClashModels';
 import { Theme } from '../common/Theme';
 import { Feedback } from '../common/Feedback';
+import { Clipboard } from '../service/Clipboard';
 import { CoreErrors } from '../service/CoreErrors';
 import { formatTimestamp } from '../common/Format';
 import { I18n } from '../common/I18n';
@@ -91,8 +92,7 @@ export struct Profiles {
     try {
       await this.core.store.deleteProfile(profile.id);
       this.selected = null;
-      this.showOptions = false;
-      this.sheetVisible = false;
+      this.closeSheet();
       await this.reload();
     } catch (error) {
       const err = error as Error;
@@ -235,6 +235,15 @@ export struct Profiles {
           }
         })
 
+      Button($r('app.string.i18n_profiles_options_copy_url'))
+        .width('100%')
+        .fontSize(15)
+        .backgroundColor(Theme.SURFACE_CONTAINER)
+        .fontColor(Theme.ON_SURFACE)
+        .onClick(() => {
+          this.copySelectedLink();
+        })
+
       Button($r('app.string.i18n_profiles_options_delete'))
         .width('100%')
         .fontSize(15)
@@ -251,8 +260,7 @@ export struct Profiles {
         .backgroundColor(Theme.SURFACE_CONTAINER)
         .fontColor(Theme.ON_SURFACE)
         .onClick(() => {
-          this.showOptions = false;
-          this.sheetVisible = false;
+          this.closeSheet();
         })
     }
     .width('100%')
@@ -267,8 +275,7 @@ export struct Profiles {
         this.openEditor(sessionId);
       },
       onCancelled: () => {
-        this.showCreator = false;
-        this.sheetVisible = false;
+        this.closeSheet();
       }
     })
   }
@@ -331,6 +338,17 @@ export struct Profiles {
     }
   }
 
+  /**
+   * Hides the sheet without touching the open flags.
+   *
+   * Clearing a flag here unmounts the sheet content while the sheet is still
+   * animating out, and the leftover frame stays on screen as an empty panel.
+   * `onDisappear` resets the flags once the sheet is really gone.
+   */
+  private closeSheet(): void {
+    this.sheetVisible = false;
+  }
+
   private resetSheetFlags(): void {
     this.showOptions = false;
     this.showCreator = false;
@@ -348,8 +366,29 @@ export struct Profiles {
   }
 
   /**
-   * Opens the editor for an existing profile.
+   * Puts the selected profile's subscription link on the clipboard.
    *
+   * A local profile has no link, so its name is copied instead of nothing: the
+   * user is usually trying to quote the profile somewhere.
+   */
+  private async copySelectedLink(): Promise<void> {
+    const profile = this.selected;
+    this.closeSheet();
+    if (profile === null) {
+      return;
+    }
+    const url: string = profile.attributes.remoteURL ?? '';
+    const text: string = url.length > 0 ? url : profile.attributes.name;
+    const copied: boolean = await Clipboard.copy(text);
+    if (copied) {
+      Feedback.info(this.getUIContext(), I18n.text($r('app.string.i18n_components_clipboard_copied')));
+      return;
+    }
+    Feedback.error(this.getUIContext(), I18n.text($r('app.string.i18n_components_clipboard_failed')));
+  }
+
+  /**
+   * Opens the editor for an existing profile.   *
    * The core keeps every edit in a scratch session; the reference client
    * creates one with the `Edit` type and the id of the edited profile.
    */
