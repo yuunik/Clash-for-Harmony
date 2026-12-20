@@ -9,7 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { BugReporter } from '../service/BugReporter';
 import {
   SelectorOption, SwitchPreference, SelectorPreference, TextFieldPreference,
-  LinkPreference, UniqueListPreference
+  LinkPreference, UniqueListPreference, PairListPreference
 } from '../components/PreferenceWidgets';
 import { EmptyState } from '../components/Common';
 import { PackagePicker } from '../components/PackagePicker';
@@ -871,16 +871,18 @@ export struct Settings {
           }
         })
 
-        UniqueListPreference({
+        PairListPreference({
           title: $r('app.string.i18n_settings_inbounds_http_and_socks5_users_title'),
           summary: this.inboundUsers.length === 0
             ? $r('app.string.i18n_settings_inbounds_http_and_socks5_users_summary_none')
             : I18n.format(
               $r('app.string.i18n_settings_inbounds_http_and_socks5_users_summary_some'),
               [this.inboundUsers.length]),
-          itemLabel: $r('app.string.i18n_settings_inbounds_http_and_socks5_users_username'),
-          items: this.inboundUsers,
-          onItemsChange: (items: string[]) => {
+          keyLabel: $r('app.string.i18n_settings_inbounds_http_and_socks5_users_username'),
+          valueLabel: $r('app.string.i18n_settings_inbounds_http_and_socks5_users_password'),
+          separator: ':',
+          entries: this.inboundUsers,
+          onEntriesChange: (items: string[]) => {
             this.inboundUsers = items;
             this.saveInbound();
           }
@@ -1335,16 +1337,18 @@ export struct Settings {
         .padding({ left: 16, right: 16, top: 12, bottom: 6 })
         .backgroundColor(Theme.SURFACE)
 
-      UniqueListPreference({
+      PairListPreference({
         title: $r('app.string.i18n_settings_network_hosts_title'),
         summary: this.hostEntries.length === 0
           ? $r('app.string.i18n_settings_network_hosts_summary_none')
           : I18n.format(
             $r('app.string.i18n_settings_network_hosts_summary_some'),
             [this.hostEntries.length]),
-        itemLabel: $r('app.string.i18n_settings_network_hosts_hostname'),
-        items: this.hostEntries,
-        onItemsChange: (items: string[]) => {
+        keyLabel: $r('app.string.i18n_settings_network_hosts_hostname'),
+        valueLabel: $r('app.string.i18n_settings_network_hosts_address'),
+        separator: '=',
+        entries: this.hostEntries,
+        onEntriesChange: (items: string[]) => {
           this.hostEntries = items;
           this.patchHosts();
         }

@@ -211,6 +211,155 @@ export struct LinkPreference {
 }
 
 /**
+ * Editable list of "name and value" pairs, matching the reference client's
+ * two-field editors (proxy users, hosts entries).
+ *
+ * Entries are kept in the `name<separator>value` form the callers already use,
+ * and a name that already exists replaces its value instead of adding a second
+ * row: both editors describe a map, where a duplicate name is meaningless.
+ */
+@Component
+export struct PairListPreference {
+  @Prop title: ResourceStr = '';
+  @Prop summary: ResourceStr = '';
+  @Prop keyLabel: ResourceStr = '';
+  @Prop valueLabel: ResourceStr = '';
+  @Prop separator: string = '=';
+  @Prop entries: string[] = [];
+  onEntriesChange: (entries: string[]) => void = () => {};
+
+  @State private showSheet: boolean = false;
+  @State private draftKey: string = '';
+  @State private draftValue: string = '';
+
+  build() {
+    HdsListItemCard({
+      textItem: {
+        primaryText: { text: this.title },
+        secondaryText: this.summary !== '' ? { text: this.summary } : undefined
+      },
+      suffixItem: new SuffixArrow({ color: Theme.OUTLINE }),
+      cardBackgroundColor: Theme.SURFACE,
+      onClick: () => {
+        this.draftKey = '';
+        this.draftValue = '';
+        this.showSheet = true;
+      }
+    })
+    .bindSheet($$this.showSheet, this.buildEditor(), {
+      height: SheetSize.LARGE,
+      showClose: true,
+      title: { title: this.title }
+    })
+  }
+
+  @Builder
+  buildEditor() {
+    Column({ space: 12 }) {
+      Row({ space: 8 }) {
+        TextInput({ placeholder: this.keyLabel, text: this.draftKey })
+          .layoutWeight(1)
+          .fontSize(15)
+          .backgroundColor(Theme.SURFACE_CONTAINER)
+          .borderRadius(Theme.RADIUM_SMALL)
+          .onChange((next: string) => {
+            this.draftKey = next;
+          })
+
+        Text(this.separator)
+          .fontSize(15)
+          .fontColor(Theme.OUTLINE)
+
+        TextInput({ placeholder: this.valueLabel, text: this.draftValue })
+          .layoutWeight(1)
+          .fontSize(15)
+          .backgroundColor(Theme.SURFACE_CONTAINER)
+          .borderRadius(Theme.RADIUM_SMALL)
+          .onChange((next: string) => {
+            this.draftValue = next;
+          })
+      }
+      .width('100%')
+
+      Button($r('app.string.i18n_settings_preference_new_item'))
+        .fontSize(14)
+        .width('100%')
+        .backgroundColor(Theme.PRIMARY)
+        .enabled(this.canAdd())
+        .onClick(() => {
+          this.addEntry();
+        })
+
+      List({ space: 4 }) {
+        ForEach(this.entries, (entry: string) => {
+          ListItem() {
+            Row() {
+              Column({ space: 2 }) {
+                Text(PairListPreference.nameOf(entry, this.separator))
+                  .fontSize(15)
+                  .fontColor(Theme.ON_SURFACE)
+                  .width('100%')
+                Text(PairListPreference.valueOf(entry, this.separator))
+                  .fontSize(13)
+                  .fontColor(Theme.OUTLINE)
+                  .width('100%')
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+
+              SymbolGlyph($r('sys.symbol.trash'))
+                .fontSize(20)
+                .fontColor([Theme.ERROR])
+                .onClick(() => {
+                  const next = this.entries.filter((item: string) => item !== entry);
+                  this.onEntriesChange(next);
+                })
+            }
+            .width('100%')
+            .padding(12)
+            .backgroundColor(Theme.SURFACE_CONTAINER)
+            .borderRadius(Theme.RADIUM_SMALL)
+          }
+        }, (entry: string) => entry)
+      }
+      .width('100%')
+      .layoutWeight(1)
+    }
+    .width('100%')
+    .height('100%')
+    .padding(16)
+  }
+
+  private canAdd(): boolean {
+    return this.draftKey.trim().length > 0 && this.draftValue.trim().length > 0;
+  }
+
+  private addEntry(): void {
+    if (!this.canAdd()) {
+      return;
+    }
+    const name = this.draftKey.trim();
+    const next = this.entries.filter(
+      (item: string) => PairListPreference.nameOf(item, this.separator) !== name);
+    next.push(`${name}${this.separator}${this.draftValue.trim()}`);
+    this.onEntriesChange(next);
+    this.draftKey = '';
+    this.draftValue = '';
+  }
+
+  private static nameOf(entry: string, separator: string): string {
+    const index = entry.indexOf(separator);
+    return index < 0 ? entry : entry.substring(0, index);
+  }
+
+  /** Everything after the first separator, so a value may contain it too. */
+  private static valueOf(entry: string, separator: string): string {
+    const index = entry.indexOf(separator);
+    return index < 0 ? '' : entry.substring(index + separator.length);
+  }
+}
+
+/**
  * Editable list preference, matching the Android `UniqueList` preference
  * widget: a summary line plus a sheet to add and remove entries.
  */
