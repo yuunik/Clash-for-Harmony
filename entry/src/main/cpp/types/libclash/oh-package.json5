@@ -1,0 +1,9 @@
+{
+  "name": "libclash.so",
+  "version": "1.0.0",
+  "description": "Type declarations for the Clash kernel bridge.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "types": "./index.d.ts"
+}
