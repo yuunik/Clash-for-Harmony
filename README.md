@@ -288,9 +288,15 @@ the new port immediately. Saving either one without a kernel reports "Core is no
 shared snackbar; reaching a listener this platform cannot offer reports why instead of pretending the
 edit was applied.
 
-The remaining categories (Profiles updater, Network) describe settings the kernel does not expose
-yet, so they keep reporting that they are unsupported after connecting; only the kernel-backed
-surface (status, mode, proxies, providers, traffic) becomes live.
+The Network category is kernel state too: outbound IPv6, resolver servers, fake-IP, network interface
+and hosts are read from the running configuration, and a change is applied by re-parsing the merged
+configuration, so it takes effect without restarting the tunnel. Values the kernel rejects (a malformed
+nameserver, an empty bootstrap list) are refused with the parser's own message and the page re-reads
+what is actually in effect. Without a kernel this category reports "Core is not running".
+
+Only the Profiles-updater category still describes settings the kernel does not expose, so it keeps
+reporting that it is unsupported after connecting; the rest of the kernel-backed surface (status,
+mode, proxies, providers, traffic) is live.
 
 ### 5. Theme and icon
 

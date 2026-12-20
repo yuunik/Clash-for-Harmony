@@ -3,7 +3,7 @@
 对照 `CLONE_PROMPT.md` 的八个阶段，记录每阶段完成度、已验收项、待验收项和已知问题。
 每次推进后更新本文件，避免"看起来做完了"和"其实还有口子"混在一起。
 
-最后更新：2026-12-20（阶段 5 第 1、2 步完成并真机验收，第 3、4 步待做）
+最后更新：2026-12-20（阶段 5 第 1–3 步完成并真机验收，剩编辑体验两项）
 
 ## 阶段进度
 
@@ -14,7 +14,7 @@
 | 2 | 配置切换/重载、模式记忆、可见性轮询、事件流 | 完成，真机验收 |
 | 3 | 配置中心（Profiles）与自动更新 | 完成，真机验收 |
 | 4 | 代理页（多组堆叠、吸顶组头、延迟分档） | 完成，**两项验收未做**（见下） |
-| 5 | 设置页（可配即有效，不可配即明示） | 进行中：监听器链路完成；用户/Hosts/网络项待做 |
+| 5 | 设置页（可配即有效，不可配即明示） | 进行中：监听器与网络项完成；编辑体验待收尾 |
 | 6 | 系统集成（常驻通知、长时任务、剪贴板、屏幕状态） | 未开始 |
 | 7 | HDS 全面换装与适配 | 未开始 |
 
@@ -42,10 +42,29 @@
 
 ## 阶段 5 待做（下一步）
 
-3. 用户列表改双字段（用户名 / 密码），Hosts 改双列，网络项补持久化与校验
-   （`patchResolver/patchFakeIP/patchOutbound/patchInterface/patchHosts`
-   仍抛 `CoreNotRunningError`，设置页对应开关还是"点了就报错"）。
-4. 长页补分组标题（基本/应用/入站/配置/网络/帮助）。
+编辑体验收尾：用户列表仍是 `user:pass` 单字段，Hosts 仍是单字段（`域名=地址`），
+未做成参考端的「用户名 / 密码」与「域名 / 地址」双列对话框。
+长页分节标题在 Network 详情里已有（Outbound / Resolver / Fake IP），
+设置首页仍是分类行，是否需要二级标题待定。
+
+## 阶段 5 网络项已完成（真机验收）
+
+- 内核新增 `/network/{interface,outbound,resolver,fakeip,hosts}` 的 GET/PATCH。
+  实现方式是「YAML 叠加层 + 重新解析」：把用户改动写进配置文档，走
+  `buildConfig` 合并、`config.Parse` 解析、`executor.ApplyConfig` 热应用，
+  进程与隧道都不重启，也不需要回写磁盘上的配置。
+- 读取的是**合并后**的文档，所以适配层注入的默认项（DNS 服务器、interface）能显示出来，
+  不会看起来像"没设置"。
+- 校验交给内核：非法值被 `config.Parse` 拒绝并原样回包，
+  例如 `DNS NameServer[0] format error…`、`default nameserver should have at least one nameserver`。
+- 清空主 DNS 会连带把 `dns.enable` 置 false（否则解析不过），
+  空的 fallback / bootstrap 直接删键以保留默认值。
+- 验证：
+  - 五项 PATCH 全部 200 且 `/status` 始终 `Running`；
+  - 清空 DNS 服务器后 `/listeners` 里 `DNS.enabled` 变 `false`，恢复后又变 `true`
+    —— 说明配置真的被重新解析并应用；
+  - 设置页 Network 打开即有真实数据（Primary 2 个、Bootstrap 0 个）；
+  - 在页面上切 IPv6 开关，内核 `/network/outbound` 立刻从 `false` 变 `true`，再切回。
 
 ## 待验收（代码已写，缺验证手段）
 
