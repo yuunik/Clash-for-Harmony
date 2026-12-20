@@ -80,7 +80,7 @@ export struct ServiceConnectivitySheet {
   private resetRows(): void {
     const rows: ServiceProbe[] = [];
     for (const probe of this.probes) {
-      const row = new ServiceProbe(new ServiceTarget(probe.name, probe.url));
+      const row = new ServiceProbe(new ServiceTarget(probe.name, probe.url, probe.icon));
       row.status = ProbeStatus.TESTING;
       rows.push(row);
     }
@@ -94,7 +94,7 @@ export struct ServiceConnectivitySheet {
       return;
     }
     const rows: ServiceProbe[] = this.probes.slice();
-    const row = new ServiceProbe(new ServiceTarget(probe.name, probe.url));
+    const row = new ServiceProbe(new ServiceTarget(probe.name, probe.url, probe.icon));
     row.status = outcome.status;
     row.latency = outcome.latency;
     row.detail = outcome.detail;
@@ -186,15 +186,17 @@ export struct ServiceConnectivitySheet {
   @Builder
   ServiceRow(row: ServiceProbe) {
     Row({ space: 12 }) {
-      Text(row.name.substring(0, 1))
-        .fontSize(20)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(Theme.ON_SURFACE)
-        .textAlign(TextAlign.Center)
+      Image(row.icon)
+        .width(28)
+        .height(28)
+        .objectFit(ImageFit.Contain)
+        .draggable(false)
+        .accessibilityLevel('no')
         .width(44)
         .height(44)
+        .padding(8)
         .borderRadius(Theme.RADIUM_MEDIUM)
-        .backgroundColor(Theme.SURFACE_CONTAINER)
+        .backgroundColor(Theme.ICON_PLATE)
 
       Column({ space: 2 }) {
         Text(row.name)

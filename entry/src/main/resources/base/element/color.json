@@ -75,6 +75,10 @@
     {
       "name": "tab_mask",
       "value": "#66FFFFFF"
+    },
+    {
+      "name": "icon_plate",
+      "value": "#FFFFFF"
     }
   ]
 }

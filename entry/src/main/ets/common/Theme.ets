@@ -26,6 +26,12 @@ export class Theme {
   static readonly WARNING: ResourceColor = $r('app.color.warning');
   /** Scrim that fades scrolling content out behind the floating tab bar. */
   static readonly TAB_MASK: ResourceColor = $r('app.color.tab_mask');
+  /**
+   * Neutral backing for brand marks. Several favicons are black on
+   * transparency (GitHub, ChatGPT, TikTok), so they are drawn on a light plate
+   * in both colour modes instead of disappearing into the dark surface.
+   */
+  static readonly ICON_PLATE: ResourceColor = $r('app.color.icon_plate');
 
   static readonly RADIUM_SMALL: number = 8;
   static readonly RADIUM_MEDIUM: number = 12;

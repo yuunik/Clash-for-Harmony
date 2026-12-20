@@ -27,6 +27,8 @@ served by a mihomo kernel that runs inside the VPN extension ability.
   Bilibili) through the profile's first selector group and reports the round trip per host, so a
   node that reaches latency checks but not the services shows up before it is trusted. The header
   names the group in use; with the tunnel down the sheet says so and the action stays disabled.
+  Each row carries the service's own brand mark from the bundled `media/svc_*` resources, so the
+  sheet never fetches icons over the network.
 - **Profile management**: create a profile from a subscription link or a local file through a single
   bottom sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
   Profiles are persisted in the app sandbox.

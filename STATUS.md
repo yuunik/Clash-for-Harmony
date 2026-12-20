@@ -79,15 +79,17 @@
    代码里没有留半成品，SDK 声明位置与参数结构见
    `@hms.hds.HdsVisualComponent.d.ets`，日后有设计稿可重开。
 
-**遗留告警（13 条，同一类）**
+**遗留告警（12 条，同一类）**
 
 构建从 60 条降到 21 条：`Function may throw exceptions` 全部补了 try/catch，
 `getStringSync(Resource)` 弃用换成 id 重载，配置文件读取改用 `readTextSync`。
 随后删掉 BugReport 里不可达的证书/RSA 换钥代码（见下文"Bug 报告容器"），又少了
-8 条，现为 13 条：12 条是加密 API 的 `The system capacity of this api '…' is not
-supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
-最后 1 条是 `PackagePicker` 的 `GET_BUNDLE_INFO` 权限提示（权限已声明，静态提示仍在）。
-试过两种写法都没消掉：提前 `if (!canIUse('SystemCapability.Security.CryptoFramework')) return`
+8 条。此前一直接到 13 条（12 条加密 API 的 `The system capacity of this api '…' is not
+supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 1 条
+`PackagePicker` 的 `GET_BUNDLE_INFO` 权限提示）。2026-12-21 全量 `clean` 重建后只剩
+12 条：`PackagePicker` 那条不再出现，原因未确认（可能是 SDK/工具链侧的静态检查变化，
+而不是代码改动），后续以每次构建的日志为准，不要照抄历史计数。
+加密 API 的两种写法试过都没消掉：提前 `if (!canIUse('SystemCapability.Security.CryptoFramework')) return`
 和把调用整体包进 `if (canIUse(...))`——说明这类不是调用形态问题，属于 SDK 侧的
 能力标注，要等华为给出可消的写法。
 
@@ -251,7 +253,28 @@ supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
 - 真机验证：隧道 Running（`GLaDOS`）下 `Test all`，13 个服务全部绿色
   675–2119ms（首轮 13.4s 内完成，3 并发窗口）；断开后重开 sheet，
   `Test all` 置灰并显示 `Connect first: the checks run through the tunnel.`。
-- 构建 `BUILD SUCCESSFUL`，告警仍 13 条。
+- 构建 `BUILD SUCCESSFUL`，本次构建告警 12 条（全是 `CoreSecret` / `BugReportCrypto`
+  的 crypto 静态提示，`PackagePicker` 那条 `GET_BUNDLE_INFO` 提示已不再出现）。
+
+### 行内品牌图标（后续补丁，真机验收）
+
+- 用户要求"对应的图标也要换上"：`Test service connectivity` 里 13 行原先是首字母方块，
+  改为各服务自己的 favicon。
+- 取图：PC 本机无外网，借设备隧道（`hdc fport tcp:17891 tcp:7890` →
+  `curl -x http://127.0.0.1:17891`）从 `www.google.com/s2/favicons?domain=<域名>&sz=64|128`
+  下载（301 到 `t1.gstatic.com`，需 `-L`）。GitHub 32px 太糊改用 `github.com/fluidicon.png`
+  （512×512）。Bilibili 官方 32px 图标是透明底蓝色 TV，放大后在 28vp 上发虚，保留 Google
+  服务返回的粉底版本（带一个很小的 WEB 角标）。
+- 代码：`ServiceTarget` / `ServiceProbe` 增 `icon: Resource`，13 条目标各带
+  `$r('app.media.svc_*')`；sheet 行内用 `Image`（28vp、`ImageFit.Contain`、`draggable(false)`、
+  `accessibilityLevel('no')`）套 44vp 底板。
+- 底板：`Image` 若直接放深色行上，GitHub / ChatGPT / TikTok 这类黑底透明图标会看不见，
+  因此加 `icon_plate = #FFFFFF`（`base` / `dark` 各一份，`Theme.ICON_PLATE`），两种配色下都可见。
+- 真机验证：13 行图标依次为 Google 四色 G、GitHub 猫、YouTube 红、ChatGPT 花、Claude 橙、
+  Gemini 星、Netflix 红 N、Disney+、Prime Video、Spotify、TikTok、Discord、Bilibili，深色模式下
+  清晰；点 `Test all` 仍全部绿色 798–1508ms。
+- 构建 `BUILD SUCCESSFUL`；先 `clean` 再全量构建，告警 12 条，全部落在
+  `CoreSecret.ets:33/34` 与 `BugReportCrypto.ets:43–60`，本次改动未新增告警。
 
 ## 待验收（代码已写，缺验证手段）
 

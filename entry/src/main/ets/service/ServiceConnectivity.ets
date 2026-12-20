@@ -33,10 +33,13 @@ export enum ProbeStatus {
 export class ServiceTarget {
   readonly name: string;
   readonly url: string;
+  /** The service's own favicon, stored in `media` so no network is needed. */
+  readonly icon: Resource;
 
-  constructor(name: string, url: string) {
+  constructor(name: string, url: string, icon: Resource) {
     this.name = name;
     this.url = url;
+    this.icon = icon;
   }
 }
 
@@ -44,6 +47,7 @@ export class ServiceTarget {
 export class ServiceProbe {
   readonly name: string;
   readonly url: string;
+  readonly icon: Resource;
   status: ProbeStatus = ProbeStatus.PENDING;
   latency: number = 0;
   detail: string = '';
@@ -51,24 +55,25 @@ export class ServiceProbe {
   constructor(target: ServiceTarget) {
     this.name = target.name;
     this.url = target.url;
+    this.icon = target.icon;
   }
 }
 
 /** The same thirteen hosts and URLs the reference sheet lists. */
 export const SERVICE_TARGETS: ServiceTarget[] = [
-  new ServiceTarget('Google', 'https://www.google.com/generate_204'),
-  new ServiceTarget('GitHub', 'https://github.com/'),
-  new ServiceTarget('YouTube', 'https://www.youtube.com/'),
-  new ServiceTarget('ChatGPT', 'https://chatgpt.com/'),
-  new ServiceTarget('Claude', 'https://claude.ai/'),
-  new ServiceTarget('Gemini', 'https://gemini.google.com/'),
-  new ServiceTarget('Netflix', 'https://www.netflix.com/title/81280792'),
-  new ServiceTarget('Disney+', 'https://www.disneyplus.com/'),
-  new ServiceTarget('Prime Video', 'https://www.primevideo.com/'),
-  new ServiceTarget('Spotify', 'https://open.spotify.com/'),
-  new ServiceTarget('TikTok', 'https://www.tiktok.com/'),
-  new ServiceTarget('Discord', 'https://discord.com/'),
-  new ServiceTarget('Bilibili', 'https://www.bilibili.com/')
+  new ServiceTarget('Google', 'https://www.google.com/generate_204', $r('app.media.svc_google')),
+  new ServiceTarget('GitHub', 'https://github.com/', $r('app.media.svc_github')),
+  new ServiceTarget('YouTube', 'https://www.youtube.com/', $r('app.media.svc_youtube')),
+  new ServiceTarget('ChatGPT', 'https://chatgpt.com/', $r('app.media.svc_chatgpt')),
+  new ServiceTarget('Claude', 'https://claude.ai/', $r('app.media.svc_claude')),
+  new ServiceTarget('Gemini', 'https://gemini.google.com/', $r('app.media.svc_gemini')),
+  new ServiceTarget('Netflix', 'https://www.netflix.com/title/81280792', $r('app.media.svc_netflix')),
+  new ServiceTarget('Disney+', 'https://www.disneyplus.com/', $r('app.media.svc_disney')),
+  new ServiceTarget('Prime Video', 'https://www.primevideo.com/', $r('app.media.svc_prime')),
+  new ServiceTarget('Spotify', 'https://open.spotify.com/', $r('app.media.svc_spotify')),
+  new ServiceTarget('TikTok', 'https://www.tiktok.com/', $r('app.media.svc_tiktok')),
+  new ServiceTarget('Discord', 'https://discord.com/', $r('app.media.svc_discord')),
+  new ServiceTarget('Bilibili', 'https://www.bilibili.com/', $r('app.media.svc_bilibili'))
 ];
 
 /** Result of a single probe, without the target it belongs to. */
