@@ -21,11 +21,14 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 - **Overview dashboard**: app banner, running status with a connect/disconnect button, live traffic and
   bandwidth, outbound mode, active profile, proxy providers, listener list and statistics; the actions
   card manages providers and clears statistics.
-- **Profile management**: import URL subscriptions, local files or YAML text through a single bottom
-  sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
+- **Profile management**: create a profile from a subscription link or a local file through a single
+  bottom sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
   Profiles are persisted in the app sandbox.
-- **Proxy control**: proxy groups with sticky headers, a group filter panel, per-node selection and
-  URL-test latency results.
+- **Proxy control**: every policy group stacked in one list with a sticky header per group and a
+  quick-jump panel that follows the first visible group; two members per row from 600vp; a group can
+  be hidden, and the panel is where a hidden group can be brought back. Both a group-wide health
+  check and a per-node one refresh the latency shown next to the node, coloured by band (under
+  300 ms, under 1000 ms, above) with an untested or timed-out node left muted.
 - **Settings categories**: Launching, App, Inbounds, Profiles updater, Network (outbound IPv6,
   resolver, fake-IP, network interface, hosts) and Help; preference widgets for switches, selectors,
   text fields, links and unique lists, plus a package picker for per-app access control and a bug
@@ -201,7 +204,14 @@ library is packaged.
   five-field cron expressions are evaluated once a minute while the app is alive, and a window missed
   while the app was away runs on the next launch. HarmonyOS gives an app no background slot for this,
   so a profile that comes due while the app stays closed is updated late rather than on time.
-- Update results are not notified yet: a failed update only lands in the app log.
+- Update results are notified only while the update runs, and only once the user grants notifications:
+  an automatic update posts a short notification on success or failure, following the two switches in
+  **Settings → Profiles**. The notification is separate from the tunnel notification, which the system
+  integration stage still has to add, and a denied permission leaves the result in the app log only.
+- **Download with proxy has no effect yet.** An automatic update downloads in the UI process, which has
+  no proxy-aware HTTP client, so the switch is stored and shown but every fetch goes out directly.
+- Saving a profile reports stage progress but not a per-provider count: the kernel loads the whole YAML
+  from disk in one write, so there is no per-provider upload to report against.
 - The two-column profile grid could only be verified in a single-column phone window; the 600vp
   breakpoint has not been seen on a tablet.
 
