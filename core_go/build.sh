@@ -1,26 +1,39 @@
-#!/bin/bash
-
-# This script cross-compiles the Golang Clash core for HarmonyOS.
+#!/usr/bin/env bash
+# Builds the mihomo based kernel (libclash_core.a) for HarmonyOS.
+#
 # Prerequisites:
-# 1. Golang 1.22+ installed
-# 2. HarmonyOS NDK installed and configured
+#   1. Go 1.24+ on PATH
+#   2. HarmonyOS NDK (the one shipped with DevEco Studio)
+#
+# Set OHOS_NDK_HOME to .../sdk/default/openharmony/native (or hms/native).
+# The script writes entry/libs/<abi>/libclash_core.a, which
+# entry/src/main/cpp/CMakeLists.txt links into libclash.so statically.
+set -euo pipefail
 
-# Set these paths to your actual HarmonyOS NDK paths
-OHOS_NDK_HOME="/path/to/ohos-sdk/linux/native"
-export CC="${OHOS_NDK_HOME}/llvm/bin/clang"
-export CXX="${OHOS_NDK_HOME}/llvm/bin/clang++"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$here/.." && pwd)"
+
+: "${OHOS_NDK_HOME:?set OHOS_NDK_HOME to the openharmony/native directory of the SDK}"
+
+cc="$OHOS_NDK_HOME/llvm/bin/clang"
+sysroot="$OHOS_NDK_HOME/sysroot"
+out="$root/entry/libs/arm64-v8a"
+
+mkdir -p "$out"
+
 export CGO_ENABLED=1
-
-# Cross-compile for arm64 (HarmonyOS on modern devices)
 export GOOS=linux
 export GOARCH=arm64
+export CC="$cc"
+export CGO_CFLAGS="--target=aarch64-linux-ohos --sysroot=$sysroot"
+export CGO_LDFLAGS="--target=aarch64-linux-ohos --sysroot=$sysroot"
 
-# Add the ohos target sysroot and target arch flags
-export CGO_CFLAGS="--target=aarch64-linux-ohos --sysroot=${OHOS_NDK_HOME}/sysroot"
-export CGO_LDFLAGS="--target=aarch64-linux-ohos --sysroot=${OHOS_NDK_HOME}/sysroot"
+cd "$here"
+# c-archive, not c-shared: the OHOS dynamic loader (musl) refuses to dlopen a
+# library that uses the initial-exec TLS model, which the Go runtime does.
+# Linking the archive into libclash.so keeps that TLS in the initial image.
+# -buildvcs=false: the repository's index records a submodule that points back
+# at the repository root, so any git call made by the build hangs.
+go build -buildvcs=false -buildmode=c-archive -trimpath -ldflags "-s -w" -o "$out/libclash_core.a" .
 
-echo "Building libclash.so for HarmonyOS..."
-go build -buildmode=c-shared -o ../entry/src/main/cpp/libclash_go.so main.go
-
-echo "Build complete. The library is saved at ../entry/src/main/cpp/libclash_go.so"
-echo "You should link this in your CMakeLists.txt"
+echo "libclash_core.a written to $out"
