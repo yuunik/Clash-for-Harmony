@@ -40,6 +40,12 @@ struct Index {
   @State private overviewTick: number = 0;
   /** Bumped when the proxy tab becomes visible, so it reloads its groups. */
   @State private proxyTick: number = 0;
+  /**
+   * Wide windows (tablet, unfolded, desktop window) put the bar on the start
+   * edge as a rail instead of a floating bottom island: a bottom island on a
+   * 1000vp-wide screen sits far from the content it switches.
+   */
+  @State private wide: boolean = false;
 
   private controller: HdsTabsController = new HdsTabsController();
   private scroller: Scroller = new Scroller();
@@ -115,11 +121,11 @@ struct Index {
         .tabBar(new BottomTabBarStyle($r('app.media.ic_settings'),
           $r('app.string.i18n_settings_name')))
       }
-      .barPosition(BarPosition.End)
-      .vertical(false)
+      .barPosition(this.wide ? BarPosition.Start : BarPosition.End)
+      .vertical(this.wide)
       // The floating style only takes effect when barOverlap is true,
       // vertical is false and barPosition is BarPosition.End.
-      .barOverlap(true)
+      .barOverlap(!this.wide)
       .barFloatingStyle({
         barBottomMargin: 12,
         barSideMargin: 16,
@@ -147,5 +153,11 @@ struct Index {
     .mode(NavigationMode.Stack)
     .backgroundColor(Theme.SURFACE)
     .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.BOTTOM])
+    .onAreaChange((_: Area, current: Area) => {
+      const width = Number(current.width);
+      if (!isNaN(width)) {
+        this.wide = width >= 600;
+      }
+    })
   }
 }

@@ -49,6 +49,9 @@ served by a mihomo kernel that runs inside the VPN extension ability.
   sheet copies a remote profile's subscription link — or the name, for a local profile.
 - **Accessibility**: icon-only controls carry a spoken label and a 44vp touch target, decorative
   icons are hidden from the screen reader, and every colour comes from a light/dark token pair.
+- **Phone and wide layouts**: on a phone the destinations sit in a floating bottom island; from
+  600vp wide (tablet, unfolded, desktop window) the same bar turns into a rail down the start edge
+  so it stays next to the content it switches.
 - **Four-language UI**: English is the default (`base`), with `zh_CN`, `ja_JP` and `ko_KR` string
   qualifiers; unsupported system languages resolve to English.
 - **Light and dark themes**: in-app colors, the start window, the splash/banner artwork and the
