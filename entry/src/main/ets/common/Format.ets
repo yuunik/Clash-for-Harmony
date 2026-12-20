@@ -3,6 +3,8 @@
  * the `i18n_unit_*` string catalogue.
  */
 
+import { I18n } from './I18n';
+
 const UNIT_BYTES: number = 1;
 const UNIT_KIB: number = 1024;
 const UNIT_MIB: number = 1024 * 1024;
@@ -10,25 +12,38 @@ const UNIT_GIB: number = 1024 * 1024 * 1024;
 const UNIT_TIB: number = 1024 * 1024 * 1024 * 1024;
 
 /**
+ * Resolves a unit resource, falling back to the English literal while the
+ * resource manager is not bound yet (the very first frame of the ability).
+ */
+function unit(resource: Resource, fallback: string): string {
+  const text = I18n.text(resource);
+  return text.length > 0 ? text : fallback;
+}
+
+/**
  * Formats a byte count using binary units, matching the Android client's
  * "1.5 MiB" style output.
  */
 export function formatSize(bytes: number, perSecond: boolean = false): string {
-  const suffix: string = perSecond ? '/s' : '';
   const abs: number = Math.abs(bytes);
   if (abs < UNIT_KIB) {
-    return `${Math.round(bytes)} Bytes${suffix}`;
+    return `${Math.round(bytes)} ${unit(
+      perSecond ? $r('app.string.i18n_unit_bytes_ps') : $r('app.string.i18n_unit_bytes'), 'Bytes/s')}`;
   }
   if (abs < UNIT_MIB) {
-    return `${(bytes / UNIT_KIB).toFixed(1)} KiB${suffix}`;
+    return `${(bytes / UNIT_KIB).toFixed(1)} ${unit(
+      perSecond ? $r('app.string.i18n_unit_kib_ps') : $r('app.string.i18n_unit_kib'), 'KiB/s')}`;
   }
   if (abs < UNIT_GIB) {
-    return `${(bytes / UNIT_MIB).toFixed(1)} MiB${suffix}`;
+    return `${(bytes / UNIT_MIB).toFixed(1)} ${unit(
+      perSecond ? $r('app.string.i18n_unit_mib_ps') : $r('app.string.i18n_unit_mib'), 'MiB/s')}`;
   }
   if (abs < UNIT_TIB) {
-    return `${(bytes / UNIT_GIB).toFixed(1)} GiB${suffix}`;
+    return `${(bytes / UNIT_GIB).toFixed(1)} ${unit(
+      perSecond ? $r('app.string.i18n_unit_gib_ps') : $r('app.string.i18n_unit_gib'), 'GiB/s')}`;
   }
-  return `${(bytes / UNIT_TIB).toFixed(1)} TiB${suffix}`;
+  return `${(bytes / UNIT_TIB).toFixed(1)} ${unit(
+    perSecond ? $r('app.string.i18n_unit_tib_ps') : $r('app.string.i18n_unit_tib'), 'TiB/s')}`;
 }
 
 /** Formats a delay in the Android client's "123ms(100ms)" layout. */
@@ -73,21 +88,24 @@ export function formatDateTime(iso: string): string {
 
 /** Renders a duration expression such as "1h15m30s" for display. */
 export function formatDuration(seconds: number): string {
+  const hour = unit($r('app.string.i18n_unit_hour'), 'h');
+  const minute = unit($r('app.string.i18n_unit_min'), 'm');
+  const second = unit($r('app.string.i18n_unit_sec'), 's');
   if (seconds <= 0) {
-    return '0s';
+    return `0${second}`;
   }
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
   let result: string = '';
   if (hours > 0) {
-    result += `${hours}h`;
+    result += `${hours}${hour}`;
   }
   if (minutes > 0) {
-    result += `${minutes}m`;
+    result += `${minutes}${minute}`;
   }
   if (secs > 0 || result.length === 0) {
-    result += `${secs}s`;
+    result += `${secs}${second}`;
   }
   return result;
 }
