@@ -98,6 +98,12 @@ export class BugReporter {
       } finally {
         fileIo.closeSync(file);
       }
+      // The picker can hand back a uri that silently accepted nothing, so the
+      // report only counts as saved when the file really holds every byte.
+      const written = fileIo.statSync(uri).size;
+      if (written !== content.byteLength) {
+        throw new Error(`report truncated: ${written}/${content.byteLength}`);
+      }
       return uri;
     } catch (error) {
       throw error as Error;

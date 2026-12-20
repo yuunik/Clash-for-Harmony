@@ -1425,15 +1425,17 @@ export struct Settings {
       if (context === undefined) {
         return;
       }
+      this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_saving')));
       const uri = await BugReporter.create(context as common.Context);
       if (uri.length === 0) {
+        this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_cancelled')));
         return;
       }
-      this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_create')));
+      this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_saved')));
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format(
-        $r('app.string.i18n_components_bug_report_create'),
+        $r('app.string.i18n_components_bug_report_failed'),
         [err.message]));
     }
   }

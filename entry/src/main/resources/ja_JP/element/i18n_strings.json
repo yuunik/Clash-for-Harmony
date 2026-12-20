@@ -21,6 +21,18 @@
       "value": "保存中"
     },
     {
+      "name": "i18n_components_bug_report_saved",
+      "value": "BugReport を保存しました"
+    },
+    {
+      "name": "i18n_components_bug_report_cancelled",
+      "value": "BugReport の保存を中止しました"
+    },
+    {
+      "name": "i18n_components_bug_report_failed",
+      "value": "BugReport を保存できませんでした: %1$s"
+    },
+    {
       "name": "i18n_components_bug_report_title",
       "value": "BugReport"
     },

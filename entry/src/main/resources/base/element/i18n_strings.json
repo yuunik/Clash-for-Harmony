@@ -21,6 +21,18 @@
       "value": "Saving"
     },
     {
+      "name": "i18n_components_bug_report_saved",
+      "value": "BugReport saved"
+    },
+    {
+      "name": "i18n_components_bug_report_cancelled",
+      "value": "BugReport cancelled"
+    },
+    {
+      "name": "i18n_components_bug_report_failed",
+      "value": "Unable to save BugReport: %1$s"
+    },
+    {
       "name": "i18n_components_bug_report_title",
       "value": "BugReport"
     },

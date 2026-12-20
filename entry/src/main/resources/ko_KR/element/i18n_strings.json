@@ -21,6 +21,18 @@
       "value": "저장 중"
     },
     {
+      "name": "i18n_components_bug_report_saved",
+      "value": "BugReport 저장됨"
+    },
+    {
+      "name": "i18n_components_bug_report_cancelled",
+      "value": "BugReport 저장 취소됨"
+    },
+    {
+      "name": "i18n_components_bug_report_failed",
+      "value": "BugReport 저장 실패: %1$s"
+    },
+    {
       "name": "i18n_components_bug_report_title",
       "value": "BugReport"
     },
