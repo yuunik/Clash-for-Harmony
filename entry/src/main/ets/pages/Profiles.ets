@@ -203,22 +203,28 @@ export struct Profiles {
    */
   @Builder
   DeleteAction(profile: ClashProfile) {
+    // The block is inset from the card edge: flush against it, its square
+    // corner and the card's rounded corner read as one broken shape.
     Row() {
-      SymbolGlyph($r('sys.symbol.trash'))
-        .fontSize(20)
-        .fontColor([Theme.ON_PRIMARY])
-        .width(44)
-        .height(44)
-        .accessibilityText($r('app.string.i18n_profiles_options_delete'))
+      Row() {
+        SymbolGlyph($r('sys.symbol.trash'))
+          .fontSize(20)
+          .fontColor([Theme.ON_PRIMARY])
+          .width(44)
+          .height(44)
+          .accessibilityText($r('app.string.i18n_profiles_options_delete'))
+      }
+      .width(64)
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor(Theme.ERROR)
+      .borderRadius(Theme.RADIUM_MEDIUM)
+      .onClick(() => {
+        this.deleteProfile(profile);
+      })
     }
-    .width(76)
     .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .backgroundColor(Theme.ERROR)
-    .borderRadius(Theme.RADIUM_MEDIUM)
-    .onClick(() => {
-      this.deleteProfile(profile);
-    })
+    .padding({ left: 10, right: 2 })
   }
 
   @Builder
@@ -501,7 +507,7 @@ export struct Profiles {
         .rowsGap(10)
         .width('100%')
         .layoutWeight(1)
-        .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+        .padding({ left: 16, right: 16, top: 12, bottom: 96 })
         .onAreaChange((oldValue: Area, newValue: Area) => {
           this.applyWidth(Number(newValue.width));
         })
@@ -522,7 +528,7 @@ export struct Profiles {
         }
         .width('100%')
         .layoutWeight(1)
-        .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+        .padding({ left: 16, right: 16, top: 12, bottom: 96 })
         .scrollBar(BarState.Off)
         .onAreaChange((oldValue: Area, newValue: Area) => {
           this.applyWidth(Number(newValue.width));
