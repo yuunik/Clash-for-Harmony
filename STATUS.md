@@ -3,7 +3,7 @@
 对照 `CLONE_PROMPT.md` 的八个阶段，记录每阶段完成度、已验收项、待验收项和已知问题。
 每次推进后更新本文件，避免"看起来做完了"和"其实还有口子"混在一起。
 
-最后更新：2026-12-20（阶段 5 完成，下一步阶段 6）
+最后更新：2026-12-20（阶段 6 完成，下一步阶段 7）
 
 ## 阶段进度
 
@@ -15,8 +15,45 @@
 | 3 | 配置中心（Profiles）与自动更新 | 完成，真机验收 |
 | 4 | 代理页（多组堆叠、吸顶组头、延迟分档） | 完成，**两项验收未做**（见下） |
 | 5 | 设置页（可配即有效，不可配即明示） | 完成，真机验收 |
-| 6 | 系统集成（常驻通知、长时任务、剪贴板、屏幕状态） | 未开始 |
+| 6 | 系统集成（常驻通知、长时任务、剪贴板、屏幕状态） | 完成，真机验收（长时任务不接入，理由见下） |
 | 7 | HDS 全面换装与适配 | 未开始 |
+
+## 阶段 6 已完成（真机验收）
+
+1. **常驻通知显示实时速率**（`feat(service)`）
+   - `TunnelNotification` 由 VPN 扩展进程持有（扩展随隧道存活），每 2s 读内核
+     `/bandwidth`（累计总量）做两次差分除以实际间隔，同 id 重新 `publish` 更新内容。
+   - 第一版读 `/traffic`（瞬时值）会遇到采样落空，通知长期显示 `0 Bytes/s`，已改掉。
+   - 通知卡：`isOngoing` / `isUnremovable`，标题 `Tunnel is running`，正文 `↑ x   ↓ y`，
+     点击打开应用，`actionButtons` 里的「断开连接」走 wantAgent 带 `clash.disconnect=true`
+     回到 `EntryAbility`，由 `stopAnyTunnel()` 停隧道后关闭界面。
+   - 验证：通知中心出现该卡片并显示 `↓ 2.1 MiB/s`（压测 90 MB 下载时抓取）；
+     `aa start … --ps clash.disconnect true` 触发 `onNewWant` → 隧道停止 → 进程退出。
+
+2. **屏幕状态**：扩展订阅 `COMMON_EVENT_SCREEN_ON/OFF`；熄屏时 `refresh()` 直接返回，
+   亮屏把差分基线清零并立刻刷一次，避免拿整段熄屏时间算平均速率。
+
+3. **被杀的提示**：连续 3 次读 `/bandwidth` 失败即撤下常驻通知并补一条一次性通知，
+   避免留着一个"隧道正常"的假象。此路径未构造失败条件，**只在代码层成立**。
+
+4. **通知权限**：`NotificationPermission.ensure()` 先查 `isNotificationEnabled()`，
+   未开才请求；`CoreService.start()` 在建隧道前调用，自动更新通知复用同一入口，
+   不会连弹两次。
+
+5. **剪贴板与诊断信息**：`Clipboard.copy()` + `Diagnostics.build()`
+   （版本、内核状态、当前配置、流量、连接数、时间）。
+   - Settings → Help → `Copy diagnostics`：真机点击后 SnackBar 显示 `Copied`，
+     系统剪贴板写入成功（`batchInsert is successful`）。
+   - Profiles → 卡片右上角 → `Copy link`：远程配置复制 `remoteURL`，本地配置复制名称；
+     真机点击后 SnackBar 显示 `Copied`。
+
+6. **`bindSheet` 关闭顺序修复**（`fix(ui)`）：原来按钮里同时清 `showOptions` 与
+   `sheetVisible`，内容先卸载、面板还在播动画，屏幕上会留一块空白面板。
+   改为只动 `sheetVisible`，由 `onDisappear` 统一复位。
+
+**长时任务（`backgroundTaskManager`）不接入**：VPN 扩展进程的 JS 定时器在后台仍在跑
+（按 Home 后 hilog 仍每 2s 刷新），已能满足通知刷新；若从 UI 侧申请长时任务，
+系统会多出一条连续的"应用正在运行"通知，与自有常驻通知重复。此取舍为最终决定。
 
 ## 阶段 5 已完成（真机验收）
 
@@ -96,6 +133,13 @@
 3. **延迟分档的绿色档**（`<300ms`）
    - 这套 GLaDOS 节点最快 464ms，绿色分支在真机上没被触发过；红/黄/灰三档已见。
 
+3. **熄屏停刷 / 亮屏恢复**（阶段 6）
+   - 代码订阅 `COMMON_EVENT_SCREEN_ON/OFF`，熄屏期间不轮询；但刷新本身不产生日志，
+     熄屏时也无法截图看通知，缺可观测证据，需一次手工熄屏 + 亮屏后看通知是否立刻换数。
+
+4. **隧道被杀后的提示通知**（阶段 6）
+   - 需要构造连续 3 次 `/bandwidth` 失败（例如隧道建立后强杀内核进程），未做。
+
 ## 已知问题 / 待决
 
 1. `.codegenie` 被记成 gitlink 且 worktree 指回仓库根，导致 `git status` 无限递归。
@@ -113,8 +157,11 @@
 - `go build` 必须带 `-buildvcs=false`；`gofmt` 用 `F:\Program Files\Golang\bin` 下的全路径。
 - 真机控制面直查：`hdc fport tcp:19090 tcp:9090`，然后 `http://127.0.0.1:19090/<path>`。
 - `hdc shell` 写 app 沙箱被拒；`file send` 到 `/data/local/tmp` 可用。
-- `bindSheet` 内容无法用 `uitest uiInput click` 驱动（坐标落在主窗，点击被当作点遮罩）。
+- `bindSheet` 的内容可以用 `uitest uiInput click` 驱动，但坐标必须取自
+  `uitest dumpLayout`（sheet 节点在主窗 dump 里，位置靠屏底），凭截图目测会点偏。
 
 ## 下一步
 
-阶段 5 已完成。接着做阶段 6 系统集成：常驻通知、长时任务、剪贴板、屏幕状态。
+阶段 6 已完成。接着做阶段 7：HDS 组件全面换装与适配（二级页 `HdsNavDestination`、
+列表行 `HdsListItemCard`、滑动删除、底部 `HdsActionBar`、平板 `HdsSideBar`、
+状态卡 `HdsVisualComponent`、标题栏材质与滚动效果、无障碍与 44vp 检查）。

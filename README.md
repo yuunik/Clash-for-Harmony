@@ -39,6 +39,14 @@ served by a mihomo kernel that runs inside the VPN extension ability.
   Connecting from the overview asks for the system VPN permission, waits until the kernel answers on
   `127.0.0.1:9090` and only then reports the tunnel as running; disconnecting stops the kernel before
   the interface goes away. A kernel that fails to start is reported with the kernel's own reason.
+- **Tunnel notification**: while the tunnel runs, the extension keeps an ongoing notification with
+  the live uplink and downlink rate, sampled every two seconds from the kernel's bandwidth counters.
+  Tapping the card opens the app; its disconnect button stops the tunnel and closes the UI. The
+  notification stops sampling while the screen is off and resumes with a fresh baseline when it comes
+  back, and three failed reads in a row replace it with a one-off "tunnel stopped" notice.
+- **Diagnostics and clipboard**: Settings → Help copies a state report (version, kernel status and
+  error, mode, active profile, traffic, connection count) to the clipboard, and the profile options
+  sheet copies a remote profile's subscription link — or the name, for a local profile.
 - **Four-language UI**: English is the default (`base`), with `zh_CN`, `ja_JP` and `ko_KR` string
   qualifiers; unsupported system languages resolve to English.
 - **Light and dark themes**: in-app colors, the start window, the splash/banner artwork and the
@@ -206,8 +214,10 @@ library is packaged.
   so a profile that comes due while the app stays closed is updated late rather than on time.
 - Update results are notified only while the update runs, and only once the user grants notifications:
   an automatic update posts a short notification on success or failure, following the two switches in
-  **Settings → Profiles**. The notification is separate from the tunnel notification, which the system
-  integration stage still has to add, and a denied permission leaves the result in the app log only.
+  **Settings → Profiles**. A denied permission leaves the result in the app log only.
+- The tunnel notification lives in the VPN extension process rather than in a background task: the
+  extension's timers keep running while the app is in the background, so requesting a long-running task
+  from the UI would only add a second, system-owned "app is running" notification next to the tunnel one.
 - **Download with proxy has no effect yet.** An automatic update downloads in the UI process, which has
   no proxy-aware HTTP client, so the switch is stored and shown but every fetch goes out directly.
 - Saving a profile reports stage progress but not a per-provider count: the kernel loads the whole YAML
@@ -252,9 +262,11 @@ library is packaged.
    selection saved in preferences, so it is still marked while the tunnel is down.
 3. Import by URL, text, or picked file; the single attached bottom sheet switches between the create
    flow and the editor.
-4. Use the profile card options to set it active, edit YAML, update the remote subscription, or
-   delete it. Committing an edit writes the YAML back to the profile on disk, which is what makes the
-   "profile changed" bar on Overview appear.
+4. Use the profile card's options (the icon at its top right) to set it active, edit YAML, update the
+   remote subscription, copy its subscription link, or delete it. Committing an edit writes the YAML
+   back to the profile on disk, which is what makes the "profile changed" bar on Overview appear.
+   **Copy link** puts the remote URL on the clipboard; a local profile has no link, so its name is
+   copied instead.
 5. When the profile list cannot be read, a card shows the reason with a **Retry** action instead of
    an empty list.
 6. Saving an edit first verifies the YAML, then reports the stage it is in — verifying, saving or
@@ -279,7 +291,9 @@ library is packaged.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
 - **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts; hosts entries
   are entered as a hostname and an address.
-- **Help**: diagnostics and the bug report flow.
+- **Help**: the bug report flow and **Copy diagnostics**, which puts a state report (version, kernel
+  status and error, outbound mode, active profile, traffic, connection count, timestamp) on the
+  clipboard so it can be pasted into a report.
 
 The three editable listeners behave differently. The VPN entry is the tunnel plan: route mode, DNS
 hijack and access control are stored on the device and published to the VPN extension before the
