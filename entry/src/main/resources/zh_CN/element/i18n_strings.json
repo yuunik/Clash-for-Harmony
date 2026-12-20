@@ -1891,6 +1891,54 @@
     {
       "name": "i18n_components_clipboard_failed",
       "value": "剪贴板拒绝了这次写入"
+    },
+    {
+      "name": "i18n_connectivity_title",
+      "value": "服务连通性"
+    },
+    {
+      "name": "i18n_connectivity_description",
+      "value": "通过当前隧道检测 13 个常用服务。"
+    },
+    {
+      "name": "i18n_connectivity_services_count",
+      "value": "%1$d 个服务"
+    },
+    {
+      "name": "i18n_connectivity_test_all",
+      "value": "全部测试"
+    },
+    {
+      "name": "i18n_connectivity_status_pending",
+      "value": "等待中"
+    },
+    {
+      "name": "i18n_connectivity_status_testing",
+      "value": "测试中"
+    },
+    {
+      "name": "i18n_connectivity_status_reachable",
+      "value": "%1$d 毫秒"
+    },
+    {
+      "name": "i18n_connectivity_status_timeout",
+      "value": "超时"
+    },
+    {
+      "name": "i18n_connectivity_status_failed",
+      "value": "失败"
+    },
+    {
+      "name": "i18n_connectivity_tunnel_required",
+      "value": "请先连接，测试需要通过隧道进行。"
+    },
+    {
+      "name": "i18n_connectivity_via",
+      "value": "经由 %1$s"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_test_services",
+      "value": "测试服务连通性"
     }
   ]
 }

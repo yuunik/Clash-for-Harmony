@@ -1891,6 +1891,54 @@
     {
       "name": "i18n_components_clipboard_failed",
       "value": "클립보드에 쓸 수 없습니다"
+    },
+    {
+      "name": "i18n_connectivity_title",
+      "value": "서비스 연결 상태"
+    },
+    {
+      "name": "i18n_connectivity_description",
+      "value": "현재 터널을 통해 인기 서비스 13개를 확인합니다."
+    },
+    {
+      "name": "i18n_connectivity_services_count",
+      "value": "서비스 %1$d개"
+    },
+    {
+      "name": "i18n_connectivity_test_all",
+      "value": "모두 테스트"
+    },
+    {
+      "name": "i18n_connectivity_status_pending",
+      "value": "대기 중"
+    },
+    {
+      "name": "i18n_connectivity_status_testing",
+      "value": "테스트 중"
+    },
+    {
+      "name": "i18n_connectivity_status_reachable",
+      "value": "%1$d밀리초"
+    },
+    {
+      "name": "i18n_connectivity_status_timeout",
+      "value": "시간 초과"
+    },
+    {
+      "name": "i18n_connectivity_status_failed",
+      "value": "실패"
+    },
+    {
+      "name": "i18n_connectivity_tunnel_required",
+      "value": "먼저 연결하세요. 테스트는 터널을 통해 실행됩니다."
+    },
+    {
+      "name": "i18n_connectivity_via",
+      "value": "%1$s 경유"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_test_services",
+      "value": "서비스 연결 상태 테스트"
     }
   ]
 }

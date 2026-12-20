@@ -1891,6 +1891,54 @@
     {
       "name": "i18n_components_clipboard_failed",
       "value": "The clipboard refused the text"
+    },
+    {
+      "name": "i18n_connectivity_title",
+      "value": "Service Connectivity"
+    },
+    {
+      "name": "i18n_connectivity_description",
+      "value": "Checks 13 popular services through the current tunnel."
+    },
+    {
+      "name": "i18n_connectivity_services_count",
+      "value": "%1$d services"
+    },
+    {
+      "name": "i18n_connectivity_test_all",
+      "value": "Test all"
+    },
+    {
+      "name": "i18n_connectivity_status_pending",
+      "value": "Pending"
+    },
+    {
+      "name": "i18n_connectivity_status_testing",
+      "value": "Testing"
+    },
+    {
+      "name": "i18n_connectivity_status_reachable",
+      "value": "%1$d ms"
+    },
+    {
+      "name": "i18n_connectivity_status_timeout",
+      "value": "Timeout"
+    },
+    {
+      "name": "i18n_connectivity_status_failed",
+      "value": "Failed"
+    },
+    {
+      "name": "i18n_connectivity_tunnel_required",
+      "value": "Connect first: the checks run through the tunnel."
+    },
+    {
+      "name": "i18n_connectivity_via",
+      "value": "via %1$s"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_test_services",
+      "value": "Test service connectivity"
     }
   ]
 }

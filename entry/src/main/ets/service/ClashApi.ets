@@ -9,7 +9,7 @@ import {
   ClashListenerAll, ClashListenerConfig, ClashConnectionsCount, ClashTransmitBytes,
   ClashNetworkInterface, ClashNetworkOutbound, ClashResolver, ClashFakeIP, ClashHosts,
   ClashSessionSpec, ClashSessionResult, ClashSessionProviderAll, ClashSessionAttributes,
-  ClashSessionStoreStatus
+  ClashSessionStoreStatus, ClashDelayResult
 } from '../model/ClashModels';
 
 /**
@@ -267,6 +267,34 @@ export class ClashApi implements CoreApi {
       http.RequestMethod.GET,
       `/group/${ClashApi.encode(name)}/delay${ClashApi.delayQuery(url)}`
     );
+  }
+
+  /**
+   * Measures one URL through a group and returns the delay in milliseconds.
+   *
+   * The kernel performs the request itself, so the traffic leaves through the
+   * group's selected node: this application is always excluded from its own
+   * tunnel (otherwise the kernel's own sockets would loop back into it), which
+   * makes an in-app HTTP client useless for measuring the tunnel.
+   */
+  async probeDelayThrough(group: string, url: string, timeoutMs: number): Promise<number> {
+    const path = `/proxies/${ClashApi.encode(group)}/delay` +
+      `?url=${ClashApi.encode(url)}&timeout=${timeoutMs}`;
+    try {
+      const result = await this.requestJson<ClashDelayResult>(http.RequestMethod.GET, path);
+      return result.delay;
+    } catch (error) {
+      throw new Error(ClashApi.kernelMessage((error as Error).message));
+    }
+  }
+
+  /** Pulls the kernel's `{"message":"..."}` body out of an HTTP failure. */
+  private static kernelMessage(raw: string): string {
+    const match = raw.match(/"message"\s*:\s*"([^"]*)"/);
+    if (match !== null && match.length > 1) {
+      return match[1];
+    }
+    return raw;
   }
 
   private static delayQuery(url: string): string {

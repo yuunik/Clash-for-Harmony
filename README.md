@@ -20,7 +20,13 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 
 - **Overview dashboard**: app banner, running status with a connect/disconnect button, live traffic with
   a 60-second uplink/download trend chart, bandwidth, outbound mode, active profile, proxy providers,
-  listener list and statistics; the actions card manages providers and clears statistics.
+  listener list and statistics; the actions card manages providers, runs the service connectivity
+  check and clears statistics.
+- **Service connectivity**: a sheet that asks the kernel to fetch thirteen popular hosts (Google,
+  GitHub, YouTube, ChatGPT, Claude, Gemini, Netflix, Disney+, Prime Video, Spotify, TikTok, Discord,
+  Bilibili) through the profile's first selector group and reports the round trip per host, so a
+  node that reaches latency checks but not the services shows up before it is trusted. The header
+  names the group in use; with the tunnel down the sheet says so and the action stays disabled.
 - **Profile management**: create a profile from a subscription link or a local file through a single
   bottom sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
   Profiles are persisted in the app sandbox.
@@ -256,8 +262,15 @@ library is packaged.
 7. The listener list reports what the kernel opened. Only the VPN and TUN switches are interactive —
    they are the same action as connect and disconnect — because mihomo cannot enable or disable a
    listener at runtime; the remaining switches are read-only.
-8. The actions card opens the provider list (with per-provider subscription refresh) and clears the
-   collected statistics.
+8. The actions card opens the provider list (with per-provider subscription refresh), opens the
+   service connectivity sheet, and clears the collected statistics.
+9. **Service connectivity** runs `GET /proxies/{group}/delay?url=…` on the kernel for each listed
+   host, so the requests leave through the tunnel's node rather than from this app: the app blocks
+   its own bundle from its tunnel to keep the kernel's sockets out of the tun, which is why an
+   in-app HTTP client would only ever measure the direct network. The header names the group used —
+   the profile's first selector, or GLOBAL when the profile has none. A host that answers with any
+   HTTP status counts as reachable, a probe out of time counts as Timeout, and anything else shows
+   the kernel's message under the URL.
 
 ### 2. Profiles
 

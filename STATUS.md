@@ -230,6 +230,29 @@ supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
 - 验证：PC 经 `hdc fport tcp:17890 tcp:7890` + curl 打满下行，截图看到下行线起峰
   （1.3 → 3.3 MiB/s）、上行保持 0 的平线；6 秒后曲线右移、形状跟着速率变化。
 
+## 服务连通性测试已完成（新增需求，真机验收）
+
+- 入口：概览动作卡第三项 `Test service connectivity`，打开与参考端同构的
+  `Service Connectivity` sheet（13 个服务、`Test all`、逐行状态点 + 文案）。
+- **关键设计（踩过的坑）**：第一版用 App 内 `http` 直连 13 个域名，真机上
+  Google/TikTok 等直接 `2300999 Internal error`。查 `NETSTACK` 日志发现
+  `saddr=192.168.*`、`osErr:104`——请求根本没走隧道：`ClashVpnAbility` 一直把
+  自身 bundle 写进 `blockedApplications`（否则内核自己的 socket 会回灌 tun），
+  所以 App 发出的 HTTP 永远经直连网络，DNS 被污染到 Facebook 的 IP 上。
+- 改为让内核测：`GET /proxies/{group}/delay?url=…&timeout=8000`，`ClashApi`
+  新增 `probeDelayThrough`（解析 `{"delay":N}`，把 `{"message":…}` 从 HTTP
+  错误体里提出来），`CoreApi` / `LocalCore` 同步补签名。
+- 选组规则：profile 里第一个 `Selector`（当前为 `GLaDOS`），没有则退到
+  URLTest/Fallback/LoadBalance，再退 `GLOBAL`；sheet 头部显示 `via <组名>`，
+  结果与产生它的节点绑在一起。
+- 判读：内核给出 delay 即可达（任何 HTTP 状态都算，CDN 的 403 也证明链路通）；
+  失败时若消息含 `Timeout`/`deadline`，或耗时已逼近 8000ms 上限，判 Timeout；
+  其余判 Failed 并把内核原文显示在 URL 下方。
+- 真机验证：隧道 Running（`GLaDOS`）下 `Test all`，13 个服务全部绿色
+  675–2119ms（首轮 13.4s 内完成，3 并发窗口）；断开后重开 sheet，
+  `Test all` 置灰并显示 `Connect first: the checks run through the tunnel.`。
+- 构建 `BUILD SUCCESSFUL`，告警仍 13 条。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）

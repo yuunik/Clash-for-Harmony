@@ -1891,6 +1891,54 @@
     {
       "name": "i18n_components_clipboard_failed",
       "value": "クリップボードに書き込めませんでした"
+    },
+    {
+      "name": "i18n_connectivity_title",
+      "value": "サービスの接続性"
+    },
+    {
+      "name": "i18n_connectivity_description",
+      "value": "現在のトンネル経由で 13 の人気サービスを確認します。"
+    },
+    {
+      "name": "i18n_connectivity_services_count",
+      "value": "%1$d 件のサービス"
+    },
+    {
+      "name": "i18n_connectivity_test_all",
+      "value": "すべてテスト"
+    },
+    {
+      "name": "i18n_connectivity_status_pending",
+      "value": "待機中"
+    },
+    {
+      "name": "i18n_connectivity_status_testing",
+      "value": "テスト中"
+    },
+    {
+      "name": "i18n_connectivity_status_reachable",
+      "value": "%1$d ミリ秒"
+    },
+    {
+      "name": "i18n_connectivity_status_timeout",
+      "value": "タイムアウト"
+    },
+    {
+      "name": "i18n_connectivity_status_failed",
+      "value": "失敗"
+    },
+    {
+      "name": "i18n_connectivity_tunnel_required",
+      "value": "先に接続してください。テストはトンネル経由で実行されます。"
+    },
+    {
+      "name": "i18n_connectivity_via",
+      "value": "%1$s 経由"
+    },
+    {
+      "name": "i18n_overview_statistics_actions_test_services",
+      "value": "サービスの接続性をテスト"
     }
   ]
 }

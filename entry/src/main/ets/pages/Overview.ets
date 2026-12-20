@@ -9,6 +9,7 @@ import { Feedback } from '../common/Feedback';
 import { CoreErrors } from '../service/CoreErrors';
 import { BugReporter } from '../service/BugReporter';
 import { EmptyState, LabelValueRow } from '../components/Common';
+import { ServiceConnectivitySheet } from '../components/ServiceConnectivitySheet';
 import { formatSize, formatDateTime } from '../common/Format';
 import { I18n } from '../common/I18n';
 import { APP_FULL_NAME } from '../common/Constants';
@@ -23,6 +24,7 @@ export struct Overview {
   @State private running: boolean = false;
   @State private providers: ClashProvider[] = [];
   @State private showProviders: boolean = false;
+  @State private showServices: boolean = false;
   @State private updatingProviders: string[] = [];
   @State private activeProfileName: string = '';
   /** The profile the user selected, which is not always the one running. */
@@ -818,6 +820,17 @@ export struct Overview {
           this.loadProviders();
         })
 
+      Button($r('app.string.i18n_overview_statistics_actions_test_services'))
+        .width('100%')
+        .height(40)
+        .borderRadius(20)
+        .fontSize(14)
+        .fontColor(Theme.ON_PRIMARY)
+        .backgroundColor(Theme.PRIMARY)
+        .onClick(() => {
+          this.showServices = true;
+        })
+
       Button($r('app.string.i18n_overview_statistics_actions_clear_statistics'))
         .width('100%')
         .height(40)
@@ -831,6 +844,16 @@ export struct Overview {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
+    .bindSheet($$this.showServices, this.ServicesDialog(), {
+      height: '85%',
+      showClose: true,
+      title: { title: $r('app.string.i18n_connectivity_title') }
+    })
+  }
+
+  @Builder
+  ServicesDialog() {
+    ServiceConnectivitySheet()
   }
 
   @Builder

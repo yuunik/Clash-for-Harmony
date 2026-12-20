@@ -202,6 +202,10 @@ export class LocalCore implements CoreApi {
     throw new CoreNotRunningError();
   }
 
+  async probeDelayThrough(group: string, url: string, timeoutMs: number): Promise<number> {
+    throw new CoreNotRunningError();
+  }
+
   // ---- Profiles ---------------------------------------------------------
 
   async getProfiles(): Promise<ClashProfile[]> {

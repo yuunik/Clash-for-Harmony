@@ -3,6 +3,11 @@
  * Field names match the JSON keys consumed by the Android client.
  */
 
+/** The `/proxies/{name}/delay` answer: the measured round trip. */
+export interface ClashDelayResult {
+  delay: number;
+}
+
 export interface ClashProxyDelay {
   time: string;
   delay: number;

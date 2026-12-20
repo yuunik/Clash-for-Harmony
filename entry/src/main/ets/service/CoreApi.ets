@@ -90,6 +90,9 @@ export interface CoreApi {
   /** Probes every member of a group; `url` empty means the default target. */
   testGroupDelay(name: string, url: string): Promise<void>;
 
+  /** Measures one URL through a group and returns the delay in milliseconds. */
+  probeDelayThrough(group: string, url: string, timeoutMs: number): Promise<number>;
+
   // ---- Profiles ---------------------------------------------------------
 
   getProfiles(): Promise<ClashProfile[]>;
