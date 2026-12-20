@@ -47,16 +47,11 @@ export class I18n {
       }
     }
     try {
-      // Preferred path: resolve by resource id, which keeps the module and
-      // bundle scope of the original `$r()` reference.
+      // Resolve by resource id: the Resource overload is deprecated since
+      // API 20 and the id keeps the module and bundle scope of `$r()`.
       return manager.getStringSync(resource.id, ...args);
     } catch (error) {
-      try {
-        // Fallback for cores that cannot resolve the id on their own.
-        return manager.getStringSync(resource, ...args);
-      } catch (fallbackError) {
-        return '';
-      }
+      return '';
     }
   }
 }
