@@ -4,7 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { CoreApi } from './CoreApi';
 import {
-  ClashProxy, ClashProvider, ClashProviderAll, ClashProfile, ClashProfileAll,
+  ClashProxy, ClashProxiesAll, ClashProvider, ClashProviderAll, ClashProfile, ClashProfileAll,
   ClashProfilesConfig, ClashExecutorStatus, ClashGeneralConfig, ClashListener,
   ClashListenerAll, ClashListenerConfig, ClashConnectionsCount, ClashTransmitBytes,
   ClashNetworkInterface, ClashNetworkOutbound, ClashResolver, ClashFakeIP, ClashHosts,
@@ -19,6 +19,11 @@ import {
  *   /general /status /listeners /proxies /providers /profiles /network ...
  */
 export class ClashApi implements CoreApi {
+  /** 204 endpoint the reference client uses for delay probes. */
+  static readonly DEFAULT_TEST_URL: string = 'https://www.gstatic.com/generate_204';
+  /** Upper bound the reference asks the core to honour per probe. */
+  static readonly TEST_TIMEOUT_MS: number = 5000;
+
   private baseUrl: string = '';
   private secret: string = '';
   private eventsRequest: http.HttpRequest | null = null;
@@ -213,12 +218,55 @@ export class ClashApi implements CoreApi {
     return this.requestJson<ClashProxy>(http.RequestMethod.GET, `/proxies/${ClashApi.encode(name)}`);
   }
 
+  /**
+   * Every proxy and group the kernel knows, in the order the document lists
+   * them. A group only carries the names of its members, so one request for the
+   * whole map is what lets a page show every group without a request per group.
+   */
+  async getAllProxies(): Promise<ClashProxy[]> {
+    const all = await this.requestJson<ClashProxiesAll>(http.RequestMethod.GET, '/proxies');
+    const map = all.proxies;
+    const result: ClashProxy[] = [];
+    if (map) {
+      for (const key of Object.keys(map)) {
+        result.push(map[key]);
+      }
+    }
+    return result;
+  }
+
   async selectProxy(group: string, name: string): Promise<void> {
     await this.requestUnit(
       http.RequestMethod.PUT,
       `/proxies/${ClashApi.encode(group)}`,
       JSON.stringify({ name: name })
     );
+  }
+
+  /**
+   * Health-checks one proxy or one whole group.
+   *
+   * The kernel's own endpoints update the `history` of every probed proxy, which
+   * is where the delay shown next to a node comes from. A provider health check
+   * only covers nodes that belong to a provider, so it is not a substitute.
+   */
+  async testProxyDelay(name: string, url: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.GET,
+      `/proxies/${ClashApi.encode(name)}/delay${ClashApi.delayQuery(url)}`
+    );
+  }
+
+  async testGroupDelay(name: string, url: string): Promise<void> {
+    await this.requestUnit(
+      http.RequestMethod.GET,
+      `/group/${ClashApi.encode(name)}/delay${ClashApi.delayQuery(url)}`
+    );
+  }
+
+  private static delayQuery(url: string): string {
+    const target = url.length > 0 ? url : ClashApi.DEFAULT_TEST_URL;
+    return `?url=${ClashApi.encode(target)}&timeout=${ClashApi.TEST_TIMEOUT_MS}`;
   }
 
   // ---- Providers --------------------------------------------------------

@@ -38,6 +38,8 @@ struct Index {
    * profiles tab.
    */
   @State private overviewTick: number = 0;
+  /** Bumped when the proxy tab becomes visible, so it reloads its groups. */
+  @State private proxyTick: number = 0;
 
   private controller: HdsTabsController = new HdsTabsController();
   private scroller: Scroller = new Scroller();
@@ -81,6 +83,9 @@ struct Index {
     if (index === Destination.OVERVIEW) {
       this.overviewTick++;
     }
+    if (index === Destination.PROXY) {
+      this.proxyTick++;
+    }
   }
 
   build() {
@@ -99,7 +104,7 @@ struct Index {
           $r('app.string.i18n_profiles_name')))
 
         TabContent() {
-          Proxy()
+          Proxy({ visibleTick: this.proxyTick })
         }
         .tabBar(new BottomTabBarStyle($r('app.media.ic_proxy'),
           $r('app.string.i18n_proxy_name')))

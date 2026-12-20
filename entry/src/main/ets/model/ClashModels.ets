@@ -17,6 +17,14 @@ export interface ClashProxy {
   proxies?: ClashProxy[] | null;
   providers?: string[] | null;
   now?: string | null;
+  /** Member names of a group, in configuration order. */
+  all?: string[] | null;
+  /** Groups the kernel itself asks not to be shown (GLOBAL). */
+  hidden?: boolean;
+  /** Whether the last health check held. */
+  alive?: boolean;
+  /** Probe target a group declares for its health checks. */
+  testUrl?: string;
 }
 
 export interface ClashProvider {
@@ -29,6 +37,11 @@ export interface ClashProvider {
 
 export interface ClashProviderAll {
   providers: Record<string, ClashProvider>;
+}
+
+/** The whole `/proxies` document, keyed by proxy name. */
+export interface ClashProxiesAll {
+  proxies: Record<string, ClashProxy>;
 }
 
 export interface ClashProfileAttributes {

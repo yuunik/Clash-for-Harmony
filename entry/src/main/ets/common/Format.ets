@@ -33,6 +33,11 @@ export function formatSize(bytes: number, perSecond: boolean = false): string {
 
 /** Formats a delay in the Android client's "123ms(100ms)" layout. */
 export function formatDelay(delay: number, meanDelay: number): string {
+  // The kernel leaves `meanDelay` out of many history entries; showing
+  // "651ms(undefinedms)" is worse than showing the last probe alone.
+  if (!Number.isFinite(meanDelay) || meanDelay <= 0) {
+    return `${delay}ms`;
+  }
   return `${delay}ms(${meanDelay}ms)`;
 }
 

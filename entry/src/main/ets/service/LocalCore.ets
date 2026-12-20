@@ -162,6 +162,11 @@ export class LocalCore implements CoreApi {
     return { name: name, type: 'Selector', udp: true, history: [], proxies: [] };
   }
 
+  /** No kernel means no groups; the page shows its empty state, not an error. */
+  async getAllProxies(): Promise<ClashProxy[]> {
+    return [];
+  }
+
   async selectProxy(group: string, name: string): Promise<void> {
     throw new CoreNotRunningError();
   }
@@ -189,6 +194,14 @@ export class LocalCore implements CoreApi {
   }
 
   async testProviderProxy(provider: string, proxy: string): Promise<void> {
+    throw new CoreNotRunningError();
+  }
+
+  async testProxyDelay(name: string, url: string): Promise<void> {
+    throw new CoreNotRunningError();
+  }
+
+  async testGroupDelay(name: string, url: string): Promise<void> {
     throw new CoreNotRunningError();
   }
 

@@ -65,6 +65,9 @@ export interface CoreApi {
 
   getProxy(name: string): Promise<ClashProxy>;
 
+  /** Every proxy in one document, in kernel order; groups list members by name. */
+  getAllProxies(): Promise<ClashProxy[]>;
+
   selectProxy(group: string, name: string): Promise<void>;
 
   // ---- Providers --------------------------------------------------------
@@ -80,6 +83,12 @@ export interface CoreApi {
   testProxyProvider(name: string): Promise<void>;
 
   testProviderProxy(provider: string, proxy: string): Promise<void>;
+
+  /** Probes one node; `url` empty means the client's default target. */
+  testProxyDelay(name: string, url: string): Promise<void>;
+
+  /** Probes every member of a group; `url` empty means the default target. */
+  testGroupDelay(name: string, url: string): Promise<void>;
 
   // ---- Profiles ---------------------------------------------------------
 

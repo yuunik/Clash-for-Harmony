@@ -14,7 +14,7 @@ import { ProfileStorage } from './ProfileStorage';
 import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './VpnPlan';
 import {
   ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
-  ClashListener, ClashListenerConfig, ClashProfile, ClashProxy, ClashProvider,
+  ClashListener, ClashListenerConfig, ClashProfile, ClashProxy, ClashProxyType, ClashProvider,
   ClashTransmitBytes, ClashMode
 } from '../model/ClashModels';
 
@@ -549,9 +549,46 @@ export class CoreService {
     return this.localCore.getProfiles();
   }
 
+  /**
+   * Every policy group with its members resolved.
+   *
+   * The kernel reports a group as a list of member names plus one entry per
+   * proxy in the same document, so a page that wants all groups reads the map
+   * once and joins it here. GLOBAL is skipped: the kernel marks it hidden, and it
+   * is the root the other groups hang from rather than a group of its own.
+   */
   async getProxies(): Promise<ClashProxy[]> {
-    const roots = await this.api.getProxy('GLOBAL');
-    return roots.proxies ?? [];
+    const all = await this.api.getAllProxies();
+    const byName: Map<string, ClashProxy> = new Map<string, ClashProxy>();
+    for (const proxy of all) {
+      byName.set(proxy.name, proxy);
+    }
+    const groups: ClashProxy[] = [];
+    for (const proxy of all) {
+      // GLOBAL is the root every rule falls back to, not a group of its own; the
+      // reference client does not list it either.
+      if (proxy.name === 'GLOBAL' || !ClashProxyType.isGroup(proxy.type) || proxy.hidden === true) {
+        continue;
+      }
+      const members: ClashProxy[] = [];
+      for (const memberName of proxy.all ?? []) {
+        const member = byName.get(memberName);
+        if (member !== undefined) {
+          members.push(member);
+        }
+      }
+      groups.push({
+        name: proxy.name,
+        type: proxy.type,
+        udp: proxy.udp,
+        history: proxy.history ?? [],
+        proxies: members,
+        providers: proxy.providers ?? null,
+        now: proxy.now ?? null,
+        testUrl: proxy.testUrl ?? ''
+      });
+    }
+    return groups;
   }
 
   async getProviders(): Promise<ClashProvider[]> {

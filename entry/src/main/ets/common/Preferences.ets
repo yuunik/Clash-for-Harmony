@@ -147,7 +147,8 @@ export class PreferenceKeys {
   static readonly COLOR_MODE: string = 'app.colorMode';
   static readonly LAUNCH_MODE: string = 'app.launchMode';
   static readonly DESTINATION: string = 'main.destination';
-  static readonly VISIBLE_GROUPS: string = 'main.visibleGroups';
+  /** Names of the policy groups the user hid on the proxy page. */
+  static readonly HIDDEN_GROUPS: string = 'main.hiddenGroups';
   static readonly PROXY_OFFSET: string = 'main.proxyOffset';
   static readonly AUTO_START: string = 'app.autoStart';
   static readonly ACTIVE_PROFILE: string = 'main.activeProfile';
