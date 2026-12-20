@@ -289,6 +289,10 @@
       "value": "스크립트"
     },
     {
+      "name": "i18n_overview_general_modes_script_unsupported",
+      "value": "실행 중인 커널에는 Script 모드가 없습니다"
+    },
+    {
       "name": "i18n_overview_listeners_field_values_disabled",
       "value": "사용 안 함"
     },

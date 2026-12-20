@@ -362,6 +362,14 @@ export struct Overview {
   }
 
   private async setMode(mode: string): Promise<void> {
+    // mihomo has no script engine, and the kernel answers the mode patch with
+    // "400 Body invalid". Say so instead of forwarding a request that can only
+    // fail, the same way the unsupported listeners explain themselves.
+    if (mode === ClashMode.SCRIPT) {
+      Feedback.error(this.getUIContext(),
+        I18n.text($r('app.string.i18n_overview_general_modes_script_unsupported')));
+      return;
+    }
     try {
       await this.core.setMode(mode);
     } catch (error) {
@@ -622,6 +630,7 @@ export struct Overview {
         mode: ClashMode.SCRIPT,
         label: $r('app.string.i18n_overview_general_modes_script'),
         current: this.snapshot.general.mode,
+        supported: false,
         onSelect: () => {
           this.setMode(ClashMode.SCRIPT);
         }
@@ -1062,6 +1071,7 @@ struct ModeChip {
   @Prop mode: string = '';
   @Prop label: ResourceStr = '';
   @Prop current: string = '';
+  @Prop supported: boolean = true;
   onSelect: () => void = () => {};
 
   build() {
@@ -1073,6 +1083,9 @@ struct ModeChip {
       .padding({ left: 8, right: 8, top: 8, bottom: 8 })
       .borderRadius(8)
       .backgroundColor(this.current === this.mode ? Theme.PRIMARY : Color.Transparent)
+      // A mode the kernel cannot enter stays visible for parity with the
+      // reference client, but reads as unavailable instead of looking live.
+      .opacity(this.supported ? 1 : 0.4)
       .onClick(() => {
         this.onSelect();
       })

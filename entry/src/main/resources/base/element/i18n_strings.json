@@ -289,6 +289,10 @@
       "value": "Script"
     },
     {
+      "name": "i18n_overview_general_modes_script_unsupported",
+      "value": "The running kernel has no Script mode"
+    },
+    {
       "name": "i18n_overview_listeners_field_values_disabled",
       "value": "Disabled"
     },
