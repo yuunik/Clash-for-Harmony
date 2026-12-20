@@ -747,6 +747,22 @@ function createEmptyModel(): ClashConfigModel {
 }
 
 export class ClashConfigParser {
+  /**
+   * Parses the configuration text and reports why it is unusable.
+   *
+   * `parse` cannot tell a broken document from an empty one because it returns
+   * the same empty model for both; the save flow needs the reason, so it uses
+   * this variant and gets the parser's own message.
+   */
+  static validate(content: string): ClashConfigModel {
+    const parser: YamlSubsetParser = new YamlSubsetParser();
+    const root: YamlNode = parser.parse(content);
+    if (root.kind !== YAML_KIND_MAPPING) {
+      throw new Error('not a mapping document');
+    }
+    return ClashConfigParser.parse(content);
+  }
+
   /** Parses the given configuration text. Never throws: malformed input yields an empty model. */
   static parse(content: string): ClashConfigModel {
     const model: ClashConfigModel = createEmptyModel();

@@ -97,8 +97,48 @@
       "value": "错误"
     },
     {
+      "name": "i18n_components_popups_retry",
+      "value": "重试"
+    },
+    {
       "name": "i18n_components_popups_ok",
       "value": "OK"
+    },
+    {
+      "name": "i18n_core_not_running",
+      "value": "内核未运行"
+    },
+    {
+      "name": "i18n_core_setting_unsupported",
+      "value": "当前内核暂不提供该设置"
+    },
+    {
+      "name": "i18n_core_no_profile",
+      "value": "请先选择配置再连接"
+    },
+    {
+      "name": "i18n_core_start_failed",
+      "value": "内核启动失败：%1$s"
+    },
+    {
+      "name": "i18n_core_start_timeout",
+      "value": "控制接口未在预期时间内响应"
+    },
+    {
+      "name": "i18n_core_kernel_unavailable",
+      "value": "内核不可用：与鸿蒙加载器不兼容"
+    },
+    {
+      "name": "i18n_overview_status_actions_connect",
+      "value": "连接"
+    },
+    {
+      "name": "i18n_overview_status_actions_disconnect",
+      "value": "断开"
+    },
+    {
+      "name": "i18n_overview_status_actions_reload",
+      "value": "重新加载"
     },
     {
       "name": "i18n_notification_channels_profile_result",
@@ -367,6 +407,10 @@
     {
       "name": "i18n_overview_status_descriptions_running",
       "value": "正在使用 %1$s。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_changes",
+      "value": "配置文件已变更，重新加载后生效。"
     },
     {
       "name": "i18n_overview_status_tips_idle",
@@ -671,6 +715,10 @@
     {
       "name": "i18n_profiles_new_profile",
       "value": "新配置"
+    },
+    {
+      "name": "i18n_profiles_in_use",
+      "value": "使用中"
     },
     {
       "name": "i18n_profiles_options_delete",

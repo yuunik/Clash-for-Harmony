@@ -151,4 +151,6 @@ export class PreferenceKeys {
   static readonly PROXY_OFFSET: string = 'main.proxyOffset';
   static readonly AUTO_START: string = 'app.autoStart';
   static readonly ACTIVE_PROFILE: string = 'main.activeProfile';
+  /** Routing mode the user picked, replayed onto the core after every start. */
+  static readonly GENERAL_MODE: string = 'core.generalMode';
 }

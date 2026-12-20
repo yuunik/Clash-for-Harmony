@@ -1,6 +1,8 @@
 import { CoreService } from '../service/CoreService';
 import { ClashProxy, ClashProxyType } from '../model/ClashModels';
 import { Theme } from '../common/Theme';
+import { Feedback } from '../common/Feedback';
+import { CoreErrors } from '../service/CoreErrors';
 import { formatDelay } from '../common/Format';
 
 /**
@@ -72,7 +74,7 @@ export struct Proxy {
       return Theme.SUCCESS;
     }
     if (delay < 1000) {
-      return '#E6A700';
+      return Theme.WARNING;
     }
     return Theme.ERROR;
   }
@@ -85,8 +87,7 @@ export struct Proxy {
       await this.core.api.selectProxy(this.currentGroup, proxy.name);
       await this.selectGroup(this.currentGroup);
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     }
   }
 
@@ -112,8 +113,7 @@ export struct Proxy {
       }
       await this.reload();
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     } finally {
       this.testing = this.testing.filter((name: string) => name !== proxy.name);
     }
@@ -131,8 +131,7 @@ export struct Proxy {
       }
       await this.reload();
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     }
   }
 

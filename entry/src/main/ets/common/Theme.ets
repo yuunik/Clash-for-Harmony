@@ -23,6 +23,9 @@ export class Theme {
   static readonly OUTLINE_VARIANT: ResourceColor = $r('app.color.outline_variant');
   static readonly ERROR: ResourceColor = $r('app.color.error');
   static readonly SUCCESS: ResourceColor = $r('app.color.success');
+  static readonly WARNING: ResourceColor = $r('app.color.warning');
+  /** Scrim that fades scrolling content out behind the floating tab bar. */
+  static readonly TAB_MASK: ResourceColor = $r('app.color.tab_mask');
 
   static readonly RADIUM_SMALL: number = 8;
   static readonly RADIUM_MEDIUM: number = 12;

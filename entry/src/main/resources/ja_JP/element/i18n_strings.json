@@ -97,8 +97,48 @@
       "value": "エラー"
     },
     {
+      "name": "i18n_components_popups_retry",
+      "value": "再試行"
+    },
+    {
       "name": "i18n_components_popups_ok",
       "value": "OK"
+    },
+    {
+      "name": "i18n_core_not_running",
+      "value": "コアが実行されていません"
+    },
+    {
+      "name": "i18n_core_setting_unsupported",
+      "value": "実行中のコアはこの設定に対応していません"
+    },
+    {
+      "name": "i18n_core_no_profile",
+      "value": "接続する前にプロファイルを選択してください"
+    },
+    {
+      "name": "i18n_core_start_failed",
+      "value": "コアの起動に失敗しました：%1$s"
+    },
+    {
+      "name": "i18n_core_start_timeout",
+      "value": "制御 API が時間内に応答しませんでした"
+    },
+    {
+      "name": "i18n_core_kernel_unavailable",
+      "value": "カーネル利用不可：HarmonyOS のローダーと互換性がありません"
+    },
+    {
+      "name": "i18n_overview_status_actions_connect",
+      "value": "接続"
+    },
+    {
+      "name": "i18n_overview_status_actions_disconnect",
+      "value": "切断"
+    },
+    {
+      "name": "i18n_overview_status_actions_reload",
+      "value": "再読み込み"
     },
     {
       "name": "i18n_notification_channels_profile_result",
@@ -367,6 +407,10 @@
     {
       "name": "i18n_overview_status_descriptions_running",
       "value": "%1$s を使用中。"
+    },
+    {
+      "name": "i18n_overview_status_descriptions_changes",
+      "value": "設定ファイルが変更されました。再読み込みで反映されます。"
     },
     {
       "name": "i18n_overview_status_tips_idle",
@@ -671,6 +715,10 @@
     {
       "name": "i18n_profiles_new_profile",
       "value": "新規プロファイル"
+    },
+    {
+      "name": "i18n_profiles_in_use",
+      "value": "使用中"
     },
     {
       "name": "i18n_profiles_options_delete",

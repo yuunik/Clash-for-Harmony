@@ -1,8 +1,11 @@
 import { CoreService } from '../service/CoreService';
 import { ClashProfile } from '../model/ClashModels';
 import { Theme } from '../common/Theme';
+import { Feedback } from '../common/Feedback';
+import { CoreErrors } from '../service/CoreErrors';
 import { formatTimestamp } from '../common/Format';
 import { I18n } from '../common/I18n';
+import { Preferences, PreferenceKeys } from '../common/Preferences';
 import { ProfileCreator } from '../components/ProfileCreator';
 import { ProfileEditor } from '../components/ProfileEditor';
 
@@ -28,65 +31,73 @@ export struct Profiles {
   /** Two-way bound visibility for the single attached `bindSheet`. */
   @State private sheetVisible: boolean = false;
 
+  @State private loadError: string = '';
+  /** Grid template; wide windows show two cards per row. */
+  @State private columns: string = '1fr';
   private core: CoreService = CoreService.get();
 
   aboutToAppear(): void {
     this.reload();
   }
 
+  /** Two columns from the 600vp breakpoint the reference client uses. */
+  private applyWidth(width: number): void {
+    const next = width >= 600 ? '1fr 1fr' : '1fr';
+    if (next !== this.columns) {
+      this.columns = next;
+    }
+  }
+
   private async reload(): Promise<void> {
     try {
       this.profiles = await this.core.getProfiles();
-      const status = this.core.snapshot.status;
-      this.activeId = status.profileId ?? '';
-      if (this.activeId.length === 0 && this.profiles.length > 0) {
-        this.activeId = this.profiles[0].id;
-      }
+      this.loadError = '';
+      // The selection survives restarts in preferences; the kernel only knows
+      // the profile it loaded, which is empty while the tunnel is down.
+      const stored = await Preferences.get().getString(PreferenceKeys.ACTIVE_PROFILE, '');
+      const loaded = this.core.snapshot.status.profileId ?? '';
+      this.activeId = stored.length > 0 ? stored : loaded;
     } catch (error) {
+      const err = error as Error;
       this.profiles = [];
+      this.loadError = CoreErrors.describe(err);
     }
   }
 
   private async selectProfile(profile: ClashProfile): Promise<void> {
     try {
-      await this.core.api.selectProfile(profile.id);
+      await this.core.store.selectProfile(profile.id);
       this.activeId = profile.id;
     } catch (error) {
       const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format($r('app.string.i18n_profiles_status_errors_select'), [err.message]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_status_errors_select'), [CoreErrors.describe(err)]));
     }
   }
 
   private async updateProfile(profile: ClashProfile): Promise<void> {
     try {
-      await this.core.api.updateProfile(profile.id);
+      await this.core.store.updateProfile(profile.id);
       await this.reload();
     } catch (error) {
       const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format($r('app.string.i18n_profiles_status_errors_update'),
-          [profile.attributes.name, err.message]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_status_errors_update'),
+        [profile.attributes.name, CoreErrors.describe(err)]));
     }
   }
 
   private async deleteProfile(profile: ClashProfile): Promise<void> {
     try {
-      await this.core.api.deleteProfile(profile.id);
+      await this.core.store.deleteProfile(profile.id);
       this.selected = null;
       this.showOptions = false;
       this.sheetVisible = false;
       await this.reload();
     } catch (error) {
       const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format($r('app.string.i18n_profiles_status_errors_delete'), [err.message]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_status_errors_delete'), [CoreErrors.describe(err)]));
     }
   }
 
@@ -118,7 +129,7 @@ export struct Profiles {
   }
 
   @Builder
-  ProfileCard(profile: ClashProfile) {
+  ProfileCard(profile: ClashProfile, inUse: boolean) {
     Row() {
       Column({ space: 2 }) {
         Text(this.updatedLabel(profile))
@@ -126,11 +137,25 @@ export struct Profiles {
           .fontColor(Theme.ON_SURFACE_VARIANT)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(profile.attributes.name)
-          .fontSize(20)
-          .fontColor(Theme.ON_SURFACE)
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Row({ space: 8 }) {
+          Text(profile.attributes.name)
+            .fontSize(20)
+            .fontColor(Theme.ON_SURFACE)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          if (inUse) {
+            Text($r('app.string.i18n_profiles_in_use'))
+              .fontSize(12)
+              .fontColor(Theme.ON_PRIMARY)
+              .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+              .borderRadius(Theme.RADIUM_SMALL)
+              .backgroundColor(Theme.PRIMARY)
+              .margin({ right: 10 })
+          }
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
@@ -153,7 +178,7 @@ export struct Profiles {
     .padding(16)
     .borderRadius(Theme.RADIUM_MEDIUM)
     .backgroundColor(Theme.SURFACE)
-    .border({ width: 1, color: Theme.OUTLINE_VARIANT })
+    .border({ width: inUse ? 2 : 1, color: inUse ? Theme.PRIMARY : Theme.OUTLINE_VARIANT })
     .onClick(() => {
       this.selectProfile(profile);
     })
@@ -253,11 +278,12 @@ export struct Profiles {
     ProfileEditor({
       sessionId: this.editingSessionId,
       onClosed: () => {
-        this.showEditor = false;
+        // Only the visibility changes here: the flags are cleared once the sheet
+        // has actually gone, otherwise its content unmounts while it is still on
+        // screen and the sheet is left blank.
         this.sheetVisible = false;
       },
       onStored: () => {
-        this.showEditor = false;
         this.sheetVisible = false;
         this.reload();
       }
@@ -331,7 +357,7 @@ export struct Profiles {
     this.showOptions = false;
     this.sheetVisible = false;
     try {
-      const session = await this.core.api.createSession({
+      const session = await this.core.store.createSession({
         type: 'Edit',
         url: null,
         profileId: profile.id,
@@ -343,28 +369,67 @@ export struct Profiles {
       const err = error as Error;
       this.sheetVisible = false;
       this.resetSheetFlags();
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format($r('app.string.i18n_profiles_status_errors_select'), [err.message]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_status_errors_select'), [CoreErrors.describe(err)]));
     }
   }
 
-  build() {
-    Scroll() {
-      Column({ space: 10 }) {
-        ForEach(this.profiles, (profile: ClashProfile) => {
-          this.ProfileCard(profile)
+  @Builder
+  ErrorSection() {
+    Column({ space: 10 }) {
+      Text($r('app.string.i18n_components_popups_error'))
+        .fontSize(15)
+        .fontColor(Theme.ERROR)
+      Text(this.loadError)
+        .fontSize(13)
+        .fontColor(Theme.ON_SURFACE_VARIANT)
+        .maxLines(3)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+      Button($r('app.string.i18n_components_popups_retry'))
+        .fontSize(14)
+        .backgroundColor(Theme.PRIMARY)
+        .onClick(() => {
+          this.loadError = '';
+          this.reload();
         })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(16)
+    .borderRadius(Theme.RADIUM_MEDIUM)
+    .backgroundColor(Theme.SURFACE)
+    .border({ width: 1, color: Theme.ERROR })
+  }
 
-        this.NewProfileCard()
+  build() {
+    Column({ space: 10 }) {
+      if (this.loadError.length > 0) {
+        this.ErrorSection()
       }
+
+      Grid() {
+        ForEach(this.profiles, (profile: ClashProfile) => {
+          GridItem() {
+            this.ProfileCard(profile, profile.id === this.activeId)
+          }
+        }, (profile: ClashProfile) => `${profile.id}-${profile.attributes.updatedAt}-${profile.id === this.activeId}`)
+
+        GridItem() {
+          this.NewProfileCard()
+        }
+      }
+      .columnsTemplate(this.columns)
+      .columnsGap(10)
+      .rowsGap(10)
       .width('100%')
+      .layoutWeight(1)
       .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+      .onAreaChange((oldValue: Area, newValue: Area) => {
+        this.applyWidth(Number(newValue.width));
+      })
     }
     .width('100%')
     .height('100%')
-    .scrollBar(BarState.Off)
     .backgroundColor(Theme.SURFACE)
     .bindSheet($$this.sheetVisible, this.ActiveSheet(), {
       height: this.sheetHeight(),

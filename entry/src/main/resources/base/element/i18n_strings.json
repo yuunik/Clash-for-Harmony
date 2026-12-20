@@ -97,8 +97,48 @@
       "value": "Error"
     },
     {
+      "name": "i18n_components_popups_retry",
+      "value": "Retry"
+    },
+    {
       "name": "i18n_components_popups_ok",
       "value": "OK"
+    },
+    {
+      "name": "i18n_core_not_running",
+      "value": "Core is not running"
+    },
+    {
+      "name": "i18n_core_setting_unsupported",
+      "value": "This setting is not exposed by the running kernel yet"
+    },
+    {
+      "name": "i18n_core_no_profile",
+      "value": "Select a profile before connecting"
+    },
+    {
+      "name": "i18n_core_start_failed",
+      "value": "Failed to start the core: %1$s"
+    },
+    {
+      "name": "i18n_core_start_timeout",
+      "value": "the control API did not answer in time"
+    },
+    {
+      "name": "i18n_core_kernel_unavailable",
+      "value": "Kernel unavailable: incompatible with the HarmonyOS loader."
+    },
+    {
+      "name": "i18n_overview_status_actions_connect",
+      "value": "Connect"
+    },
+    {
+      "name": "i18n_overview_status_actions_disconnect",
+      "value": "Disconnect"
+    },
+    {
+      "name": "i18n_overview_status_actions_reload",
+      "value": "Reload"
     },
     {
       "name": "i18n_notification_channels_profile_result",
@@ -367,6 +407,10 @@
     {
       "name": "i18n_overview_status_descriptions_running",
       "value": "Using %1$s."
+    },
+    {
+      "name": "i18n_overview_status_descriptions_changes",
+      "value": "The profile changed. Reload to apply it."
     },
     {
       "name": "i18n_overview_status_tips_idle",
@@ -671,6 +715,10 @@
     {
       "name": "i18n_profiles_new_profile",
       "value": "New Profile"
+    },
+    {
+      "name": "i18n_profiles_in_use",
+      "value": "In use"
     },
     {
       "name": "i18n_profiles_options_delete",

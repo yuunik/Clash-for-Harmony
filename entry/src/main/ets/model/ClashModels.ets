@@ -74,6 +74,8 @@ export interface ClashExecutorStatus {
   type: string;
   profileId?: string | null;
   error?: string | null;
+  /** The profile on disk no longer matches what the core is running. */
+  hasChanges?: boolean;
 }
 
 export interface ClashGeneralConfig {

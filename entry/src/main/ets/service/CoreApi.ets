@@ -13,9 +13,10 @@ import {
  * The reference client talks to the core over its local REST API. Two
  * implementations exist:
  *   - `ClashApi`: the HTTP client, used when a real core process is running.
- *   - `LocalCore`: the in-process implementation used when no kernel binary is
- *     available; it keeps the very same semantics on top of the application
- *     sandbox storage.
+ *   - `LocalCore`: the read-only placeholder used when no kernel binary is
+ *     available. Profile and editor-session storage stay real (they live in the
+ *     application sandbox); kernel-owned state reads back as empty and rejects
+ *     writes with `CoreNotRunningError`.
  *
  * Both classes implement this interface so that the pages never depend on the
  * transport.

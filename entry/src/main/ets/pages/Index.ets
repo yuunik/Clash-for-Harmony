@@ -30,6 +30,14 @@ enum Destination {
 struct Index {
   @State private currentIndex: number = Destination.OVERVIEW;
   @State private materialSupported: boolean = false;
+  /**
+   * Bumped whenever the overview becomes the visible destination.
+   *
+   * The tab contents stay alive once created, so the overview would otherwise
+   * keep the snapshot it read on startup and miss a profile imported on the
+   * profiles tab.
+   */
+  @State private overviewTick: number = 0;
 
   private controller: HdsTabsController = new HdsTabsController();
   private scroller: Scroller = new Scroller();
@@ -70,13 +78,16 @@ struct Index {
   private onTabChange(index: number): void {
     this.currentIndex = index;
     this.prefs.putString(PreferenceKeys.DESTINATION, `${index}`);
+    if (index === Destination.OVERVIEW) {
+      this.overviewTick++;
+    }
   }
 
   build() {
     HdsNavigation() {
       HdsTabs({ controller: this.controller }) {
         TabContent() {
-          Overview()
+          Overview({ visibleTick: this.overviewTick })
         }
         .tabBar(new BottomTabBarStyle($r('app.media.ic_overview'),
           $r('app.string.i18n_overview_name')))
@@ -113,7 +124,7 @@ struct Index {
           largeWidth: 380
         },
         gradientMask: {
-          maskColor: '#66FFFFFF',
+          maskColor: Theme.TAB_MASK,
           maskHeight: 120
         },
         // Immersive light sense for the floating tab bar.

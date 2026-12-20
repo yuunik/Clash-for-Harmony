@@ -1,8 +1,13 @@
+import { common } from '@kit.AbilityKit';
 import { CoreService, CoreSnapshot } from '../service/CoreService';
+import { Preferences, PreferenceKeys } from '../common/Preferences';
 import {
   ClashListener, ClashMode, ClashProfile, ClashProvider, ClashExecutorStatusType
 } from '../model/ClashModels';
 import { Theme } from '../common/Theme';
+import { Feedback } from '../common/Feedback';
+import { CoreErrors } from '../service/CoreErrors';
+import { BugReporter } from '../service/BugReporter';
 import { EmptyState, LabelValueRow } from '../components/Common';
 import { formatSize, formatDateTime } from '../common/Format';
 import { I18n } from '../common/I18n';
@@ -20,9 +25,18 @@ export struct Overview {
   @State private showProviders: boolean = false;
   @State private updatingProviders: string[] = [];
   @State private activeProfileName: string = '';
+  /** The profile the user selected, which is not always the one running. */
+  @State private activeProfileId: string = '';
+  @State private busy: boolean = false;
 
   private core: CoreService = CoreService.get();
   private lastProfileId: string = '';
+
+  /**
+   * Incremented by the shell whenever this page becomes the visible
+   * destination, so a profile imported on another tab is picked up here.
+   */
+  @Prop @Watch('onVisibleAgain') visibleTick: number = 0;
 
   aboutToAppear(): void {
     this.core.onSnapshot((next: CoreSnapshot) => {
@@ -33,12 +47,27 @@ export struct Overview {
       this.running = next;
     });
     this.running = this.core.isRunning;
+    this.reload();
+  }
+
+  onVisibleAgain(): void {
+    this.reload();
+  }
+
+  /** Re-reads every value the page renders from the control surface. */
+  private reload(): void {
     this.core.refresh().catch((error: Error) => {
       console.warn(`Overview refresh failed: ${error.message}`);
     });
     this.snapshot = this.core.snapshot;
     this.loadProviders();
     this.syncProfileName();
+    this.syncActiveProfile();
+  }
+
+  /** Reads the profile the user selected, to tell it apart from the loaded one. */
+  private async syncActiveProfile(): Promise<void> {
+    this.activeProfileId = await Preferences.get().getString(PreferenceKeys.ACTIVE_PROFILE, '');
   }
 
   private async loadProviders(): Promise<void> {
@@ -92,6 +121,9 @@ export struct Overview {
   }
 
   private statusTitle(): ResourceStr {
+    if (this.busy) {
+      return $r('app.string.i18n_overview_status_types_loading');
+    }
     switch (this.statusType()) {
       case ClashExecutorStatusType.ERROR:
         return $r('app.string.i18n_overview_status_types_error');
@@ -107,6 +139,9 @@ export struct Overview {
   }
 
   private statusDescription(): ResourceStr {
+    if (this.busy) {
+      return $r('app.string.i18n_overview_status_descriptions_loading');
+    }
     switch (this.statusType()) {
       case ClashExecutorStatusType.ERROR:
         return this.snapshot.status.error ?? '';
@@ -130,7 +165,24 @@ export struct Overview {
    * hint while the core is idle, telling the user what to activate first.
    */
   private showTips(): boolean {
-    return this.statusType() === ClashExecutorStatusType.IDLE;
+    return !this.busy && this.statusType() === ClashExecutorStatusType.IDLE;
+  }
+
+  /** A profile was edited on disk, or another profile became active. */
+  private showsChanges(): boolean {
+    if (!this.running) {
+      return false;
+    }
+    if (this.snapshot.status.hasChanges === true) {
+      return true;
+    }
+    const loaded = this.snapshot.status.profileId ?? '';
+    return loaded.length > 0 && this.activeProfileId.length > 0 && loaded !== this.activeProfileId;
+  }
+
+  /** The kernel reported a fatal state instead of running. */
+  private showsError(): boolean {
+    return !this.busy && this.statusType() === ClashExecutorStatusType.ERROR;
   }
 
   private statusTips(): ResourceStr {
@@ -182,30 +234,43 @@ export struct Overview {
       : $r('app.string.i18n_overview_listeners_field_values_disabled');
   }
 
-  /** Splits a formatted speed into the numeric part and the unit part. */
-  private trafficNumber(bytes: number): string {
-    const text: string = formatSize(bytes, true);
-    const index: number = text.indexOf(' ');
-    return index > 0 ? text.substring(0, index) : text;
-  }
-
-  /** The unit of a formatted speed, e.g. "KiB/s". */
-  private trafficUnit(bytes: number): string {
-    const text: string = formatSize(bytes, true);
-    const index: number = text.indexOf(' ');
-    return index > 0 ? text.substring(index + 1) : '';
-  }
-
+  /**
+   * Only the listeners the tunnel itself provides can be switched from here:
+   * turning the VPN or TUN listener on or off is the same action as connecting
+   * or disconnecting. The rest are reported by the kernel and stay read-only.
+   */
   private async toggleListener(type: string, enabled: boolean): Promise<void> {
+    if (type === 'VPN' || type === 'TUN') {
+      if (this.busy || enabled === this.core.isRunning) {
+        return;
+      }
+      this.busy = true;
+      try {
+        if (enabled) {
+          await this.core.start();
+        } else {
+          await this.core.stop();
+        }
+      } catch (error) {
+        Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
+      } finally {
+        this.busy = false;
+        this.snapshot = this.core.snapshot;
+      }
+      return;
+    }
     try {
       await this.core.api.setListenerEnabled(type, enabled);
       await this.core.refresh();
     } catch (error) {
       const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format($r('app.string.i18n_overview_errors_start_listener'),
-          [type, err.message]),
-        duration: 3000
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_overview_errors_start_listener'),
+        [type, CoreErrors.describe(err)]));
+      // Re-read the listeners so the switch snaps back to the real state
+      // instead of staying on after a rejected toggle.
+      await this.core.refresh().catch((refreshError: Error) => {
+        console.warn(`Overview refresh failed: ${refreshError.message}`);
       });
     }
   }
@@ -214,8 +279,7 @@ export struct Overview {
     try {
       await this.core.setMode(mode);
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     }
   }
 
@@ -229,8 +293,7 @@ export struct Overview {
       }
       await this.loadProviders();
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     } finally {
       this.updatingProviders = this.updatingProviders.filter((name: string) => name !== provider.name);
     }
@@ -241,8 +304,67 @@ export struct Overview {
       await this.core.api.resetStatistics();
       await this.core.refresh();
     } catch (error) {
-      const err = error as Error;
-      this.getUIContext().getPromptAction().showToast({ message: err.message, duration: 3000 });
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
+    }
+  }
+
+  /**
+   * Connects or disconnects the tunnel owned by the VPN extension ability.
+   *
+   * A failure is reported with the reason the kernel gave, because "nothing
+   * happened" is the one outcome the user cannot debug.
+   */
+  private async toggleConnection(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.busy = true;
+    try {
+      if (this.core.isRunning) {
+        await this.core.stop();
+      } else {
+        await this.core.start();
+      }
+    } catch (error) {
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /**
+   * Applies a profile that changed on disk. The kernel cannot swap its
+   * configuration in place, so this rebuilds the tunnel.
+   */
+  private async reloadProfile(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.core.restart();
+      this.reload();
+    } catch (error) {
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async createBugReport(): Promise<void> {
+    try {
+      const context = this.getUIContext().getHostContext();
+      if (context === undefined) {
+        return;
+      }
+      const uri = await BugReporter.create(context as common.Context);
+      if (uri.length === 0) {
+        return;
+      }
+      Feedback.info(this.getUIContext(),
+        I18n.text($r('app.string.i18n_components_bug_report_create')));
+    } catch (error) {
+      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
     }
   }
 
@@ -279,6 +401,27 @@ export struct Overview {
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
+
+      if (this.busy) {
+        LoadingProgress()
+          .width(28)
+          .height(28)
+          .color(Theme.ON_PRIMARY_CONTAINER)
+          .accessibilityText($r('app.string.i18n_overview_status_types_loading'))
+      } else {
+        Button(this.running
+          ? $r('app.string.i18n_overview_status_actions_disconnect')
+          : $r('app.string.i18n_overview_status_actions_connect'))
+          .height(36)
+          .padding({ left: 18, right: 18 })
+          .borderRadius(18)
+          .fontSize(14)
+          .fontColor(Theme.ON_PRIMARY)
+          .backgroundColor(Theme.PRIMARY)
+          .onClick(() => {
+            this.toggleConnection();
+          })
+      }
     }
     .width('100%')
     .padding(16)
@@ -299,22 +442,39 @@ export struct Overview {
     }
   }
 
+  /**
+   * The traffic card. Every cell is a component, not a builder: a builder takes
+   * its arguments by value and keeps the first snapshot forever, which is why
+   * the rates used to stay at zero while the kernel was relaying traffic.
+   */
   @Builder
   TrafficCard() {
     Column({ space: 16 }) {
       Row({ space: 12 }) {
-        this.TrafficCell(this.snapshot.traffic.directUp, true,
-          $r('app.string.i18n_overview_traffic_direct'))
-        this.TrafficCell(this.snapshot.traffic.directDown, false,
-          $r('app.string.i18n_overview_traffic_direct'))
+        TrafficCell({
+          bytes: this.snapshot.traffic.directUp,
+          up: true,
+          label: $r('app.string.i18n_overview_traffic_direct')
+        })
+        TrafficCell({
+          bytes: this.snapshot.traffic.directDown,
+          up: false,
+          label: $r('app.string.i18n_overview_traffic_direct')
+        })
       }
       .width('100%')
 
       Row({ space: 12 }) {
-        this.TrafficCell(this.snapshot.traffic.proxyUp, true,
-          $r('app.string.i18n_overview_traffic_proxy'))
-        this.TrafficCell(this.snapshot.traffic.proxyDown, false,
-          $r('app.string.i18n_overview_traffic_proxy'))
+        TrafficCell({
+          bytes: this.snapshot.traffic.proxyUp,
+          up: true,
+          label: $r('app.string.i18n_overview_traffic_proxy')
+        })
+        TrafficCell({
+          bytes: this.snapshot.traffic.proxyDown,
+          up: false,
+          label: $r('app.string.i18n_overview_traffic_proxy')
+        })
       }
       .width('100%')
     }
@@ -326,63 +486,46 @@ export struct Overview {
   }
 
   @Builder
-  TrafficCell(bytes: number, up: boolean, label: ResourceStr) {
-    Column({ space: 4 }) {
-      Row({ space: 4 }) {
-        if (up) {
-          SymbolGlyph($r('sys.symbol.arrow_up'))
-            .fontSize(16)
-            .fontColor([Theme.TRAFFIC_LABEL])
-        } else {
-          SymbolGlyph($r('sys.symbol.arrow_down'))
-            .fontSize(16)
-            .fontColor([Theme.TRAFFIC_LABEL])
-        }
-        Text(label)
-          .fontSize(14)
-          .fontColor(Theme.TRAFFIC_LABEL)
-      }
-      .alignItems(VerticalAlign.Center)
-
-      Text() {
-        Span(this.trafficNumber(bytes))
-          .fontSize(20)
-          .fontColor(Theme.ON_SURFACE)
-        Span(` ${this.trafficUnit(bytes)}`)
-          .fontSize(14)
-          .fontColor(Theme.ON_SURFACE_VARIANT)
-      }
-    }
-    .alignItems(HorizontalAlign.Start)
-    .layoutWeight(1)
-  }
-
-  @Builder
   GeneralCard() {
     Row({ space: 8 }) {
-      this.ModeChip(ClashMode.DIRECT, $r('app.string.i18n_overview_general_modes_direct'))
-      this.ModeChip(ClashMode.GLOBAL, $r('app.string.i18n_overview_general_modes_global'))
-      this.ModeChip(ClashMode.RULE, $r('app.string.i18n_overview_general_modes_rule'))
-      this.ModeChip(ClashMode.SCRIPT, $r('app.string.i18n_overview_general_modes_script'))
+      ModeChip({
+        mode: ClashMode.DIRECT,
+        label: $r('app.string.i18n_overview_general_modes_direct'),
+        current: this.snapshot.general.mode,
+        onSelect: () => {
+          this.setMode(ClashMode.DIRECT);
+        }
+      })
+      ModeChip({
+        mode: ClashMode.GLOBAL,
+        label: $r('app.string.i18n_overview_general_modes_global'),
+        current: this.snapshot.general.mode,
+        onSelect: () => {
+          this.setMode(ClashMode.GLOBAL);
+        }
+      })
+      ModeChip({
+        mode: ClashMode.RULE,
+        label: $r('app.string.i18n_overview_general_modes_rule'),
+        current: this.snapshot.general.mode,
+        onSelect: () => {
+          this.setMode(ClashMode.RULE);
+        }
+      })
+      ModeChip({
+        mode: ClashMode.SCRIPT,
+        label: $r('app.string.i18n_overview_general_modes_script'),
+        current: this.snapshot.general.mode,
+        onSelect: () => {
+          this.setMode(ClashMode.SCRIPT);
+        }
+      })
     }
     .width('100%')
     .justifyContent(FlexAlign.Center)
     .padding(16)
     .borderRadius(12)
     .backgroundColor(Theme.PRIMARY_CONTAINER)
-  }
-
-  @Builder
-  ModeChip(mode: string, label: ResourceStr) {
-    Text(label)
-      .fontSize(14)
-      .fontColor(this.snapshot.general.mode === mode ? Theme.ON_PRIMARY : Theme.ON_PRIMARY_CONTAINER)
-      .textAlign(TextAlign.Center)
-      .width('100%')
-      .padding({ left: 8, right: 8, top: 8, bottom: 8 })
-      .borderRadius(8)
-      .backgroundColor(this.snapshot.general.mode === mode ? Theme.PRIMARY : Color.Transparent)
-      .onClick(() => this.setMode(mode))
   }
 
   @Builder
@@ -398,6 +541,9 @@ export struct Overview {
             Toggle({ type: ToggleType.Switch, isOn: listener.enabled })
               .selectedColor(Theme.PRIMARY)
               .switchStyle({ unselectedColor: Theme.OUTLINE })
+              // The kernel does not switch a running listener on or off; only
+              // the tunnel's own listeners map to connect and disconnect.
+              .enabled(listener.type === 'VPN' || listener.type === 'TUN')
               .onChange((next: boolean) => {
                 this.toggleListener(listener.type, next);
               })
@@ -511,38 +657,35 @@ export struct Overview {
   @Builder
   StatisticsCard() {
     Column({ space: 12 }) {
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_connected'),
-        `${this.snapshot.connections.now}`)
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_relayed'),
-        `${this.snapshot.connections.history}`)
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_direct_uploaded'),
-        formatSize(this.snapshot.bandwidth.directUp))
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_direct_downloaded'),
-        formatSize(this.snapshot.bandwidth.directDown))
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_proxy_uploaded'),
-        formatSize(this.snapshot.bandwidth.proxyUp))
-      this.StatRow($r('app.string.i18n_overview_statistics_fields_proxy_downloaded'),
-        formatSize(this.snapshot.bandwidth.proxyDown))
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_connected'),
+        value: `${this.snapshot.connections.now}`
+      })
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_relayed'),
+        value: `${this.snapshot.connections.history}`
+      })
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_direct_uploaded'),
+        value: formatSize(this.snapshot.bandwidth.directUp)
+      })
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_direct_downloaded'),
+        value: formatSize(this.snapshot.bandwidth.directDown)
+      })
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_proxy_uploaded'),
+        value: formatSize(this.snapshot.bandwidth.proxyUp)
+      })
+      StatRow({
+        label: $r('app.string.i18n_overview_statistics_fields_proxy_downloaded'),
+        value: formatSize(this.snapshot.bandwidth.proxyDown)
+      })
     }
     .width('100%')
     .padding(16)
     .borderRadius(12)
     .backgroundColor(Theme.STATISTICS_CARD)
-  }
-
-  /** A single statistic line: the label on the left, the value on the right. */
-  @Builder
-  StatRow(label: ResourceStr, value: string) {
-    Row() {
-      Text(label)
-        .fontSize(14)
-        .fontColor(Theme.PRIMARY)
-      Blank()
-      Text(value)
-        .fontSize(14)
-        .fontColor(Theme.ON_SURFACE)
-    }
-    .width('100%')
   }
 
   @Builder
@@ -630,11 +773,76 @@ export struct Overview {
     .padding(16)
   }
 
+  /**
+   * The profile on disk no longer matches what the core loaded. The reference
+   * client surfaces this as "changes waiting" with a reload action.
+   */
+  @Builder
+  ChangesCard() {
+    Row({ space: 12 }) {
+      Text($r('app.string.i18n_overview_status_descriptions_changes'))
+        .fontSize(13)
+        .fontColor(Theme.ON_SECONDARY)
+        .layoutWeight(1)
+      Button($r('app.string.i18n_overview_status_actions_reload'))
+        .height(32)
+        .padding({ left: 16, right: 16 })
+        .borderRadius(16)
+        .fontSize(13)
+        .fontColor(Theme.ON_PRIMARY)
+        .backgroundColor(Theme.PRIMARY)
+        .enabled(!this.busy)
+        .onClick(() => {
+          this.reloadProfile();
+        })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Center)
+    .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+    .borderRadius(8)
+    .backgroundColor(Theme.NOTICE_BAR)
+  }
+
+  /**
+   * The core died or rejected its configuration. The reason is shown verbatim
+   * and the bug report entry turns it into something the user can send.
+   */
+  @Builder
+  ErrorCard() {
+    Column({ space: 8 }) {
+      Text(this.snapshot.status.error ?? '')
+        .fontSize(13)
+        .fontColor(Theme.ON_SECONDARY)
+        .width('100%')
+      Button($r('app.string.i18n_startup_core_status_open_bug_report'))
+        .height(32)
+        .padding({ left: 16, right: 16 })
+        .borderRadius(16)
+        .fontSize(13)
+        .fontColor(Theme.ON_PRIMARY)
+        .backgroundColor(Theme.PRIMARY)
+        .onClick(() => {
+          this.createBugReport();
+        })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+    .borderRadius(8)
+    .backgroundColor(Theme.NOTICE_BAR)
+  }
+
   build() {
     Scroll() {
       Column({ space: 10 }) {
         this.Banner()
         this.StatusCard()
+        if (this.showsChanges()) {
+          this.ChangesCard()
+        }
+        if (this.showsError()) {
+          this.ErrorCard()
+        }
         this.TipsCard()
         this.TrafficCard()
         this.GeneralCard()
@@ -654,5 +862,108 @@ export struct Overview {
       showClose: true,
       title: { title: $r('app.string.i18n_overview_statistics_providers_title') }
     })
+  }
+}
+
+/** Splits a formatted speed into the numeric part. */
+function trafficNumber(bytes: number): string {
+  const text: string = formatSize(bytes, true);
+  const index: number = text.indexOf(' ');
+  return index > 0 ? text.substring(0, index) : text;
+}
+
+/** The unit of a formatted speed, e.g. "KiB/s". */
+function trafficUnit(bytes: number): string {
+  const text: string = formatSize(bytes, true);
+  const index: number = text.indexOf(' ');
+  return index > 0 ? text.substring(index + 1) : '';
+}
+
+/**
+ * One traffic cell. A component instead of a builder: a builder receives its
+ * arguments by value and never re-renders when a later snapshot arrives, which
+ * is what kept the rates at zero while the kernel was relaying traffic.
+ */
+@Component
+struct TrafficCell {
+  @Prop bytes: number = 0;
+  @Prop up: boolean = true;
+  @Prop label: ResourceStr = '';
+
+  build() {
+    Column({ space: 4 }) {
+      Row({ space: 4 }) {
+        if (this.up) {
+          SymbolGlyph($r('sys.symbol.arrow_up'))
+            .fontSize(16)
+            .fontColor([Theme.TRAFFIC_LABEL])
+        } else {
+          SymbolGlyph($r('sys.symbol.arrow_down'))
+            .fontSize(16)
+            .fontColor([Theme.TRAFFIC_LABEL])
+        }
+        Text(this.label)
+          .fontSize(14)
+          .fontColor(Theme.TRAFFIC_LABEL)
+      }
+      .alignItems(VerticalAlign.Center)
+
+      Text() {
+        Span(trafficNumber(this.bytes))
+          .fontSize(20)
+          .fontColor(Theme.ON_SURFACE)
+        Span(` ${trafficUnit(this.bytes)}`)
+          .fontSize(14)
+          .fontColor(Theme.ON_SURFACE_VARIANT)
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .layoutWeight(1)
+  }
+}
+
+/** A single statistic line: the label on the left, the value on the right. */
+@Component
+struct StatRow {
+  @Prop label: ResourceStr = '';
+  @Prop value: string = '';
+
+  build() {
+    Row() {
+      Text(this.label)
+        .fontSize(14)
+        .fontColor(Theme.PRIMARY)
+      Blank()
+      Text(this.value)
+        .fontSize(14)
+        .fontColor(Theme.ON_SURFACE)
+    }
+    .width('100%')
+  }
+}
+
+/**
+ * One routing-mode chip. Same reason as TrafficCell: the highlighted mode has to
+ * follow the live snapshot, so it takes the current mode as a prop.
+ */
+@Component
+struct ModeChip {
+  @Prop mode: string = '';
+  @Prop label: ResourceStr = '';
+  @Prop current: string = '';
+  onSelect: () => void = () => {};
+
+  build() {
+    Text(this.label)
+      .fontSize(14)
+      .fontColor(this.current === this.mode ? Theme.ON_PRIMARY : Theme.ON_PRIMARY_CONTAINER)
+      .textAlign(TextAlign.Center)
+      .layoutWeight(1)
+      .padding({ left: 8, right: 8, top: 8, bottom: 8 })
+      .borderRadius(8)
+      .backgroundColor(this.current === this.mode ? Theme.PRIMARY : Color.Transparent)
+      .onClick(() => {
+        this.onSelect();
+      })
   }
 }

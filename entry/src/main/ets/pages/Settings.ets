@@ -1,6 +1,8 @@
 import { CoreService } from '../service/CoreService';
+import { CoreErrors } from '../service/CoreErrors';
 import { I18n } from '../common/I18n';
 import { Theme } from '../common/Theme';
+import { Feedback } from '../common/Feedback';
 import { Preferences, PreferenceKeys } from '../common/Preferences';
 import { ThemeManager } from '../common/ThemeManager';
 import { common } from '@kit.AbilityKit';
@@ -109,7 +111,7 @@ export struct Settings {
 
   private async loadProfilesConfig(): Promise<void> {
     try {
-      const config = await this.core.api.getProfilesConfig();
+      const config = await this.core.store.getProfilesConfig();
       const updater = config.updater;
       this.updaterWithTunnel = updater.withTunnel;
       this.updaterNotifySuccess = updater.notify.onSuccess;
@@ -122,13 +124,13 @@ export struct Settings {
 
   private async loadNetwork(): Promise<void> {
     try {
-      const outbound = await this.core.api.getOutbound();
+      const outbound = await this.core.store.getOutbound();
       this.outboundIpv6 = outbound.ipv6;
     } catch (error) {
       this.outboundIpv6 = false;
     }
     try {
-      const resolver = await this.core.api.getResolver();
+      const resolver = await this.core.store.getResolver();
       this.resolverPrimaryServers = resolver.primaryServers ?? [];
       this.resolverFallbackServers = resolver.fallbackServers ?? [];
       this.resolverBootstrapServers = resolver.bootstrapServers ?? [];
@@ -140,7 +142,7 @@ export struct Settings {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const fakeIP = await this.core.api.getFakeIP();
+      const fakeIP = await this.core.store.getFakeIP();
       this.fakeIpEnabled = fakeIP.enabled;
       this.fakeIpRange = fakeIP.range;
       this.fakeIpFilter = fakeIP.filter ?? [];
@@ -148,14 +150,14 @@ export struct Settings {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const iface = await this.core.api.getInterface();
+      const iface = await this.core.store.getInterface();
       this.ifaceAutoDetect = iface.autoDetect ?? false;
       this.ifaceName = iface.name;
     } catch (error) {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const hosts = await this.core.api.getHosts();
+      const hosts = await this.core.store.getHosts();
       this.hostEntries = Settings.encodeHosts(hosts.hosts ?? {});
     } catch (error) {
       this.hostEntries = [];
@@ -165,11 +167,11 @@ export struct Settings {
   // ---- Helpers -----------------------------------------------------------
 
   private notifyError(message: string): void {
-    this.getUIContext().getPromptAction().showToast({ message: message, duration: 3000 });
+    Feedback.error(this.getUIContext(), message);
   }
 
   private notifySuccess(message: string): void {
-    this.getUIContext().getPromptAction().showToast({ message: message, duration: 2000 });
+    Feedback.info(this.getUIContext(), message);
   }
 
   private static encodeHosts(hosts: Record<string, string>): string[] {
@@ -404,11 +406,12 @@ export struct Settings {
     this.inboundType = type;
     this.resetInbound();
     try {
-      const config = await this.core.api.getListenerConfig(type);
+      const config = await this.core.store.getListenerConfig(type);
       this.applyInbound(type, config);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_set_listener_cfg'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_set_listener_cfg'),
+        [CoreErrors.describe(err)]));
     }
   }
 
@@ -475,7 +478,7 @@ export struct Settings {
     }
     const config = this.buildInboundConfig(type);
     try {
-      await this.core.api.patchListenerConfig(type, config);
+      await this.core.store.patchListenerConfig(type, config);
       if (type === ClashListenerType.VPN) {
         // The extension ability owns the tunnel, so the effective
         // configuration has to be published to it.
@@ -483,7 +486,10 @@ export struct Settings {
       }
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_set_listener_cfg'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_set_listener_cfg'),
+        [CoreErrors.describe(err)]));
+      // Re-read the listener so the detail page stops showing the rejected edit.
+      await this.openInbound(type);
     }
   }
 
@@ -940,10 +946,13 @@ export struct Settings {
     };
     const config: ClashProfilesConfig = { updater: updater };
     try {
-      await this.core.api.patchProfilesConfig(config);
+      await this.core.store.patchProfilesConfig(config);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_profiles'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_profiles'),
+        [CoreErrors.describe(err)]));
+      // The switch moved before the write; re-read so it shows the real value.
+      await this.loadProfilesConfig();
     }
   }
 
@@ -1030,10 +1039,12 @@ export struct Settings {
       nameServerPolicy: policy
     };
     try {
-      await this.core.api.patchResolver(config);
+      await this.core.store.patchResolver(config);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_resolver'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_resolver'), [CoreErrors.describe(err)]));
+      // The field already shows the edited value; re-read the real one.
+      await this.loadNetwork();
     }
   }
 
@@ -1044,20 +1055,24 @@ export struct Settings {
       filter: this.fakeIpFilter
     };
     try {
-      await this.core.api.patchFakeIP(config);
+      await this.core.store.patchFakeIP(config);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_fakeip'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_fakeip'), [CoreErrors.describe(err)]));
+      // The field already shows the edited value; re-read the real one.
+      await this.loadNetwork();
     }
   }
 
   private async patchOutbound(): Promise<void> {
     try {
       const outbound: ClashNetworkOutbound = { ipv6: this.outboundIpv6 };
-      await this.core.api.patchOutbound(outbound);
+      await this.core.store.patchOutbound(outbound);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [CoreErrors.describe(err)]));
+      // The field already shows the edited value; re-read the real one.
+      await this.loadNetwork();
     }
   }
 
@@ -1067,20 +1082,24 @@ export struct Settings {
         name: this.ifaceName,
         autoDetect: this.ifaceAutoDetect
       };
-      await this.core.api.patchInterface(iface);
+      await this.core.store.patchInterface(iface);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [CoreErrors.describe(err)]));
+      // The field already shows the edited value; re-read the real one.
+      await this.loadNetwork();
     }
   }
 
   private async patchHosts(): Promise<void> {
     try {
       const hosts: ClashHosts = { hosts: Settings.decodeHosts(this.hostEntries) };
-      await this.core.api.patchHosts(hosts);
+      await this.core.store.patchHosts(hosts);
     } catch (error) {
       const err = error as Error;
-      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_hosts'), [err.message]));
+      this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_hosts'), [CoreErrors.describe(err)]));
+      // The field already shows the edited value; re-read the real one.
+      await this.loadNetwork();
     }
   }
 

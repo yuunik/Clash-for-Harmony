@@ -67,6 +67,14 @@
     {
       "name": "success",
       "value": "#6DD58C"
+    },
+    {
+      "name": "warning",
+      "value": "#F0BE55"
+    },
+    {
+      "name": "tab_mask",
+      "value": "#66111318"
     }
   ]
 }

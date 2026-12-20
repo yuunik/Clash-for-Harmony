@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { CoreService } from '../service/CoreService';
 import { I18n } from '../common/I18n';
+import { Feedback } from '../common/Feedback';
 import { Theme } from '../common/Theme';
 import { ProfileFiles } from '../common/ProfileFiles';
 import {
@@ -68,7 +69,7 @@ export struct ProfileEditor {
   private async load(): Promise<void> {
     try {
       const attributes: ClashSessionAttributes =
-        await this.core.api.getSessionAttributes(this.sessionId);
+        await this.core.store.getSessionAttributes(this.sessionId);
       this.name = attributes.name;
       this.remoteUrl = attributes.remoteURL;
       this.updateExpr = attributes.updateExpr;
@@ -81,7 +82,7 @@ export struct ProfileEditor {
 
   private async loadProviders(): Promise<void> {
     try {
-      const all: ClashSessionProviderAll = await this.core.api.getSessionProviders(this.sessionId);
+      const all: ClashSessionProviderAll = await this.core.store.getSessionProviders(this.sessionId);
       this.providers = all.providers ?? [];
     } catch (error) {
       this.providers = [];
@@ -224,7 +225,7 @@ export struct ProfileEditor {
 
   private async openProvider(provider: ClashSessionProviderDescriptor): Promise<void> {
     try {
-      const content = await this.core.api.getSessionProvider(
+      const content = await this.core.store.getSessionProvider(
         this.sessionId, provider.type, provider.name);
       this.configText = content;
       this.configEditable = this.providerWritable(provider);
@@ -250,7 +251,7 @@ export struct ProfileEditor {
       this.progressText = I18n.text(
         $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
       const content = await ProfileFiles.readText(uri);
-      await this.core.api.putSessionProvider(this.sessionId, provider.type, provider.name, content);
+      await this.core.store.putSessionProvider(this.sessionId, provider.type, provider.name, content);
       this.busy = false;
       this.progressText = '';
       await this.loadProviders();
@@ -267,7 +268,7 @@ export struct ProfileEditor {
 
   private async openConfig(editable: boolean): Promise<void> {
     try {
-      const content = await this.core.api.getSessionConfig(this.sessionId);
+      const content = await this.core.store.getSessionConfig(this.sessionId);
       this.configText = content;
       this.configEditable = editable;
       this.showConfig = true;
@@ -292,7 +293,7 @@ export struct ProfileEditor {
       this.progressText = I18n.text(
         $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
       const content = await ProfileFiles.readText(uri);
-      await this.core.api.putSessionConfig(this.sessionId, content);
+      await this.core.store.putSessionConfig(this.sessionId, content);
       this.busy = false;
       this.progressText = '';
     } catch (error) {
@@ -309,7 +310,7 @@ export struct ProfileEditor {
       this.busy = true;
       this.progressText = I18n.text(
         $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
-      await this.core.api.putSessionConfig(this.sessionId, this.configText);
+      await this.core.store.putSessionConfig(this.sessionId, this.configText);
       this.busy = false;
       this.progressText = '';
       this.showConfig = false;
@@ -327,7 +328,7 @@ export struct ProfileEditor {
       this.busy = true;
       this.progressText = I18n.text(
         $r('app.string.i18n_profiles_edit_profile_status_updating_configuration'));
-      await this.core.api.updateSessionConfig(this.sessionId);
+      await this.core.store.updateSessionConfig(this.sessionId);
       this.busy = false;
       this.progressText = '';
       await this.loadProviders();
@@ -353,15 +354,21 @@ export struct ProfileEditor {
         remoteURL: this.remoteUrl.trim(),
         updateExpr: this.composeAutoUpdateExpr()
       };
-      await this.core.api.putSessionAttributes(this.sessionId, attributes);
+      await this.core.store.putSessionAttributes(this.sessionId, attributes);
       this.progressText = I18n.text2(
         $r('app.string.i18n_profiles_edit_profile_status_fetching_providers'), 0, 0);
-      await this.core.api.storeSession(this.sessionId, (status: ClashSessionStoreStatus) => {
+      await this.core.store.storeSession(this.sessionId, (status: ClashSessionStoreStatus) => {
         const progress = status.providerProgress;
-        if (progress !== undefined && progress !== null) {
+        if (status.stage === 'Verifying') {
+          this.progressText = I18n.text(
+            $r('app.string.i18n_profiles_edit_profile_status_verifying_configuration'));
+        } else if (progress !== undefined && progress !== null && progress.total > 0) {
           this.progressText = I18n.text2(
             $r('app.string.i18n_profiles_edit_profile_status_fetching_providers'),
             progress.completed, progress.total);
+        } else {
+          this.progressText = I18n.text(
+            $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
         }
       });
       this.busy = false;
@@ -377,10 +384,7 @@ export struct ProfileEditor {
   }
 
   private notifyError(prefix: Resource, detail: string): void {
-    this.getUIContext().getPromptAction().showToast({
-      message: I18n.format(prefix, [detail]),
-      duration: 3000
-    });
+    Feedback.error(this.getUIContext(), I18n.format(prefix, [detail]));
   }
 
   // ---- UI ----------------------------------------------------------------

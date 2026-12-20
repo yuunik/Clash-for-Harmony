@@ -5,12 +5,14 @@ import { ProfileStorage, StoredProfile } from './ProfileStorage';
 import { ProfileFiles } from '../common/ProfileFiles';
 import { ClashConfigParser } from '../model/ClashConfigParser';
 import { CoreApi } from './CoreApi';
+import { CoreNotRunningError } from './CoreErrors';
 import {
   ClashFakeIP, ClashGeneralConfig, ClashHosts, ClashListener, ClashListenerConfig,
   ClashNetworkInterface, ClashNetworkOutbound,
   ClashProfile, ClashProfilesConfig, ClashProvider, ClashProxy, ClashResolver,
   ClashSessionAttributes, ClashSessionProviderAll, ClashSessionProviderDescriptor,
   ClashSessionSpec, ClashSessionStoreStatus, ClashSessionResult, ClashExecutorStatus,
+  ClashExecutorStatusType,
   ClashConnectionsCount, ClashTransmitBytes, ClashMode, ClashListenerType
 } from '../model/ClashModels';
 
@@ -41,13 +43,15 @@ interface LocalSession {
 }
 
 /**
- * In-process fallback implementation of the Clash core control surface.
+ * Read-only placeholder for the Clash core control surface.
  *
  * The HarmonyOS port keeps the imported configurations inside the application
- * sandbox through {@link ProfileStorage}. When no real kernel process is running
- * (the usual case before the VPN extension starts), this implementation keeps
- * the very same session / profile semantics locally, so the Profiles page can
- * create, edit, select and delete configurations without a live REST controller.
+ * sandbox through {@link ProfileStorage}, so profile and editor-session
+ * operations are real even before a kernel runs. Everything a running kernel
+ * owns — the outbound mode, listeners, proxy selection, providers, network
+ * settings and statistics — is rejected with {@link CoreNotRunningError}
+ * instead of pretending to succeed, because a silent success left the UI
+ * showing values that never took effect.
  */
 export class LocalCore implements CoreApi {
   /**
@@ -65,29 +69,12 @@ export class LocalCore implements CoreApi {
   private activeId: string = '';
   private mode: string = ClashMode.RULE;
 
-  // ---- Network / profile settings (in-memory fallback) ------------------
-  // The local core keeps these editable settings for the lifetime of the
-  // process, mirroring the real kernel holding them in its running config.
-  // They are re-derived from the active profile once a real kernel takes over.
-  private outbound: ClashNetworkOutbound = { ipv6: false };
-  private resolver: ClashResolver = {
-    primaryServers: [],
-    fallbackServers: [],
-    bootstrapServers: [],
-    fallbackFilter: { geoip: false, geoipCode: '', ipcidr: [], domains: [] },
-    nameServerPolicy: {}
-  };
-  private fakeIP: ClashFakeIP = { enabled: false, range: '', filter: [] };
-  private iface: ClashNetworkInterface = { name: '', autoDetect: false };
-  private hosts: ClashHosts = { hosts: {} };
-  private profilesConfig: ClashProfilesConfig = {
-    updater: {
-      notify: { onSuccess: true, onFailure: true },
-      maxRetryCount: 3,
-      withTunnel: false
-    }
-  };
-  private listenerConfigs: Map<string, ClashListenerConfig> = new Map();
+  /**
+   * VPN listener configuration edited before a kernel exists. It is not a
+   * kernel setting: the VPN extension consumes it through `VpnPlan`, so it is
+   * honoured locally while every other listener stays kernel-only.
+   */
+  private vpnListenerConfig: ClashListenerConfig | null = null;
 
   // ---- Lifecycle --------------------------------------------------------
 
@@ -131,12 +118,16 @@ export class LocalCore implements CoreApi {
   }
 
   async patchGeneral(mode: string): Promise<void> {
-    this.mode = mode;
+    throw new CoreNotRunningError();
   }
 
+  /**
+   * No kernel means nothing is loaded: the reported profile id only marks the
+   * configuration the user selected, so the status stays `Idle`.
+   */
   async getStatus(): Promise<ClashExecutorStatus> {
     return {
-      type: this.activeId.length > 0 ? 'Loaded' : 'Idle',
+      type: ClashExecutorStatusType.IDLE,
       profileId: this.activeId.length > 0 ? this.activeId : null
     };
   }
@@ -148,20 +139,21 @@ export class LocalCore implements CoreApi {
   }
 
   async setListenerEnabled(type: string, enabled: boolean): Promise<void> {
-    // Listener toggles are applied by the running kernel; the local core
-    // keeps the listeners disabled until a real core takes over.
+    throw new CoreNotRunningError();
   }
 
   async getListenerConfig(type: string): Promise<ClashListenerConfig> {
-    const stored = this.listenerConfigs.get(type);
-    if (stored !== undefined) {
-      return stored;
+    if (type === ClashListenerType.VPN && this.vpnListenerConfig !== null) {
+      return this.vpnListenerConfig;
     }
     return { type: type };
   }
 
   async patchListenerConfig(type: string, config: ClashListenerConfig): Promise<void> {
-    this.listenerConfigs.set(type, config);
+    if (type !== ClashListenerType.VPN) {
+      throw new CoreNotRunningError();
+    }
+    this.vpnListenerConfig = config;
   }
 
   // ---- Proxies ----------------------------------------------------------
@@ -171,7 +163,7 @@ export class LocalCore implements CoreApi {
   }
 
   async selectProxy(group: string, name: string): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   // ---- Providers --------------------------------------------------------
@@ -185,19 +177,19 @@ export class LocalCore implements CoreApi {
   }
 
   async updateProxyProvider(name: string): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   async updateRuleProvider(name: string): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   async testProxyProvider(name: string): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   async testProviderProxy(provider: string, proxy: string): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   // ---- Profiles ---------------------------------------------------------
@@ -259,11 +251,17 @@ export class LocalCore implements CoreApi {
   }
 
   async getProfilesConfig(): Promise<ClashProfilesConfig> {
-    return this.profilesConfig;
+    return {
+      updater: {
+        notify: { onSuccess: true, onFailure: true },
+        maxRetryCount: 3,
+        withTunnel: false
+      }
+    };
   }
 
   async patchProfilesConfig(config: ClashProfilesConfig): Promise<void> {
-    this.profilesConfig = config;
+    throw new CoreNotRunningError();
   }
 
   // ---- Sessions ---------------------------------------------------------
@@ -271,7 +269,10 @@ export class LocalCore implements CoreApi {
   async createSession(spec: ClashSessionSpec): Promise<ClashSessionResult> {
     let config: string = '';
     let url: string = spec.url ?? '';
-    let fileName: string = spec.fileName ?? '';
+    let fileName: string = '';
+    // A profile keeps its user-visible name verbatim; only a picked file has an
+    // extension worth stripping, so the two are tracked separately.
+    let profileName: string = '';
     const sourceProfileId: string = spec.profileId ?? '';
 
     if (spec.type === 'NewURL') {
@@ -302,13 +303,16 @@ export class LocalCore implements CoreApi {
       }
       config = stored.content;
       url = stored.remoteURL;
-      fileName = stored.name;
+      fileName = '';
+      profileName = stored.name;
     }
 
     const sessionId = this.newId();
-    const fallbackName = fileName.length > 0
-      ? LocalCore.baseName(fileName)
-      : (url.length > 0 ? LocalCore.displayNameFromUrl(url) : 'Profile');
+    const fallbackName = profileName.length > 0
+      ? profileName
+      : (fileName.length > 0
+        ? LocalCore.baseName(fileName)
+        : (url.length > 0 ? LocalCore.displayNameFromUrl(url) : 'Profile'));
     const session: LocalSession = {
       id: sessionId,
       kind: spec.type,
@@ -377,6 +381,17 @@ export class LocalCore implements CoreApi {
   async putSessionConfig(id: string, content: string): Promise<void> {
     const session = this.requireSession(id);
     session.config = content;
+    // Editing the configuration of a stored profile writes it through right
+    // away, so the change survives a restart and can be reloaded by the core.
+    if (session.sourceProfileId.length === 0) {
+      return;
+    }
+    const stored = await this.findProfile(session.sourceProfileId);
+    if (stored !== null) {
+      stored.content = content;
+      stored.updatedAt = LocalCore.nowIso();
+      await ProfileStorage.get().put(this.requireContext(), stored);
+    }
   }
 
   async getSessionProvider(id: string, type: string, name: string): Promise<string> {
@@ -391,9 +406,21 @@ export class LocalCore implements CoreApi {
 
   async storeSession(id: string, onProgress?: (status: ClashSessionStoreStatus) => void): Promise<void> {
     const session = this.requireSession(id);
+    const report = (stage: string, total: number, completed: number): void => {
+      if (onProgress === undefined) {
+        return;
+      }
+      onProgress({ stage: stage, providerProgress: { total: total, completed: completed } });
+    };
+    report('Verifying', 0, 0);
     if (session.config.trim().length === 0) {
       throw new Error('Empty configuration');
     }
+    // Parsing here is what turns a broken YAML into a readable reason instead of
+    // a profile that only fails later, when the kernel tries to load it.
+    const parsed = ClashConfigParser.validate(session.config);
+    const providers = parsed.proxyProviders.length + parsed.ruleProviders.length;
+    report(providers > 0 ? 'Uploading' : 'Saving', providers, 0);
     const profileId = session.sourceProfileId.length > 0 ? session.sourceProfileId : this.newId();
     const stored: StoredProfile = {
       id: profileId,
@@ -404,60 +431,67 @@ export class LocalCore implements CoreApi {
       content: session.config
     };
     await ProfileStorage.get().put(this.requireContext(), stored);
+    // Providers live in the same document, so the single write persists them all.
+    report('Completed', providers, providers);
     this.activeId = profileId;
     await Preferences.get().putString(PreferenceKeys.ACTIVE_PROFILE, profileId);
     this.sessions.delete(id);
-    if (onProgress !== undefined) {
-      onProgress({ stage: 'Completed', providerProgress: { total: 1, completed: 1 } });
-    }
   }
 
   // ---- Network ----------------------------------------------------------
+  // Network settings live in the running configuration, so they read back as
+  // defaults and reject every change until a kernel owns them.
 
   async getInterface(): Promise<ClashNetworkInterface> {
-    return this.iface;
+    return { name: '', autoDetect: false };
   }
 
   async patchInterface(value: ClashNetworkInterface): Promise<void> {
-    this.iface = value;
+    throw new CoreNotRunningError();
   }
 
   async getOutbound(): Promise<ClashNetworkOutbound> {
-    return this.outbound;
+    return { ipv6: false };
   }
 
   async patchOutbound(value: ClashNetworkOutbound): Promise<void> {
-    this.outbound = value;
+    throw new CoreNotRunningError();
   }
 
   async getResolver(): Promise<ClashResolver> {
-    return this.resolver;
+    return {
+      primaryServers: [],
+      fallbackServers: [],
+      bootstrapServers: [],
+      fallbackFilter: { geoip: false, geoipCode: '', ipcidr: [], domains: [] },
+      nameServerPolicy: {}
+    };
   }
 
   async patchResolver(value: ClashResolver): Promise<void> {
-    this.resolver = value;
+    throw new CoreNotRunningError();
   }
 
   async getFakeIP(): Promise<ClashFakeIP> {
-    return this.fakeIP;
+    return { enabled: false, range: '', filter: [] };
   }
 
   async patchFakeIP(value: ClashFakeIP): Promise<void> {
-    this.fakeIP = value;
+    throw new CoreNotRunningError();
   }
 
   async getHosts(): Promise<ClashHosts> {
-    return this.hosts;
+    return { hosts: {} };
   }
 
   async patchHosts(value: ClashHosts): Promise<void> {
-    this.hosts = value;
+    throw new CoreNotRunningError();
   }
 
   // ---- Statistics -------------------------------------------------------
 
   async resetStatistics(): Promise<void> {
-    // No-op for the local fallback.
+    throw new CoreNotRunningError();
   }
 
   async pollTraffic(): Promise<ClashTransmitBytes> {

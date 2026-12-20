@@ -3,15 +3,36 @@ import { vpnExtension } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { Want } from '@kit.AbilityKit';
 import { BUNDLE_NAME, VPN_ABILITY_NAME, CORE_HOST, DEFAULT_CORE_PORT } from '../common/Constants';
+import { I18n } from '../common/I18n';
+import { Preferences, PreferenceKeys } from '../common/Preferences';
 import { ClashApi } from './ClashApi';
 import { LocalCore } from './LocalCore';
 import { CoreApi } from './CoreApi';
+import { CoreErrors } from './CoreErrors';
 import { CoreSecret } from './CoreSecret';
+import { ProfileStorage } from './ProfileStorage';
 import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './VpnPlan';
 import {
-  ClashConnectionsCount, ClashExecutorStatus, ClashGeneralConfig, ClashListener,
-  ClashListenerConfig, ClashProfile, ClashProxy, ClashProvider, ClashTransmitBytes, ClashMode
+  ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
+  ClashListener, ClashListenerConfig, ClashProfile, ClashProxy, ClashProvider,
+  ClashTransmitBytes, ClashMode
 } from '../model/ClashModels';
+
+/** One frame of the core's `/events` stream. */
+interface EventFrame {
+  type: string;
+  error?: string;
+  profileId?: string | null;
+  hasChanges?: boolean;
+  mode?: string;
+}
+
+/** Delay before the event stream is re-subscribed after it ends. */
+const EVENT_REOPEN_DELAY_MS: number = 3000;
+
+/** How long the control API may take to answer after the tunnel is created. */const CORE_READY_TIMEOUT_MS: number = 15000;
+/** Delay between two readiness probes. */
+const CORE_READY_INTERVAL_MS: number = 300;
 
 /** Snapshot of everything the Overview page needs to render. */
 export interface CoreSnapshot {
@@ -39,13 +60,30 @@ export class CoreService {
     return this.useHttp ? this.httpApi : this.localCore;
   }
 
+  /**
+   * Sandbox-backed control surface.
+   *
+   * Profiles, sessions and the client-only configuration categories live in
+   * the application sandbox, so they stay on {@link LocalCore} even while the
+   * kernel answers on {@link api}. Only runtime state (status, proxies,
+   * providers, traffic) belongs to the kernel.
+   */
+  get store(): CoreApi {
+    return this.localCore;
+  }
+
   /** Binds the application context to the sandbox-backed local core. */
   attach(context: common.UIAbilityContext): void {
+    this.context = context;
     this.localCore.attach(context);
   }
 
   private running: boolean = false;
+  private paused: boolean = false;
   private pollTimer: number = -1;
+  /** Millisecond stamp of the last event frame, or 0 when no stream is open. */
+  private lastEvent: number = 0;
+  private eventsStopped: boolean = true;
   private listeners: Array<(snapshot: CoreSnapshot) => void> = [];
   private statusListeners: Array<(running: boolean) => void> = [];
   private context: common.UIAbilityContext | null = null;
@@ -82,20 +120,39 @@ export class CoreService {
   }
 
   private notifyRunning(): void {
+    CoreErrors.setKernelRunning(this.running);
     for (const listener of this.statusListeners) {
       listener(this.running);
     }
   }
 
   /**
-   * Starts the VPN extension ability, which owns the TUN device and the core
-   * process, then begins polling the core control API.
+   * Starts the VPN extension ability, which owns the TUN device and starts the
+   * kernel, then waits until the kernel's control API really answers.
+   *
+   * Nothing is reported as running before that: a tunnel that exists without a
+   * kernel would silently black-hole every packet.
    */
-  async start(context: common.UIAbilityContext): Promise<void> {
+  async start(): Promise<void> {
     if (this.running) {
       return;
     }
-    this.context = context;
+    const context = this.context;
+    if (context === null) {
+      throw new Error(I18n.text($r('app.string.i18n_core_not_running')));
+    }
+    const profileId = await Preferences.get().getString(PreferenceKeys.ACTIVE_PROFILE, '');
+    if (profileId.length === 0) {
+      throw new Error(I18n.text($r('app.string.i18n_core_no_profile')));
+    }
+
+    // The plan carries the profile and the route mode the extension hands to
+    // the kernel, so it has to be published before the tunnel is created.
+    await this.syncVpnPlan();
+    await VpnPlanStore.saveStartError(context, '');
+
+    const secret = await CoreSecret.get();
+    this.httpApi.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
     const want: Want = {
       deviceId: '',
       bundleName: BUNDLE_NAME,
@@ -103,27 +160,130 @@ export class CoreService {
     };
     try {
       await vpnExtension.startVpnExtensionAbility(want);
-      this.running = true;
-      this.notifyRunning();
     } catch (error) {
       const err = error as BusinessError;
       console.error(`Failed to start VPN: ${err.code} ${err.message}`);
-      throw new Error(err.message);
+      throw new Error(I18n.format($r('app.string.i18n_core_start_failed'), [err.message]));
     }
-    // The core protects its control API with a bearer token; the token is
-    // generated on the device and shared with the extension ability.
-    const secret = await CoreSecret.get();
-    this.httpApi.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
+
+    this.running = true;
     this.useHttp = true;
-    await this.syncVpnPlan();
+    this.notifyRunning();
+
+    const failure = await this.waitForCore(context);
+    if (failure.length > 0) {
+      await this.shutdown();
+      if (failure === VpnPlanStore.KERNEL_UNAVAILABLE) {
+        throw new Error(I18n.text($r('app.string.i18n_core_kernel_unavailable')));
+      }
+      throw new Error(I18n.format($r('app.string.i18n_core_start_failed'), [failure]));
+    }
+    await this.applySavedMode();
     this.startPolling();
+  }
+
+  /**
+   * Replays the mode the user last picked. The profile carries its own mode and
+   * the core always starts from it, so without this the choice would be lost on
+   * every reconnect.
+   */
+  private async applySavedMode(): Promise<void> {
+    const mode = await Preferences.get().getString(PreferenceKeys.GENERAL_MODE, '');
+    if (mode.length === 0) {
+      return;
+    }
+    try {
+      await this.httpApi.patchGeneral(mode);
+    } catch (error) {
+      // A core that rejects the mode keeps the profile's own value.
+      console.warn(`Failed to restore the mode: ${(error as Error).message}`);
+    }
+  }
+
+  /**
+   * Applies a profile that changed on disk by rebuilding the tunnel.
+   *
+   * The kernel cannot swap its configuration in place: the TUN descriptor
+   * belongs to the VPN service and is closed when the kernel's link shuts down,
+   * so the only safe reload is a fresh tunnel.
+   */
+  async restart(): Promise<void> {
+    if (!this.running) {
+      await this.start();
+      return;
+    }
+    await this.shutdown();
+    await CoreService.sleep(400);
+    await this.start();
+  }
+
+  /**
+   * Waits for the control API to answer, returning the reason it never did.
+   *
+   * The extension ability reports its own failures through the shared
+   * preference store, so a recorded reason is preferred over the generic
+   * timeout message.
+   */
+  private async waitForCore(context: common.UIAbilityContext): Promise<string> {
+    const deadline = Date.now() + CORE_READY_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      const reported = await VpnPlanStore.takeStartError(context);
+      if (reported.length > 0) {
+        return reported;
+      }
+      try {
+        const status = await this.httpApi.getStatus();
+        if (status.type === ClashExecutorStatusType.ERROR) {
+          const reason = status.error ?? '';
+          return reason.length > 0 ? reason : I18n.text($r('app.string.i18n_core_not_running'));
+        }
+        // The adapter answers before mihomo's own controller finishes binding,
+        // so a general read is what proves the kernel is really serving.
+        await this.httpApi.getGeneral();
+        return '';
+      } catch (error) {
+        // The control API is not listening yet; keep probing.
+      }
+      await CoreService.sleep(CORE_READY_INTERVAL_MS);
+    }
+    const lateReason = await VpnPlanStore.takeStartError(context);
+    return lateReason.length > 0 ? lateReason : I18n.text($r('app.string.i18n_core_start_timeout'));
+  }
+
+  private static sleep(ms: number): Promise<void> {
+    return new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, ms);
+    });
   }
 
   async stop(): Promise<void> {
     if (!this.running) {
       return;
     }
+    await this.shutdown();
+  }
+
+  /**
+   * Tears the tunnel down and switches back to the read-only local surface.
+   *
+   * The extension ability stops the kernel in `onDisconnect`, which runs before
+   * the interface disappears, so the kernel never reads a closed descriptor.
+   */
+  private async shutdown(): Promise<void> {
     this.stopPolling();
+    this.stopEvents();
+    this.running = false;
+    this.useHttp = false;
+    this.snapshot = {
+      status: { type: ClashExecutorStatusType.IDLE, profileId: this.snapshot.status.profileId ?? null },
+      general: this.snapshot.general,
+      listeners: [],
+      traffic: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
+      bandwidth: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
+      connections: { now: 0, history: 0 }
+    };
+    this.notifyRunning();
+    this.notify();
     const want: Want = {
       deviceId: '',
       bundleName: BUNDLE_NAME,
@@ -135,21 +295,103 @@ export class CoreService {
       const err = error as BusinessError;
       console.error(`Failed to stop VPN: ${err.code} ${err.message}`);
     }
-    this.running = false;
-    this.useHttp = false;
-    this.notifyRunning();
   }
 
   private startPolling(): void {
+    this.stopPolling();
+    this.paused = false;
+    this.schedulePolling();
+    this.startEvents();
+    this.refresh().catch((error: Error) => {
+      console.warn(`Core refresh failed: ${error.message}`);
+    });
+  }
+
+  /**
+   * Subscribes to the core's event stream. While it is healthy the status comes
+   * from the stream and polling only carries the traffic counters.
+   */
+  private startEvents(): void {
+    this.lastEvent = 0;
+    this.eventsStopped = false;
+    this.httpApi.openEvents((frame: string) => {
+      this.applyEventFrame(frame);
+    }, () => {
+      this.onEventsClosed();
+    });
+  }
+
+  private stopEvents(): void {
+    this.eventsStopped = true;
+    this.lastEvent = 0;
+    this.httpApi.closeEvents();
+  }
+
+  /**
+   * The HTTP client ends a streaming response on its own read timeout, so the
+   * subscription is re-opened a few seconds later instead of degrading to
+   * polling for the rest of the session.
+   */
+  private onEventsClosed(): void {
+    this.lastEvent = 0;
+    if (this.eventsStopped) {
+      return;
+    }
+    setTimeout(() => {
+      if (!this.eventsStopped && this.running && this.useHttp) {
+        this.startEvents();
+      }
+    }, EVENT_REOPEN_DELAY_MS);
+  }
+
+  /** True while frames keep arriving, so status polling can be skipped. */
+  private eventsAlive(): boolean {
+    return this.lastEvent > 0 && Date.now() - this.lastEvent < 20000;
+  }
+
+  private applyEventFrame(frame: string): void {
+    this.lastEvent = Date.now();
+    console.info(`[events] frame ${frame}`);
+    let parsed: EventFrame;
+    try {
+      parsed = JSON.parse(frame) as EventFrame;
+    } catch (error) {
+      return;
+    }
+    if (parsed.type === undefined) {
+      return;
+    }
+    const hasChanges: boolean | undefined = parsed.hasChanges === true ? true : undefined;
+    const status: ClashExecutorStatus = {
+      type: parsed.type === ClashExecutorStatusType.ERROR
+        ? ClashExecutorStatusType.ERROR
+        : ClashExecutorStatusType.LOADED,
+      profileId: parsed.profileId ?? null,
+      error: parsed.error,
+      hasChanges: hasChanges
+    };
+    let general = this.snapshot.general;
+    if (parsed.mode !== undefined && parsed.mode.length > 0 && parsed.mode !== general.mode) {
+      general = { mode: parsed.mode };
+    }
+    this.snapshot = {
+      status: status,
+      general: general,
+      listeners: this.snapshot.listeners,
+      traffic: this.snapshot.traffic,
+      bandwidth: this.snapshot.bandwidth,
+      connections: this.snapshot.connections
+    };
+    this.notify();
+  }
+
+  private schedulePolling(): void {
     this.stopPolling();
     this.pollTimer = setInterval(() => {
       this.refresh().catch((error: Error) => {
         console.warn(`Core refresh failed: ${error.message}`);
       });
     }, 1000);
-    this.refresh().catch((error: Error) => {
-      console.warn(`Core refresh failed: ${error.message}`);
-    });
   }
 
   private stopPolling(): void {
@@ -159,10 +401,70 @@ export class CoreService {
     }
   }
 
+  /**
+   * Stops reading the control API while the app is not on screen. The kernel
+   * keeps relaying on its own; only the UI-side polling costs anything.
+   */
+  pause(): void {
+    if (!this.running || this.context === null) {
+      return;
+    }
+    this.paused = true;
+    this.stopPolling();
+    this.stopEvents();
+  }
+
+  /** Resumes polling after the app comes back, refreshing once right away. */
+  resume(): void {
+    if (this.context === null) {
+      return;
+    }
+    if (!this.running || !this.paused) {
+      this.refresh().catch((error: Error) => {
+        console.warn(`Refresh on resume failed: ${error.message}`);
+      });
+      return;
+    }
+    this.paused = false;
+    this.schedulePolling();
+    this.startEvents();
+    this.refresh().catch((error: Error) => {
+      console.warn(`Refresh on resume failed: ${error.message}`);
+    });
+  }
+
   /** Pulls the full core state in one pass. */
   async refresh(): Promise<void> {
     const core = this.api;
-    const status = await core.getStatus();
+    let status: ClashExecutorStatus = this.snapshot.status;
+    // While the event stream is healthy it already pushed the status, so the
+    // poll only needs the counters it cannot carry.
+    const fromEvents = this.eventsAlive();
+    if (!fromEvents) {
+      try {
+        status = await core.getStatus();
+      } catch (error) {
+        // A running tunnel whose control API stopped answering means the kernel
+        // died; turning that into an error state is what keeps the UI honest.
+        if (this.useHttp && this.running) {
+          const err = error as Error;
+          this.snapshot = {
+            status: {
+              type: ClashExecutorStatusType.ERROR,
+              profileId: this.snapshot.status.profileId ?? null,
+              error: err.message
+            },
+            general: this.snapshot.general,
+            listeners: [],
+            traffic: this.snapshot.traffic,
+            bandwidth: this.snapshot.bandwidth,
+            connections: this.snapshot.connections
+          };
+          this.notify();
+        }
+        throw error as Error;
+      }
+    }
     const general = await core.getGeneral();
     const listeners = await core.getListeners();
     let traffic = this.snapshot.traffic;
@@ -209,6 +511,10 @@ export class CoreService {
       return;
     }
     const plan = VpnPlanStore.defaultPlan();
+    // The extension needs both the profile to load and the sandbox directory
+    // that holds it: it runs in its own ability and cannot ask the UI process.
+    plan.profileId = await Preferences.get().getString(PreferenceKeys.ACTIVE_PROFILE, '');
+    plan.profilesDirectory = ProfileStorage.directory(context);
     let effective = config;
     if (effective === undefined) {
       try {
@@ -239,7 +545,8 @@ export class CoreService {
   }
 
   async getProfiles(): Promise<ClashProfile[]> {
-    return this.api.getProfiles();
+    // The kernel has no profile store: profiles are files owned by the app.
+    return this.localCore.getProfiles();
   }
 
   async getProxies(): Promise<ClashProxy[]> {
@@ -260,6 +567,7 @@ export class CoreService {
 
   async setMode(mode: string): Promise<void> {
     await this.api.patchGeneral(mode);
+    await Preferences.get().putString(PreferenceKeys.GENERAL_MODE, mode);
     this.snapshot.general = { mode: mode };
     this.notify();
   }

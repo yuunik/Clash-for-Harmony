@@ -4,6 +4,7 @@ import { Preferences } from '../common/Preferences';
 import { I18n } from '../common/I18n';
 import { ThemeManager } from '../common/ThemeManager';
 import { CoreService } from '../service/CoreService';
+import { ProfileScheduler } from '../service/ProfileScheduler';
 import { APP_FULL_NAME } from '../common/Constants';
 
 /** Full application name shown in the recent tasks list. */
@@ -66,6 +67,13 @@ export default class EntryAbility extends UIAbility {
     ThemeManager.get().bind(this.context);
     await ThemeManager.get().applyStoredMode();
 
+    // The profile store needs the application context, which only exists here,
+    // so the automatic updates start after the attach above.
+    ProfileScheduler.get().start();
+    ProfileScheduler.get().runDue().catch((error: Error) => {
+      console.warn(`Profile auto update failed: ${error.message}`);
+    });
+
     windowStage.loadContent('pages/Index', (err, data) => {
       if (err.code) {
         console.error(`Failed to load the content. Cause: ${JSON.stringify(err)}`);
@@ -83,12 +91,17 @@ export default class EntryAbility extends UIAbility {
   onForeground() {
     console.info('EntryAbility onForeground');
     // Re-sync the core state when returning to the foreground.
-    CoreService.get().refresh().catch((error: Error) => {
-      console.warn(`Refresh on foreground failed: ${error.message}`);
-    });
+    CoreService.get().resume();
+    // Automatic profile updates only have a home while the app is alive; the
+    // timer picks up whatever window was missed while it was away.
+    ProfileScheduler.get().start();
   }
 
   onBackground() {
     console.info('EntryAbility onBackground');
+    // The kernel keeps the tunnel up on its own; stop reading it while the app
+    // is off screen.
+    CoreService.get().pause();
+    ProfileScheduler.get().stop();
   }
 }

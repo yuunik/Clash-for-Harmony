@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { CoreService } from '../service/CoreService';
 import { I18n } from '../common/I18n';
+import { Feedback } from '../common/Feedback';
 import { Theme } from '../common/Theme';
 import { ProfileFiles } from '../common/ProfileFiles';
 import { ClashSessionSpec } from '../model/ClashModels';
@@ -62,12 +63,9 @@ export struct ProfileCreator {
         this.localUri = uri;
       }
     } catch (error) {
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format(
-          $r('app.string.i18n_profiles_edit_profile_errors_download_resource'),
-          [ProfileFiles.describe(error)]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_edit_profile_errors_download_resource'),
+        [ProfileFiles.describe(error)]));
     }
   }
 
@@ -79,19 +77,16 @@ export struct ProfileCreator {
     this.progressText = I18n.text($r('app.string.i18n_profiles_edit_profile_status_download_resource'));
     try {
       const spec = await this.buildSpec();
-      const session = await this.core.api.createSession(spec);
+      const session = await this.core.store.createSession(spec);
       this.busy = false;
       this.progressText = '';
       this.onCreated(session.sessionId);
     } catch (error) {
       this.busy = false;
       this.progressText = '';
-      this.getUIContext().getPromptAction().showToast({
-        message: I18n.format(
-          $r('app.string.i18n_profiles_edit_profile_errors_download_resource'),
-          [ProfileFiles.describe(error)]),
-        duration: 3000
-      });
+      Feedback.error(this.getUIContext(), I18n.format(
+        $r('app.string.i18n_profiles_edit_profile_errors_download_resource'),
+        [ProfileFiles.describe(error)]));
     }
   }
 

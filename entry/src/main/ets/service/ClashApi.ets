@@ -1,4 +1,5 @@
 import { http, webSocket } from '@kit.NetworkKit';
+import { util } from '@kit.ArkTS';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { CoreApi } from './CoreApi';
@@ -20,6 +21,7 @@ import {
 export class ClashApi implements CoreApi {
   private baseUrl: string = '';
   private secret: string = '';
+  private eventsRequest: http.HttpRequest | null = null;
 
   configure(host: string, port: number, secret: string): void {
     this.baseUrl = `http://${host}:${port}`;
@@ -28,6 +30,75 @@ export class ClashApi implements CoreApi {
 
   /** The HTTP client is configured by host/port/secret, so the context is unused. */
   attach(context: common.Context): void {
+  }
+
+  /**
+   * Opens the event stream the core pushes status and mode on.
+   *
+   * The reference client subscribes instead of polling, so a profile edit, a
+   * crash or a mode change reaches the page without waiting for the next tick.
+   * Frames are `data: {json}` separated by blank lines, as in server-sent
+   * events; a lone `: ping` line is a heartbeat.
+   */
+  openEvents(onFrame: (frame: string) => void, onClosed: () => void): void {
+    this.closeEvents();
+    if (!this.configured) {
+      return;
+    }
+    const request = http.createHttp();
+    this.eventsRequest = request;
+    let buffer = '';
+    const decoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
+    request.on('dataReceive', (chunk: ArrayBuffer) => {
+      buffer += decoder.decodeToString(new Uint8Array(chunk));
+      let boundary = buffer.indexOf('\n\n');
+      while (boundary >= 0) {
+        const block = buffer.substring(0, boundary);
+        buffer = buffer.substring(boundary + 2);
+        for (const line of block.split('\n')) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('data:')) {
+            const payload = trimmed.substring(5).trim();
+            if (payload.length > 0) {
+              onFrame(payload);
+            }
+          }
+        }
+        boundary = buffer.indexOf('\n\n');
+      }
+    });
+    request.on('dataEnd', () => {
+      this.eventsRequest = null;
+      onClosed();
+    });
+    request.requestInStream(`${this.baseUrl}/events`, {
+      method: http.RequestMethod.GET,
+      header: this.headers(),
+      connectTimeout: 3000,
+      // The stream never ends on its own; a read timeout would cut it at 60 s.
+      readTimeout: 0
+    }, (error: BusinessError) => {
+      if (error) {
+        this.eventsRequest = null;
+        onClosed();
+      }
+    });
+  }
+
+  /** Drops the event stream; the core sees the client disappear and stops. */
+  closeEvents(): void {
+    const request = this.eventsRequest;
+    if (request === null) {
+      return;
+    }
+    this.eventsRequest = null;
+    try {
+      request.off('dataReceive');
+      request.off('dataEnd');
+      request.destroy();
+    } catch (error) {
+      // A stream that is already gone needs no cleanup.
+    }
   }
 
   isReady(): boolean {
