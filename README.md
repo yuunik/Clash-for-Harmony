@@ -47,6 +47,8 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 - **Diagnostics and clipboard**: Settings → Help copies a state report (version, kernel status and
   error, mode, active profile, traffic, connection count) to the clipboard, and the profile options
   sheet copies a remote profile's subscription link — or the name, for a local profile.
+- **Accessibility**: icon-only controls carry a spoken label and a 44vp touch target, decorative
+  icons are hidden from the screen reader, and every colour comes from a light/dark token pair.
 - **Four-language UI**: English is the default (`base`), with `zh_CN`, `ja_JP` and `ko_KR` string
   qualifiers; unsupported system languages resolve to English.
 - **Light and dark themes**: in-app colors, the start window, the splash/banner artwork and the

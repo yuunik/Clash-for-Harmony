@@ -16,7 +16,54 @@
 | 4 | 代理页（多组堆叠、吸顶组头、延迟分档） | 完成，**两项验收未做**（见下） |
 | 5 | 设置页（可配即有效，不可配即明示） | 完成，真机验收 |
 | 6 | 系统集成（常驻通知、长时任务、剪贴板、屏幕状态） | 完成，真机验收（长时任务不接入，理由见下） |
-| 7 | HDS 全面换装与适配 | 未开始 |
+| 7 | HDS 全面换装与适配 | 进行中：无障碍 / 44vp / 颜色审计完成，组件换装未做（见下） |
+
+## 阶段 7 进行中（HDS 换装）
+
+**已就位（前几阶段完成，属阶段 7 目标的一部分）**
+
+- 根壳是 `HdsNavigation` + 浮动 `HdsTabs`（`barOverlap` / `BarPosition.End` /
+  `barFloatingStyle.systemMaterialEffect`），沉浸光感材质在设备支持时才启用。
+- 设置页每一行都是 `HdsListItemCard`（`PreferenceWidgets` 的选择行与
+  `PairListPreference` 的自定义行除外）。
+- `@kit.UIDesignKit` 里可用的组件不止这两个：`HdsNavDestination`、
+  `HdsListItem`（带 `swipeAction`）、`HdsActionBar`、`HdsSideBar`、
+  `HdsVisualComponent` 都在 `sdk/default/hms/ets/api/@hms.core.hds.*.d.ets` 里。
+
+**已完成**
+
+- 无障碍：图标按钮（概览的 provider 刷新、配置卡右上角、三处垃圾桶）补
+  `accessibilityText`（复用已有字符串，未新增键）并把可点区域撑到 44vp；
+  纯装饰图标（状态问号、流量箭头、分类图标、选中勾）标 `accessibilityLevel('no')`。
+- 颜色字面量：`entry/src/main/ets` 全量 grep `'#xxxxxx'`、`0xAARRGGBB`、
+  `Color.Black/White/...` 的结果均为 0，颜色全部走 `Theme.*`。
+- 深色外观抽查（通知栏切换深色后截图）：配置卡、新建卡、浮岛 tab 的底色与描边一致。
+
+**未做（按阻塞原因）**
+
+1. **二级页 `HdsNavDestination`**：设置详情页目前是页内 `category` 状态 + 自绘标题行
+   （标题 + Cancel），不是导航目的地。要换装得把 `Settings` 拆成若干目的地，
+   并让 `Index` 的 `HdsNavigation` 承载返回栈；这是 `Settings.ets`（约 1420 行）
+   的结构性改动，需要一轮真机回归（分类进出、监听器二级页、返回手势）。
+2. **配置/节点行 `HdsListItemCard` 与滑动删除 `HdsListItem`**：配置页是双列 `Grid`
+   （≥600vp 两列，阶段 4 已验收），滑动删除在双列网格里没有对应的交互语义；
+   节点行在堆叠组内、且带“当前选中”边框与延迟胶囊。换装前需要先定
+   “双列 + 滑动删除”二选一，属产品取舍，不宜自行改掉已验收的布局。
+3. **底部 `HdsActionBar`**：概览的连接/断开现在是状态卡内的主按钮，
+   参考端也在卡内；换 ActionBar 会改变信息层级，待确认。
+4. **平板 `HdsSideBar`**：没有平板设备可验收，只能写代码不能证伪。
+5. **状态卡 `HdsVisualComponent`**：需要 `hdsScene` 光效参数，未在真机试过观感与功耗。
+6. **标题栏材质与滚动效果**：根壳 `hideTitleBar(true)`，尚未接 `ScrollEffectType`
+   的标题收缩效果。
+
+**验收口径**
+
+| 项 | 状态 |
+| --- | --- |
+| 浅/深色材质与描边一致 | 深色已抽查；浅色沿用阶段 6 截图 |
+| 平板横屏侧边导航 | 未做，无设备 |
+| 读屏能读全图标按钮 | 代码层完成，未逐项开读屏器复核 |
+| 全仓库无颜色字面量 | 通过（grep 为 0） |
 
 ## 阶段 6 已完成（真机验收）
 
@@ -162,6 +209,5 @@
 
 ## 下一步
 
-阶段 6 已完成。接着做阶段 7：HDS 组件全面换装与适配（二级页 `HdsNavDestination`、
-列表行 `HdsListItemCard`、滑动删除、底部 `HdsActionBar`、平板 `HdsSideBar`、
-状态卡 `HdsVisualComponent`、标题栏材质与滚动效果、无障碍与 44vp 检查）。
+阶段 6 已完成。阶段 7 的组件换装还差四件结构性改动，都需要先做取舍或换设备：
+设置详情页改导航目的地、配置行与滑动删除的布局取舍、底部操作栏、平板侧边导航。
