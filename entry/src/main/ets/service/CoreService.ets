@@ -11,6 +11,7 @@ import { CoreApi } from './CoreApi';
 import { CoreErrors, ListenerUnsupportedError } from './CoreErrors';
 import { CoreSecret } from './CoreSecret';
 import { ProfileStorage } from './ProfileStorage';
+import { NotificationPermission } from './NotificationPermission';
 import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './VpnPlan';
 import {
   ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
@@ -154,6 +155,9 @@ export class CoreService {
 
     const secret = await CoreSecret.get();
     this.httpApi.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
+    // The tunnel notification is how a connected proxy stays visible outside
+    // the app, so the permission is requested before the tunnel needs it.
+    await NotificationPermission.ensure(context);
     const want: Want = {
       deviceId: '',
       bundleName: BUNDLE_NAME,
@@ -262,6 +266,31 @@ export class CoreService {
       return;
     }
     await this.shutdown();
+  }
+
+  /**
+   * Tears down whatever tunnel is up, including one this process did not start.
+   *
+   * The notification's disconnect action can cold-start the UI, and in that
+   * process `running` is still false while the extension keeps the tunnel. The
+   * extension is therefore asked to stop directly instead of trusting the flag.
+   */
+  async stopAnyTunnel(): Promise<void> {
+    if (this.running) {
+      await this.stop();
+      return;
+    }
+    const want: Want = {
+      deviceId: '',
+      bundleName: BUNDLE_NAME,
+      abilityName: VPN_ABILITY_NAME
+    };
+    try {
+      await vpnExtension.stopVpnExtensionAbility(want);
+    } catch (error) {
+      const err = error as BusinessError;
+      console.warn(`Failed to stop the tunnel: ${err.code} ${err.message}`);
+    }
   }
 
   /**

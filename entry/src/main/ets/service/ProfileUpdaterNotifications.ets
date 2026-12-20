@@ -1,8 +1,9 @@
 import { notificationManager } from '@kit.NotificationKit';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { Preferences } from '../common/Preferences';
 import { I18n } from '../common/I18n';
+import { Preferences } from '../common/Preferences';
+import { NotificationPermission } from './NotificationPermission';
 
 /** Notification ids must be unique per app; one id per kind keeps them replaceable. */
 const ID_UPDATED: number = 0x4001;
@@ -19,7 +20,6 @@ const ID_FAILED: number = 0x4002;
  * is returned to the caller instead of being swallowed.
  */
 export class ProfileUpdaterNotifications {
-  private static asked: boolean = false;
 
   /** Posts "profile updated"; returns false when the notification was not shown. */
   static async notifySuccess(profileName: string): Promise<boolean> {
@@ -62,23 +62,13 @@ export class ProfileUpdaterNotifications {
   }
 
   /**
-   * Asks for the notification permission once per process. A second prompt is
-   * pointless: the system remembers the answer, and `publish` reports the state.
+   * Routes the prompt through the shared helper so the tunnel notification and
+   * an update result never ask for the permission in two separate dialogs.
    */
   private static async ensurePermission(): Promise<void> {
-    if (ProfileUpdaterNotifications.asked) {
-      return;
-    }
-    ProfileUpdaterNotifications.asked = true;
     const context: common.UIAbilityContext | null = Preferences.get().abilityContext();
     if (context === null) {
       return;
     }
-    try {
-      await notificationManager.requestEnableNotification(context);
-    } catch (error) {
-      const err = error as BusinessError;
-      console.warn(`Notification permission not granted: ${err.code} ${err.message}`);
-    }
-  }
-}
+    await NotificationPermission.ensure(context);
+  }}

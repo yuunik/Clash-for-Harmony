@@ -4,7 +4,9 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import clashNative from 'libclash.so';
 import { VpnPlan, VpnPlanStore, VpnRouteMode } from '../service/VpnPlan';
 import { CoreSecret } from '../service/CoreSecret';
+import { TunnelNotification } from '../service/TunnelNotification';
 import { DEFAULT_CORE_PORT } from '../common/Constants';
+import { I18n } from '../common/I18n';
 
 /**
  * Private IPv4 ranges that stay outside the tunnel when the route mode is
@@ -45,6 +47,9 @@ export default class ClashVpnAbility extends VpnExtensionAbility {
 
   onCreate(want: Want): void {
     console.info('ClashVpnAbility onCreate');
+    // The strings the notification needs are resolved through the resource
+    // manager, which only exists once this ability's context is available.
+    I18n.init(this.context);
     try {
       this.vpnConnection = vpnExtension.createVpnConnection(this.context);
     } catch (error) {
@@ -117,6 +122,9 @@ export default class ClashVpnAbility extends VpnExtensionAbility {
         return;
       }
       console.info('ClashVpnAbility core started');
+      // The tunnel is only worth a notification once there is a kernel behind
+      // it; the notification is also what keeps the rate visible off screen.
+      await TunnelNotification.start(this.context);
     } catch (error) {
       const err = error as BusinessError;
       await this.failStart(`VPN create failed: ${err.code} ${err.message}`);
@@ -228,6 +236,9 @@ export default class ClashVpnAbility extends VpnExtensionAbility {
    */
   onDestroy(): void {
     console.info('ClashVpnAbility onDestroy');
+    TunnelNotification.stop().catch((error: Error) => {
+      console.warn(`Tunnel notification cleanup failed: ${error.message}`);
+    });
     try {
       clashNative.stopCore();
     } catch (error) {
