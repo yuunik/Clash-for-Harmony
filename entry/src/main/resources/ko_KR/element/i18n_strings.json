@@ -1759,6 +1759,30 @@
     {
       "name": "i18n_window_close",
       "value": "닫기"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_title",
+      "value": "프로필 업데이트됨"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_text",
+      "value": "%1$s을(를) 구독에서 새로 고쳤습니다"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_title",
+      "value": "프로필 업데이트 실패"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_text",
+      "value": "%1$s: %2$s"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_unsupported",
+      "value": "지원되지 않음: 다운로드는 앱에서 실행되어 터널을 사용할 수 없습니다."
+    },
+    {
+      "name": "i18n_proxy_load_failed_title",
+      "value": "프록시 그룹을 읽을 수 없습니다"
     }
   ]
 }

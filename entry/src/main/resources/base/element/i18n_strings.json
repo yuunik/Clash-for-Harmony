@@ -1759,6 +1759,30 @@
     {
       "name": "i18n_window_close",
       "value": "Close"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_title",
+      "value": "Profile updated"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_text",
+      "value": "%1$s was refreshed from its subscription"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_title",
+      "value": "Profile update failed"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_text",
+      "value": "%1$s: %2$s"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_unsupported",
+      "value": "Not supported: downloads run in the app, which cannot reach the tunnel."
+    },
+    {
+      "name": "i18n_proxy_load_failed_title",
+      "value": "Unable to read the proxy groups"
     }
   ]
 }

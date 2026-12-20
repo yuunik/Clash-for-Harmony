@@ -1759,6 +1759,30 @@
     {
       "name": "i18n_window_close",
       "value": "閉じる"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_title",
+      "value": "プロファイルを更新しました"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_text",
+      "value": "%1$s を購読 URL から更新しました"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_title",
+      "value": "プロファイルの更新に失敗しました"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_text",
+      "value": "%1$s：%2$s"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_unsupported",
+      "value": "未対応：ダウンロードはアプリ内で行われ、トンネルを経由できません。"
+    },
+    {
+      "name": "i18n_proxy_load_failed_title",
+      "value": "プロキシグループを読み込めません"
     }
   ]
 }

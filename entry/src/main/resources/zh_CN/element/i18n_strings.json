@@ -1759,6 +1759,30 @@
     {
       "name": "i18n_window_close",
       "value": "关闭"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_title",
+      "value": "配置已更新"
+    },
+    {
+      "name": "i18n_notification_profile_update_success_text",
+      "value": "%1$s 已从订阅地址刷新"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_title",
+      "value": "配置更新失败"
+    },
+    {
+      "name": "i18n_notification_profile_update_failed_text",
+      "value": "%1$s：%2$s"
+    },
+    {
+      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_unsupported",
+      "value": "不支持：下载在应用进程内完成，无法经过隧道。"
+    },
+    {
+      "name": "i18n_proxy_load_failed_title",
+      "value": "无法读取代理组"
     }
   ]
 }
