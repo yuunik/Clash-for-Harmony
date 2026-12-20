@@ -16,6 +16,7 @@ import {
 import { EmptyState } from '../components/Common';
 import { PackagePicker } from '../components/PackagePicker';
 import { CoreSecret } from '../service/CoreSecret';
+import { HdsNavigation, HdsNavDestination } from '@kit.UIDesignKit';
 import {
   ClashAccessControlConfig, ClashFakeIP, ClashHosts, ClashListenerConfig,
   ClashListenerType, ClashNetworkInterface,
@@ -36,6 +37,14 @@ import {
 export struct Settings {
   @State private category: number = -1;
   @State private inboundType: string = '';
+  /**
+   * Route stack for the category pages.
+   *
+   * Categories are destinations of their own so they get the system back
+   * gesture, the title bar material and its scroll effect for free, instead of
+   * hand-rolling a header row inside the page.
+   */
+  private stack: NavPathStack = new NavPathStack();
 
   // ---- App ---------------------------------------------------------------
   @State private colorMode: number = 0;
@@ -266,8 +275,7 @@ export struct Settings {
     .backgroundColor(Theme.SURFACE)
     .border({ width: 1, color: Theme.OUTLINE_VARIANT })
     .onClick(() => {
-      this.category = 0;
-      this.inboundType = '';
+      this.openCategory(0);
     })
   }
 
@@ -299,9 +307,15 @@ export struct Settings {
     .padding({ left: 16 })
     .alignItems(VerticalAlign.Center)
     .onClick(() => {
-      this.category = index;
-      this.inboundType = '';
+      this.openCategory(index);
     })
+  }
+
+  /** Opens one category page as a navigation destination. */
+  private openCategory(index: number): void {
+    this.inboundType = '';
+    this.category = index;
+    this.stack.pushPathByName('category', `${index}`);
   }
 
   // ---- Launching ---------------------------------------------------------
@@ -1474,55 +1488,27 @@ export struct Settings {
   }
 
   build() {
-    Column() {
-      if (this.category >= 0) {
-        Row() {
-          Text(this.inboundType.length > 0
-            ? this.inboundTitle(this.inboundType)
-            : this.categoryTitle(this.category))
-            .fontSize(24)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(Theme.ON_SURFACE)
-            .layoutWeight(1)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Blank()
-          Text($r('app.string.i18n_components_popups_cancel'))
-            .fontSize(15)
-            .fontColor(Theme.PRIMARY)
-            .onClick(() => {
-              if (this.inboundType.length > 0) {
-                this.inboundType = '';
-              } else {
-                this.category = -1;
-              }
-            })
+    HdsNavigation(this.stack) {
+      Scroll() {
+        Column() {
+          this.LaunchModeCard()
+
+          this.CategoryRow(1)
+          this.CategoryRow(2)
+          this.CategoryRow(3)
+          this.CategoryRow(4)
+          this.CategoryRow(5)
         }
         .width('100%')
-        .padding({ left: 16, right: 16, top: 16, bottom: 8 })
-      }
-
-      Scroll() {
-        if (this.category < 0) {
-          Column() {
-            this.LaunchModeCard()
-
-            this.CategoryRow(1)
-            this.CategoryRow(2)
-            this.CategoryRow(3)
-            this.CategoryRow(4)
-            this.CategoryRow(5)
-          }
-          .width('100%')
-          .padding({ left: 16, right: 16, top: 8 })
-        } else {
-          this.CategoryContent()
-        }
+        .padding({ left: 16, right: 16, top: 8 })
       }
       .width('100%')
-      .layoutWeight(1)
+      .height('100%')
       .scrollBar(BarState.Off)
     }
+    .hideTitleBar(true)
+    .hideBackButton(true)
+    .navDestination(this.CategoryDestination)
     .width('100%')
     .height('100%')
     .backgroundColor(Theme.SURFACE)
@@ -1530,6 +1516,70 @@ export struct Settings {
       height: '85%',
       showClose: true,
       title: { title: $r('app.string.i18n_settings_inbounds_vpn_access_control_packages_picker_title') }
+    })
+  }
+
+  /**
+   * A category page.
+   *
+   * `inboundType` is a second level inside Inbounds and stays a state of this
+   * page rather than another destination, because it shares the page's loaded
+   * listener configuration.
+   */
+  @Builder
+  CategoryDestination(name: string, param: ESObject) {
+    HdsNavDestination() {
+      // The title bar insets a plain container but lets a bare Scroll slide
+      // under itself for the scroll effect, so the content is wrapped once and
+      // the Scroll only carries the rows.
+      Column() {
+        Scroll() {
+          if (this.inboundType.length > 0) {
+            this.InboundDetail()
+          } else {
+            this.CategoryContent()
+          }
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+
+        if (this.inboundType.length > 0) {
+          Row() {
+            Text($r('app.string.i18n_components_popups_cancel'))
+              .fontSize(15)
+              .fontColor(Theme.PRIMARY)
+              .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+              .onClick(() => {
+                this.inboundType = '';
+              })
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.Start)
+        }
+      }
+      .width('100%')
+      .height('100%')
+      // The floating tab bar overlays the bottom of the page.
+      .padding({ bottom: 96 })
+    }
+    .backgroundColor(Theme.SURFACE)
+    .titleBar({
+      content: {
+        title: {
+          mainTitle: this.inboundType.length > 0
+            ? this.inboundTitle(this.inboundType)
+            : this.categoryTitle(this.category)
+        }
+      }
+    })
+    .onBackPressed(() => {
+      if (this.inboundType.length > 0) {
+        this.inboundType = '';
+        return true;
+      }
+      this.category = -1;
+      return false;
     })
   }
 }
