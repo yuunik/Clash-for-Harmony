@@ -206,17 +206,17 @@ export struct Profiles {
     // The block is inset from the card edge: flush against it, its square
     // corner and the card's rounded corner read as one broken shape.
     Row() {
-      Row() {
+      // A Stack centres the glyph itself. Inside a fixed 44vp box the glyph
+      // keeps its font baseline, so it reads a couple of vp high and left; the
+      // block below is 64vp wide, which already exceeds the 44vp target.
+      Stack() {
         SymbolGlyph($r('sys.symbol.trash'))
-          .fontSize(20)
+          .fontSize(22)
           .fontColor([Theme.ON_PRIMARY])
-          .width(44)
-          .height(44)
           .accessibilityText($r('app.string.i18n_profiles_options_delete'))
       }
       .width(64)
       .height('100%')
-      .justifyContent(FlexAlign.Center)
       .backgroundColor(Theme.ERROR)
       .borderRadius(Theme.RADIUM_MEDIUM)
       .onClick(() => {
