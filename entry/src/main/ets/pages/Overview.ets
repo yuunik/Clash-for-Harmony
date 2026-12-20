@@ -38,11 +38,97 @@ export struct Overview {
    */
   @Prop @Watch('onVisibleAgain') visibleTick: number = 0;
 
+  /** One sample per poll (once a second), newest last, capped at a minute. */
+  @State private upTrend: number[] = [];
+  @State private downTrend: number[] = [];
+  private trendSettings: RenderingContextSettings = new RenderingContextSettings(true);
+  private trendContext: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.trendSettings);
+  private trendReady: boolean = false;
+  private upColor: number = 0;
+  private downColor: number = 0;
+
+  /** Resolves the two line colours once; the canvas cannot take resources. */
+  private resolveTrendColors(): void {
+    try {
+      const context = this.getUIContext().getHostContext();
+      if (context === undefined || context === null) {
+        return;
+      }
+      this.upColor = context.resourceManager.getColorSync($r('app.color.primary').id);
+      this.downColor = context.resourceManager.getColorSync($r('app.color.secondary').id);
+    } catch (error) {
+      // Without the colours the chart stays invisible but the numbers stay.
+    }
+  }
+
+  private pushTrendSample(up: number, down: number): void {
+    const upNext: number[] = this.upTrend.slice();
+    upNext.push(up > 0 ? up : 0);
+    if (upNext.length > 60) {
+      upNext.shift();
+    }
+    this.upTrend = upNext;
+    const downNext: number[] = this.downTrend.slice();
+    downNext.push(down > 0 ? down : 0);
+    if (downNext.length > 60) {
+      downNext.shift();
+    }
+    this.downTrend = downNext;
+    this.drawTrend();
+  }
+
+  /** Redraws both lines against a shared scale, so they stay comparable. */
+  private drawTrend(): void {
+    if (!this.trendReady) {
+      return;
+    }
+    const width = this.trendContext.width;
+    const height = this.trendContext.height;
+    this.trendContext.clearRect(0, 0, width, height);
+    let peak = 0;
+    for (const value of this.upTrend) {
+      peak = Math.max(peak, value);
+    }
+    for (const value of this.downTrend) {
+      peak = Math.max(peak, value);
+    }
+    // A quiet tunnel should draw a flat line, not divide by zero.
+    peak = Math.max(peak, 1024);
+    this.trendContext.lineWidth = 2;
+    this.trendContext.lineJoin = 'round';
+    this.strokeTrend(this.upTrend, peak, width, height, this.upColor);
+    this.strokeTrend(this.downTrend, peak, width, height, this.downColor);
+  }
+
+  private strokeTrend(samples: number[], peak: number, width: number, height: number,
+    color: number): void {
+    if (samples.length < 2) {
+      return;
+    }
+    const step = width / 59;
+    const right = width;
+    this.trendContext.strokeStyle = color;
+    this.trendContext.beginPath();
+    for (let index = 0; index < samples.length; index++) {
+      // Anchor at the right edge so a fresh sample appears at "now".
+      const x = right - (samples.length - 1 - index) * step;
+      const y = height - (samples[index] / peak) * (height - 4) - 2;
+      if (index === 0) {
+        this.trendContext.moveTo(x, y);
+      } else {
+        this.trendContext.lineTo(x, y);
+      }
+    }
+    this.trendContext.stroke();
+  }
+
   aboutToAppear(): void {
     this.core.onSnapshot((next: CoreSnapshot) => {
       this.snapshot = next;
+      this.pushTrendSample(next.traffic.up, next.traffic.down);
       this.syncProfileName();
     });
+    this.resolveTrendColors();
     this.core.onRunningChanged((next: boolean) => {
       this.running = next;
     });
@@ -479,12 +565,30 @@ export struct Overview {
         })
       }
       .width('100%')
+
+      this.TrafficTrend()
     }
     .width('100%')
     .padding(16)
     .borderRadius(12)
     .backgroundColor(Theme.SURFACE)
     .border({ width: 1, color: Theme.OUTLINE_VARIANT })
+  }
+
+  /**
+   * Last minute of upload and download rate. Both lines share one scale so the
+   * taller one is always the busier direction.
+   */
+  @Builder
+  TrafficTrend() {
+    Canvas(this.trendContext)
+      .width('100%')
+      .height(64)
+      .accessibilityLevel('no')
+      .onReady(() => {
+        this.trendReady = true;
+        this.drawTrend();
+      })
   }
 
   @Builder
