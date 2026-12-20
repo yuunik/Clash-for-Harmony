@@ -189,6 +189,14 @@ export struct ProfileCreator {
         $r('app.string.i18n_profiles_create_profile_type_remote_note')
       )
 
+      // Both types are offered; drawing only the remote one made the local file
+      // path unreachable, because nothing could switch `createType` to it.
+      this.TypeOption(
+        ProfileCreateType.LOCAL,
+        $r('app.string.i18n_profiles_create_profile_type_local'),
+        $r('app.string.i18n_profiles_create_profile_type_local_note')
+      )
+
       if (this.createType === ProfileCreateType.REMOTE) {
         TextInput({
           placeholder: $r('app.string.i18n_profiles_create_profile_link'),
