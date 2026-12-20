@@ -1,6 +1,7 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 
 /**
  * Route modes of the VPN listener, matching the core's `RouteMode` enum.
@@ -36,6 +37,10 @@ export class VpnAccessControlMode {
  * tunnel is established.
  */
 export interface VpnPlan {
+  /** Identifier of the profile the kernel loads when the tunnel comes up. */
+  profileId: string;
+  /** Absolute sandbox directory that holds the imported profile files. */
+  profilesDirectory: string;
   /** Route mode of the tunnel. */
   routeMode: string;
   /** Whether the DNS traffic is hijacked by the core. */
@@ -59,11 +64,35 @@ export interface VpnPlan {
 }
 
 /**
+ * On-disk shape of the plan. Every field is optional because older builds
+ * persisted fewer of them.
+ */
+interface StoredVpnPlan {
+  profileId?: string;
+  profilesDirectory?: string;
+  routeMode?: string;
+  dnsHijack?: boolean;
+  address?: string;
+  prefixLength?: number;
+  dnsAddress?: string;
+  mtu?: number;
+  trustedApplications?: string[];
+  blockedApplications?: string[];
+  hasTrustedApplications?: boolean;
+  hasBlockedApplications?: boolean;
+}
+
+/**
  * Reads and writes the shared tunnel plan.
  */
 export class VpnPlanStore {
   private static readonly STORE_NAME: string = 'clash_settings';
   private static readonly PLAN_KEY: string = 'vpn.plan';
+  /**
+   * Marker the extension writes when the native kernel module cannot be loaded
+   * at all, which is a property of the platform rather than of this attempt.
+   */
+  static readonly KERNEL_UNAVAILABLE: string = 'kernel-unavailable';
 
   private static store: preferences.Preferences | null = null;
 
@@ -81,6 +110,8 @@ export class VpnPlanStore {
   /** Returns the default plan, matching the Android client's defaults. */
   static defaultPlan(): VpnPlan {
     return {
+      profileId: '',
+      profilesDirectory: '',
       routeMode: VpnRouteMode.EXCLUDES_PRIVATE,
       dnsHijack: true,
       address: '172.19.0.1',
@@ -119,11 +150,65 @@ export class VpnPlanStore {
       if (typeof raw !== 'string' || raw.length === 0) {
         return VpnPlanStore.defaultPlan();
       }
-      const plan = JSON.parse(raw) as VpnPlan;
+      // A plan written by an older build may miss the fields added together
+      // with the kernel, so every missing value falls back to its default.
+      const stored = JSON.parse(raw) as StoredVpnPlan;
+      const plan = VpnPlanStore.defaultPlan();
+      plan.profileId = stored.profileId ?? plan.profileId;
+      plan.profilesDirectory = stored.profilesDirectory ?? plan.profilesDirectory;
+      plan.routeMode = stored.routeMode ?? plan.routeMode;
+      plan.dnsHijack = stored.dnsHijack ?? plan.dnsHijack;
+      plan.address = stored.address ?? plan.address;
+      plan.prefixLength = stored.prefixLength ?? plan.prefixLength;
+      plan.dnsAddress = stored.dnsAddress ?? plan.dnsAddress;
+      plan.mtu = stored.mtu ?? plan.mtu;
+      plan.trustedApplications = stored.trustedApplications ?? plan.trustedApplications;
+      plan.blockedApplications = stored.blockedApplications ?? plan.blockedApplications;
+      plan.hasTrustedApplications = stored.hasTrustedApplications ?? plan.hasTrustedApplications;
+      plan.hasBlockedApplications = stored.hasBlockedApplications ?? plan.hasBlockedApplications;
       return plan;
     } catch (error) {
       return VpnPlanStore.defaultPlan();
     }
+  }
+
+  /**
+   * Publishes why the extension could not start the kernel.
+   *
+   * The extension runs in its own process, so a failure is recorded in a file
+   * inside the shared sandbox and read by {@link CoreService} while it waits
+   * for the control API to come up. A file is used rather than the preference
+   * store because each process keeps its own cached preference instance and
+   * would not observe the other side's write.
+   */
+  static async saveStartError(context: common.Context, message: string): Promise<void> {
+    try {
+      const file = fs.openSync(VpnPlanStore.errorPath(context),
+        fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+      fs.writeSync(file.fd, message);
+      fs.closeSync(file);
+    } catch (error) {
+      console.warn('Failed to save the kernel start error');
+    }
+  }
+
+  /** Reads and clears the start error written by the extension ability. */
+  static async takeStartError(context: common.Context): Promise<string> {
+    const path = VpnPlanStore.errorPath(context);
+    try {
+      if (!fs.accessSync(path)) {
+        return '';
+      }
+      const message = fs.readTextSync(path);
+      fs.unlinkSync(path);
+      return message;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  private static errorPath(context: common.Context): string {
+    return `${context.filesDir}/vpn-start-error.txt`;
   }
 
   private static async open(context: common.Context): Promise<preferences.Preferences | null> {
