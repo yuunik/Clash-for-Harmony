@@ -135,6 +135,11 @@ type coreState struct {
 	apiAddr    string
 	ctrlAddr   string
 	configPath string
+	// The profile as loaded, plus the port and tunnel descriptor needed to
+	// rebuild it after a network setting change.
+	raw        []byte
+	configPort int
+	tunFd      int
 	// Digest of the profile bytes that were loaded, so a later edit on disk can
 	// be reported as "changes waiting to be applied".
 	loadedDigest string
@@ -228,6 +233,9 @@ func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret
 	state.profileID = profile
 	state.secret = token
 	state.configPath = path
+	state.raw = raw
+	state.configPort = port
+	state.tunFd = fd
 	state.loadedDigest = digestOf(raw)
 	state.apiAddr = listener.Addr().String()
 	state.ctrlAddr = fmt.Sprintf("127.0.0.1:%d", port+1)
@@ -274,6 +282,7 @@ func ClashStopCore() C.int {
 	route.ReCreateServer(&route.Config{})
 	executor.Shutdown()
 	state.cfg = nil
+	state.raw = nil
 	state.configPath = ""
 	state.loadedDigest = ""
 	return 0
@@ -405,6 +414,7 @@ func (s *coreState) buildMux() *http.ServeMux {
 	mux.HandleFunc("/listeners", s.handleListeners)
 	mux.HandleFunc("/listeners/", s.handleListenerConfig)
 	mux.HandleFunc("/general", s.handleGeneral)
+	mux.HandleFunc("/network/", s.handleNetwork)
 	mux.HandleFunc("/traffic", s.handleTraffic)
 	mux.HandleFunc("/bandwidth", s.handleBandwidth)
 	mux.HandleFunc("/connections/count", s.handleConnectionsCount)
@@ -763,6 +773,300 @@ func (s *coreState) handleGeneral(writer http.ResponseWriter, request *http.Requ
 		mode = tunnel.Mode().String()
 	}
 	writeJSON(writer, http.StatusOK, map[string]string{"mode": mode})
+}
+
+// ---- Network settings ------------------------------------------------------
+
+// These views mirror what the settings page reads. mihomo has no endpoint for
+// them, so the adapter keeps the user's edits as a YAML overlay on top of the
+// profile and re-parses the merged document; that is what makes a change take
+// effect without rewriting the profile on disk.
+
+type networkInterfaceView struct {
+	Name       string `json:"name"`
+	AutoDetect bool   `json:"autoDetect"`
+}
+
+type networkOutboundView struct {
+	IPv6 bool `json:"ipv6"`
+}
+
+type resolverFilterView struct {
+	GeoIP     bool     `json:"geoip"`
+	GeoIPCode string   `json:"geoipCode"`
+	IPCIDR    []string `json:"ipcidr"`
+	Domains   []string `json:"domains"`
+}
+
+type resolverView struct {
+	PrimaryServers   []string           `json:"primaryServers"`
+	FallbackServers  []string           `json:"fallbackServers"`
+	BootstrapServers []string           `json:"bootstrapServers"`
+	FallbackFilter   resolverFilterView `json:"fallbackFilter"`
+	NameServerPolicy map[string]string  `json:"nameServerPolicy"`
+}
+
+type fakeIPView struct {
+	Enabled bool     `json:"enabled"`
+	Range   string   `json:"range"`
+	Filter  []string `json:"filter"`
+}
+
+type hostsView struct {
+	Hosts map[string]string `json:"hosts"`
+}
+
+func (s *coreState) handleNetwork(writer http.ResponseWriter, request *http.Request) {
+	kind := strings.TrimPrefix(request.URL.Path, "/network/")
+	if strings.Contains(kind, "/") || kind == "" {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "unknown network endpoint"})
+		return
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cfg == nil || len(s.raw) == 0 {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "core not running"})
+		return
+	}
+
+	document, err := s.document()
+	if err != nil {
+		writeJSON(writer, http.StatusInternalServerError, map[string]string{"message": err.Error()})
+		return
+	}
+
+	switch request.Method {
+	case http.MethodGet:
+		writeJSON(writer, http.StatusOK, networkView(document, kind))
+	case http.MethodPatch:
+		body, readErr := io.ReadAll(io.LimitReader(request.Body, 1<<20))
+		if readErr != nil {
+			writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "cannot read the body"})
+			return
+		}
+		if err := s.applyNetworkChange(kind, body); err != nil {
+			writeJSON(writer, http.StatusBadRequest, map[string]string{"message": err.Error()})
+			return
+		}
+		writeJSON(writer, http.StatusOK, map[string]string{"type": kind})
+	default:
+		writeJSON(writer, http.StatusMethodNotAllowed, map[string]string{"message": "method not allowed"})
+	}
+}
+
+// document decodes the configuration the kernel is actually running, with the
+// edits applied so far. It reads the merged document rather than the profile, so
+// the defaults this adapter adds (DNS servers, interface) are visible instead of
+// looking unset.
+func (s *coreState) document() (map[string]any, error) {
+	merged, err := buildConfig(s.raw, s.configPort+1, s.secret, s.tunFd)
+	if err != nil {
+		return nil, err
+	}
+	document := map[string]any{}
+	if err := yaml.Unmarshal(merged, &document); err != nil {
+		return nil, err
+	}
+	if document == nil {
+		document = map[string]any{}
+	}
+	return document, nil
+}
+
+// dnsSection returns the dns mapping, creating it when the profile has none.
+func dnsSection(document map[string]any) map[string]any {
+	if existing, ok := document["dns"].(map[string]any); ok {
+		return existing
+	}
+	created := map[string]any{}
+	document["dns"] = created
+	return created
+}
+
+func networkView(document map[string]any, kind string) any {
+	switch kind {
+	case "interface":
+		name, _ := document["interface-name"].(string)
+		return networkInterfaceView{Name: name, AutoDetect: name == ""}
+	case "outbound":
+		ipv6, _ := document["ipv6"].(bool)
+		return networkOutboundView{IPv6: ipv6}
+	case "resolver":
+		dns := dnsSection(document)
+		view := resolverView{
+			PrimaryServers:   stringList(dns["nameserver"]),
+			FallbackServers:  stringList(dns["fallback"]),
+			BootstrapServers: stringList(dns["default-nameserver"]),
+			FallbackFilter:   resolverFilterView{GeoIPCode: "CN"},
+			NameServerPolicy: map[string]string{},
+		}
+		if filter, ok := dns["fallback-filter"].(map[string]any); ok {
+			view.FallbackFilter.GeoIP, _ = filter["geoip"].(bool)
+			if code, ok := filter["geoip-code"].(string); ok && code != "" {
+				view.FallbackFilter.GeoIPCode = code
+			}
+			view.FallbackFilter.IPCIDR = stringList(filter["ipcidr"])
+			view.FallbackFilter.Domains = stringList(filter["domain"])
+		}
+		return view
+	case "fakeip":
+		dns := dnsSection(document)
+		view := fakeIPView{Filter: stringList(dns["fake-ip-filter"])}
+		mode, _ := dns["enhanced-mode"].(string)
+		view.Enabled = mode == "fake-ip"
+		view.Range, _ = dns["fake-ip-range"].(string)
+		if view.Range == "" && view.Enabled {
+			view.Range = "198.18.0.1/16"
+		}
+		return view
+	default:
+		view := hostsView{Hosts: map[string]string{}}
+		if hosts, ok := document["hosts"].(map[string]any); ok {
+			for domain, value := range hosts {
+				list := stringList(value)
+				if len(list) > 0 {
+					view.Hosts[domain] = strings.Join(list, ",")
+				}
+			}
+		}
+		return view
+	}
+}
+
+// stringList accepts both the scalar and the list form a profile may use.
+func stringList(value any) []string {
+	switch typed := value.(type) {
+	case string:
+		if typed == "" {
+			return []string{}
+		}
+		return []string{typed}
+	case []string:
+		return typed
+	case []any:
+		list := make([]string, 0, len(typed))
+		for _, entry := range typed {
+			if text, ok := entry.(string); ok && text != "" {
+				list = append(list, text)
+			}
+		}
+		return list
+	default:
+		return []string{}
+	}
+}
+
+// applyNetworkChange writes one category into the overlay and re-applies the
+// merged configuration, so a value the kernel rejects never sticks.
+func (s *coreState) applyNetworkChange(kind string, body []byte) error {
+	document, err := s.document()
+	if err != nil {
+		return err
+	}
+
+	switch kind {
+	case "interface":
+		var view networkInterfaceView
+		if err := json.Unmarshal(body, &view); err != nil {
+			return err
+		}
+		name := strings.TrimSpace(view.Name)
+		if view.AutoDetect {
+			name = ""
+		}
+		document["interface-name"] = name
+	case "outbound":
+		var view networkOutboundView
+		if err := json.Unmarshal(body, &view); err != nil {
+			return err
+		}
+		document["ipv6"] = view.IPv6
+	case "resolver":
+		var view resolverView
+		if err := json.Unmarshal(body, &view); err != nil {
+			return err
+		}
+		dns := dnsSection(document)
+		if len(view.PrimaryServers) > 0 {
+			dns["nameserver"] = view.PrimaryServers
+			dns["enable"] = true
+		} else {
+			// No servers means no resolver: leaving dns enabled without a server
+			// fails to parse, and the tunnel is left without name resolution.
+			dns["enable"] = false
+			delete(dns, "nameserver")
+		}
+		// An empty list is not the same as no value: mihomo rejects an explicitly
+		// empty bootstrap list, so an empty one drops the key and keeps the default.
+		if len(view.FallbackServers) > 0 {
+			dns["fallback"] = view.FallbackServers
+		} else {
+			delete(dns, "fallback")
+		}
+		if len(view.BootstrapServers) > 0 {
+			dns["default-nameserver"] = view.BootstrapServers
+		} else {
+			delete(dns, "default-nameserver")
+		}
+		dns["fallback-filter"] = map[string]any{
+			"geoip":      view.FallbackFilter.GeoIP,
+			"geoip-code": view.FallbackFilter.GeoIPCode,
+			"ipcidr":     view.FallbackFilter.IPCIDR,
+			"domain":     view.FallbackFilter.Domains,
+		}
+	case "fakeip":
+		var view fakeIPView
+		if err := json.Unmarshal(body, &view); err != nil {
+			return err
+		}
+		dns := dnsSection(document)
+		if view.Enabled {
+			dns["enhanced-mode"] = "fake-ip"
+			rangeValue := strings.TrimSpace(view.Range)
+			if rangeValue == "" {
+				rangeValue = "198.18.0.1/16"
+			}
+			dns["fake-ip-range"] = rangeValue
+		} else {
+			dns["enhanced-mode"] = "normal"
+			// Keep no half-configured range behind while the pool is off.
+			delete(dns, "fake-ip-range")
+		}
+		dns["fake-ip-filter"] = view.Filter
+	case "hosts":
+		var view hostsView
+		if err := json.Unmarshal(body, &view); err != nil {
+			return err
+		}
+		hosts := map[string]any{}
+		for domain, target := range view.Hosts {
+			if strings.TrimSpace(domain) == "" || strings.TrimSpace(target) == "" {
+				continue
+			}
+			hosts[domain] = target
+		}
+		document["hosts"] = hosts
+	default:
+		return fmt.Errorf("%s cannot be configured on this platform", kind)
+	}
+
+	raw, err := yaml.Marshal(document)
+	if err != nil {
+		return err
+	}
+	merged, err := buildConfig(raw, s.configPort+1, s.secret, s.tunFd)
+	if err != nil {
+		return err
+	}
+	cfg, err := config.Parse(merged)
+	if err != nil {
+		return err
+	}
+	executor.ApplyConfig(cfg, true)
+	s.cfg = cfg
+	s.raw = raw
+	return nil
 }
 
 func (s *coreState) handleTraffic(writer http.ResponseWriter, request *http.Request) {
