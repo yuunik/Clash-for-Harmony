@@ -18,9 +18,9 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 
 ## Features
 
-- **Overview dashboard**: app banner, running status with a connect/disconnect button, live traffic and
-  bandwidth, outbound mode, active profile, proxy providers, listener list and statistics; the actions
-  card manages providers and clears statistics.
+- **Overview dashboard**: app banner, running status with a connect/disconnect button, live traffic with
+  a 60-second uplink/download trend chart, bandwidth, outbound mode, active profile, proxy providers,
+  listener list and statistics; the actions card manages providers and clears statistics.
 - **Profile management**: create a profile from a subscription link or a local file through a single
   bottom sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
   Profiles are persisted in the app sandbox.

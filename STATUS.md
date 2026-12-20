@@ -204,6 +204,17 @@ all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePic
   - 设置页 Network 打开即有真实数据（Primary 2 个、Bootstrap 0 个）；
   - 在页面上切 IPv6 开关，内核 `/network/outbound` 立刻从 `false` 变 `true`，再切回。
 
+## 概览趋势图已完成（OV-4，真机验收）
+
+- `Canvas` 自绘 64vp 高，60 个采样（每秒一个），数据直接取 `snapshot.traffic` 的
+  `up` / `down`（mihomo `/traffic` 返回的就是每秒速率，`/bandwidth` 才是累计值）。
+- 两条线共用同一峰值刻度（下限 1 KiB/s，避免空载除零），右边缘锚定，
+  新样本出现在"现在"，旧样本向左挤出。
+- 线色用 `resourceManager.getColorSync` 把 `app.color.primary` / `app.color.secondary`
+  解析成数值再交给 Canvas——Canvas 不接受资源对象，视图里也没有写死颜色字面量。
+- 验证：PC 经 `hdc fport tcp:17890 tcp:7890` + curl 打满下行，截图看到下行线起峰
+  （1.3 → 3.3 MiB/s）、上行保持 0 的平线；6 秒后曲线右移、形状跟着速率变化。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）
@@ -251,12 +262,7 @@ all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePic
 
 **功能缺口（还没写代码的）**
 
-1. **概览流量趋势图（`CLONE_PROMPT.md` OV-4）**：要求"最近 60 秒双线趋势图，
-   Canvas 自绘，采样来自 `snapshot.traffic`"。当前概览只有 Direct/Proxy 四个数字，
-   全仓库 `Canvas(` 出现 0 次。这是阶段 2 验收表里唯一没落地的一条，
-   也是唯一明确缺的功能。`CoreSnapshot` 只有累计值（`traffic`）与 `/bandwidth` 差分源，
-   没有速率字段，所以要先在 `CoreService` 里按轮询周期算速率再喂图。
-2. **未接线文案 118 条**（附录 A 口径，阶段 0 是 123 条）：
+1. **未接线文案 118 条**（附录 A 口径，阶段 0 是 123 条）：
    其中可做的是 13 条 `i18n_unit_*`（`common/Format.ets` 把 `Bytes/KiB/MiB/...`
    写死在代码里）。其余是参考端特性，本平台没有对应功能（启动模式 run-as/shizuku
    28 条、系统代理排除列表 7 条、通知 16 条走的是新键），删键还是留着待定。
