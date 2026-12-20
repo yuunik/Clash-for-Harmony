@@ -79,6 +79,9 @@ export struct PackagePicker {
       SymbolGlyph($r('sys.symbol.trash'))
         .fontSize(20)
         .fontColor([Theme.ERROR])
+        .width(44)
+        .height(44)
+        .accessibilityText($r('app.string.i18n_settings_preference_delete'))
         .onClick(() => {
           this.removePackage(bundleName);
         })

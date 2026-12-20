@@ -163,7 +163,10 @@ export struct Profiles {
       SymbolGlyph($r('sys.symbol.more'))
         .fontSize(20)
         .fontColor([Theme.ON_SURFACE_VARIANT])
-        .margin({ top: 22 })
+        .width(44)
+        .height(44)
+        .margin({ top: 10 })
+        .accessibilityText($r('app.string.i18n_profiles_more'))
         .onClick(() => {
           this.selected = profile;
           this.showCreator = false;
@@ -190,6 +193,7 @@ export struct Profiles {
       SymbolGlyph($r('sys.symbol.plus'))
         .fontSize(32)
         .fontColor([Theme.SECONDARY])
+        .accessibilityLevel('no')
       Text($r('app.string.i18n_profiles_new_profile'))
         .fontSize(18)
         .fontColor(Theme.ON_SURFACE)

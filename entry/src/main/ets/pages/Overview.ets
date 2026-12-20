@@ -389,6 +389,8 @@ export struct Overview {
         SymbolGlyph($r('sys.symbol.questionmark_circle'))
           .fontSize(24)
           .fontColor([Theme.ON_PRIMARY_CONTAINER])
+          // Decorative: the status title right beside it already says this.
+          .accessibilityLevel('no')
       }
       Column({ space: 4 }) {
         Text(this.statusTitle())
@@ -754,6 +756,9 @@ export struct Overview {
                   SymbolGlyph($r('sys.symbol.arrow_clockwise'))
                     .fontSize(24)
                     .fontColor([Theme.PRIMARY])
+                    .width(44)
+                    .height(44)
+                    .accessibilityText($r('app.string.i18n_overview_statistics_providers_update'))
                     .onClick(() => {
                       this.updateProvider(provider);
                     })
@@ -897,10 +902,12 @@ struct TrafficCell {
           SymbolGlyph($r('sys.symbol.arrow_up'))
             .fontSize(16)
             .fontColor([Theme.TRAFFIC_LABEL])
+            .accessibilityLevel('no')
         } else {
           SymbolGlyph($r('sys.symbol.arrow_down'))
             .fontSize(16)
             .fontColor([Theme.TRAFFIC_LABEL])
+            .accessibilityLevel('no')
         }
         Text(this.label)
           .fontSize(14)

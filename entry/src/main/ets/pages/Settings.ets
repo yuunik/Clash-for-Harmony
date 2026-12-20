@@ -245,6 +245,7 @@ export struct Settings {
       SymbolGlyph($r('sys.symbol.hash'))
         .fontSize(24)
         .fontColor([Theme.PRIMARY])
+        .accessibilityLevel('no')
 
       Column({ space: 2 }) {
         Text($r('app.string.i18n_settings_categories_launch_mode_basic_name'))
@@ -282,10 +283,12 @@ export struct Settings {
           .width(24)
           .height(24)
           .fillColor(Theme.PRIMARY)
+          .accessibilityLevel('no')
       } else {
         SymbolGlyph(this.categorySymbol(index))
           .fontSize(24)
           .fontColor([Theme.PRIMARY])
+          .accessibilityLevel('no')
       }
       Text(this.categoryTitle(index))
         .fontSize(18)
@@ -631,6 +634,7 @@ export struct Settings {
             SymbolGlyph($r('sys.symbol.chevron_right'))
               .fontSize(16)
               .fontColor([Theme.OUTLINE])
+              .accessibilityLevel('no')
           }
         }
         .width('100%')

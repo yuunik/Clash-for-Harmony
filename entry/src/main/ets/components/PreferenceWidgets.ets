@@ -115,6 +115,7 @@ export struct SelectorPreference {
               SymbolGlyph($r('sys.symbol.checkmark'))
                 .fontSize(20)
                 .fontColor([Theme.PRIMARY])
+                .accessibilityLevel('no')
             }
           }
           .width('100%')
@@ -310,6 +311,9 @@ export struct PairListPreference {
               SymbolGlyph($r('sys.symbol.trash'))
                 .fontSize(20)
                 .fontColor([Theme.ERROR])
+                .width(44)
+                .height(44)
+                .accessibilityText($r('app.string.i18n_settings_preference_delete'))
                 .onClick(() => {
                   const next = this.entries.filter((item: string) => item !== entry);
                   this.onEntriesChange(next);
@@ -437,6 +441,9 @@ export struct UniqueListPreference {
               SymbolGlyph($r('sys.symbol.trash'))
                 .fontSize(20)
                 .fontColor([Theme.ERROR])
+                .width(44)
+                .height(44)
+                .accessibilityText($r('app.string.i18n_settings_preference_delete'))
                 .onClick(() => {
                   const next = this.items.slice();
                   next.splice(index, 1);
