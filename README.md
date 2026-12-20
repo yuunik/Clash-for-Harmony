@@ -298,9 +298,10 @@ library is packaged.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
 - **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts; hosts entries
   are entered as a hostname and an address.
-- **Help**: the bug report flow and **Copy diagnostics**, which puts a state report (version, kernel
-  status and error, outbound mode, active profile, traffic, connection count, timestamp) on the
-  clipboard so it can be pasted into a report.
+- **Help**: the bug report flow, which collects the kernel state, encrypts it with AES-256-GCM and
+  hands the container to the system save dialog as `clash-bugreport.bin`, and **Copy diagnostics**,
+  which puts a state report (version, kernel status and error, outbound mode, active profile,
+  traffic, connection count, timestamp) on the clipboard so it can be pasted into a report.
 
 The three editable listeners behave differently. The VPN entry is the tunnel plan: route mode, DNS
 hijack and access control are stored on the device and published to the VPN extension before the

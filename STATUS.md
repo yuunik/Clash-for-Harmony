@@ -79,16 +79,31 @@
    代码里没有留半成品，SDK 声明位置与参数结构见
    `@hms.hds.HdsVisualComponent.d.ets`，日后有设计稿可重开。
 
-**遗留告警（21 条，同一类）**
+**遗留告警（13 条，同一类）**
 
 构建从 60 条降到 21 条：`Function may throw exceptions` 全部补了 try/catch，
 `getStringSync(Resource)` 弃用换成 id 重载，配置文件读取改用 `readTextSync`。
-剩下 20 条是加密 API 的 `The system capacity of this api '…' is not supported on
-all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePicker` 的
-`GET_BUNDLE_INFO` 权限提示（权限已声明，静态提示仍在）。试过两种写法都没消掉：
-提前 `if (!canIUse('SystemCapability.Security.CryptoFramework')) return` 和把调用
-整体包进 `if (canIUse(...))`——说明这类不是调用形态问题，属于 SDK 侧的能力标注，
-要等华为给出可消的写法。
+随后删掉 BugReport 里不可达的证书/RSA 换钥代码（见下文"Bug 报告容器"），又少了
+8 条，现为 13 条：12 条是加密 API 的 `The system capacity of this api '…' is not
+supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
+最后 1 条是 `PackagePicker` 的 `GET_BUNDLE_INFO` 权限提示（权限已声明，静态提示仍在）。
+试过两种写法都没消掉：提前 `if (!canIUse('SystemCapability.Security.CryptoFramework')) return`
+和把调用整体包进 `if (canIUse(...))`——说明这类不是调用形态问题，属于 SDK 侧的
+能力标注，要等华为给出可消的写法。
+
+**Bug 报告容器（阶段 7，真机已验收）**
+
+- 容器格式（全部小端）：`0x43` 魔数 · 版本 1 · 密钥长度 32 · 12 字节 nonce ·
+  32 字节 AES-256 密钥 · 密文长度 · 密文‖16 字节 GCM tag。正文里的
+  `=== Clash for Harmony BugReport ===` 等段落只含核心状态、监听器开关、配置名
+  与更新时间、流量计数，不含订阅地址与控制面密钥。
+- 与参考端的偏差：Android 版把随机密钥用应用签名证书的公钥 RSA-OAEP 包一层，
+  只有持私钥者能解开。本机的 `signatureInfo.certificate` 实测是 **ECC P-256**
+  公钥（65 字节点 + 紧随其后的证书 DER），拿不到可用于 OAEP 的 RSA 公钥，
+  因此密钥以明文随容器存放。这是能力差异，已在 `BugReportCrypto` 类注释里写明。
+- 验收方法：真机点 Help → BugReport → 系统"另存为"（默认 Download）确认，
+  文件落到 `/storage/media/100/local/files/Docs/Download/clash-bugreport.bin`，
+  `hdc file recv` 取回后用 .NET `AesGcm` 按上述布局解密，得到可读报告正文。
 
 **验收口径**
 
@@ -96,7 +111,7 @@ all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePic
 | --- | --- |
 | 浅/深色材质与描边一致 | 深色已抽查；浅色沿用阶段 6 截图 |
 | 二级页为导航目的地 | 通过（真机：标题、返回键、二级页 Cancel） |
-| 配置行可滑动删除 | 通过（单列 + 左滑露出删除；删除点击未执行） |
+| 配置行可滑动删除 | 通过（单列 + 左滑露出删除，点击后配置文件与列表项同时消失；随后用订阅地址重建并恢复 In use） |
 | 平板横屏侧边导航 | 未做，无设备 |
 | 读屏能读全图标按钮 | 代码层完成，未逐项开读屏器复核 |
 | 全仓库无颜色字面量 | 通过（grep 为 0） |
@@ -274,8 +289,13 @@ all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePic
 3. 延迟分档绿色档 `<300ms`（阶段 4）——现有节点最快 464ms。
 4. 熄屏停刷 / 亮屏恢复（阶段 6）——缺可观测证据。
 5. 隧道被杀后"已断开"通知（阶段 6）——需构造连续 3 次 `/bandwidth` 失败。
-6. 配置行删除按钮的点击路径（阶段 7）——只验到露出，未执行点击。
-7. Bug 报告加密导出（阶段 7）——构建与代码路径已过，未在真机导出一份。
+
+**已从清单收口**
+
+- 配置行删除按钮的点击路径（阶段 7）：真机点过，`.json` / `.yaml` 同时消失，
+  随后用原订阅地址重建配置并回到 In use。
+- Bug 报告导出（阶段 7）：真机导出 519 字节，取回后按容器布局解密得到完整报告
+  正文（详见上文"Bug 报告容器"）。
 
 **待拍板**
 
@@ -283,4 +303,4 @@ all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePic
 2. `CoreErrors.networkReason` 英文短语：是否改走四语言资源键。
 3. 仓库根未跟踪的 `.clang-tidy` / `.clangd`：纳入版本控制还是忽略。
 4. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
-5. 遗留 21 条构建告警（见上一节）等华为侧给出可消写法。
+5. 遗留 13 条构建告警（见上一节）等华为侧给出可消写法。
