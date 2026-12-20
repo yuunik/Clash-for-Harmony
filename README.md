@@ -272,18 +272,25 @@ library is packaged.
 
 - **Launching**: launch mode summary.
 - **App**: color mode (follow system / light / dark) and an auto-start switch (disabled in this build).
-- **Inbounds**: listener and system-proxy configuration, VPN access-control mode (allow all / allow
-  packages / disallow packages) and the per-app package picker.
+- **Inbounds**: VPN (route mode, DNS hijack, access control, package picker), the DNS listener
+  (listen address, IPv6, use hosts) and the HTTP & Socks5 listener (port, users). The remaining five
+  entries — system proxy, TUN, redirect, transport proxy, external controller — are listed but greyed
+  out with the reason they cannot be configured here.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
 - **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts.
 - **Help**: diagnostics and the bug report flow.
 
-Without a running kernel the Inbounds, Profiles-updater and Network categories are read-only: the
-editors still open, but saving reports "Core is not running" in the shared snackbar instead of
-silently succeeding. The VPN listener is the exception — its route mode, DNS hijack and access
-control feed the tunnel plan and are kept locally. The categories above describe settings the mihomo
-kernel does not expose yet, so they keep reporting that they are unsupported after connecting; only
-the kernel-backed surface (status, mode, proxies, providers, traffic) becomes live.
+The three editable listeners behave differently. The VPN entry is the tunnel plan: route mode, DNS
+hijack and access control are stored on the device and published to the VPN extension before the
+tunnel comes up, so it can be edited while the tunnel is down. DNS and HTTP & Socks5 are kernel state:
+they need a running core and are applied by re-parsing the configuration, so a changed port answers on
+the new port immediately. Saving either one without a kernel reports "Core is not running" in the
+shared snackbar; reaching a listener this platform cannot offer reports why instead of pretending the
+edit was applied.
+
+The remaining categories (Profiles updater, Network) describe settings the kernel does not expose
+yet, so they keep reporting that they are unsupported after connecting; only the kernel-backed
+surface (status, mode, proxies, providers, traffic) becomes live.
 
 ### 5. Theme and icon
 
