@@ -93,6 +93,18 @@ export class VpnPlanStore {
    * at all, which is a property of the platform rather than of this attempt.
    */
   static readonly KERNEL_UNAVAILABLE: string = 'kernel-unavailable';
+  /**
+   * Resolver the system hands to every tunnelled application.
+   *
+   * The core answers whatever arrives on the tunnel's port 53, so the address
+   * only has to be reachable *through* the tunnel. It must therefore sit
+   * outside the private ranges the exclusion mode routes around it: the old
+   * `172.19.0.2` was inside `172.16.0.0/12`, so queries left the tunnel and the
+   * applications kept whatever answers the carrier resolver supplied.
+   */
+  static readonly DEFAULT_DNS_ADDRESS: string = '198.18.0.2';
+  /** The address used before the tunnel owned the resolver; migrated on load. */
+  private static readonly LEGACY_DNS_ADDRESS: string = '172.19.0.2';
 
   private static store: preferences.Preferences | null = null;
 
@@ -116,7 +128,7 @@ export class VpnPlanStore {
       dnsHijack: true,
       address: '172.19.0.1',
       prefixLength: 30,
-      dnsAddress: '172.19.0.2',
+      dnsAddress: VpnPlanStore.DEFAULT_DNS_ADDRESS,
       mtu: 1500,
       trustedApplications: [],
       blockedApplications: [],
@@ -161,6 +173,11 @@ export class VpnPlanStore {
       plan.address = stored.address ?? plan.address;
       plan.prefixLength = stored.prefixLength ?? plan.prefixLength;
       plan.dnsAddress = stored.dnsAddress ?? plan.dnsAddress;
+      if (plan.dnsAddress === VpnPlanStore.LEGACY_DNS_ADDRESS) {
+        // Stored by a build whose resolver sat inside the excluded range, so it
+        // never reached the core; the address is rewritten instead of kept.
+        plan.dnsAddress = VpnPlanStore.DEFAULT_DNS_ADDRESS;
+      }
       plan.mtu = stored.mtu ?? plan.mtu;
       plan.trustedApplications = stored.trustedApplications ?? plan.trustedApplications;
       plan.blockedApplications = stored.blockedApplications ?? plan.blockedApplications;

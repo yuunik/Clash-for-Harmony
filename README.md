@@ -42,8 +42,13 @@ served by a mihomo kernel that runs inside the VPN extension ability.
   text fields, links and unique lists, plus a package picker for per-app access control and a bug
   report flow.
 - **VPN extension**: `ClashVpnAbility` extends `VpnExtensionAbility`, holds the tunnel parameters
-  (local `172.19.0.1/30`, DNS `172.19.0.2`) and route modes — default route, exclude private
+  (local `172.19.0.1/30`, DNS `198.18.0.2`) and route modes — default route, exclude private
   networks, or no route — and starts the mihomo kernel on the tunnel descriptor the system hands over.
+  The kernel answers the resolver itself: questions come back as fake addresses from `198.19.0.0/16`,
+  the upstream lookup runs over DoH through the tunnel, and TLS/QUIC/HTTP sniffing restores the host
+  name for applications that skip the resolver and dial an address they already had. Without those two
+  halves a tunnelled application reaches the address it was handed rather than the service it asked
+  for — which is what an empty response from a proxied page looks like.
   Connecting from the overview asks for the system VPN permission, waits until the kernel answers on
   `127.0.0.1:9090` and only then reports the tunnel as running; disconnecting stops the kernel before
   the interface goes away. A kernel that fails to start is reported with the kernel's own reason.

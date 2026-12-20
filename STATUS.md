@@ -276,6 +276,31 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 - 构建 `BUILD SUCCESSFUL`；先 `clean` 再全量构建，告警 12 条，全部落在
   `CoreSecret.ets:33/34` 与 `BugReportCrypto.ets:43–60`，本次改动未新增告警。
 
+## 隧道内网页打不开（已修复，真机验收）
+
+现象：概览 `Running`、`Test service connectivity` 全绿，但浏览器打开任何被墙站点报
+`NET_ERROR{ERR_EMPTY_RESPONSE, -324}`。
+
+- 判读：混合口 7890 经节点出网正常（`curl -x http://127.0.0.1:17891` 204 / 1.36s），
+  故障只在隧道内。`core.log` 里 App 流量是 `[TCP] 172.19.0.1:xxxxx --> 36.155.31.163:443`
+  这类纯 IP，且 `[DNS] www.youtube.com --> [31.13.92.37]`（Facebook 段）——上游明文 UDP
+  查询被改写，App 拿着错误地址直连，TCP 建起来后拿不到内容，就是 `ERR_EMPTY_RESPONSE`。
+  日志同时写着 `Sniffer is closed`。
+- 修复（`core_go/main.go::buildConfig`，dns/sniffer 两段只在 profile 缺省时注入）：
+  - `dns`：`enhanced-mode: fake-ip` + `fake-ip-range 198.19.0.1/16`，`nameserver` 换成
+    DoH（`https://223.5.5.5/dns-query`、`https://1.12.12.12/dns-query`），
+    这两条解析走隧道，明文改写不再生效；`default-nameserver` 仍是明文，只用于引导 DoH。
+  - `sniffer`：`enable` + `parse-pure-ip` + `override-destination`，HTTP 80/8080-8880、
+    TLS 443/8443、QUIC 443/8443。给绕过解析器的 App（浏览器自带缓存/私有 DoH）把域名
+    从 ClientHello 里读回来，并按域名而不是原地址出站。
+- 配套：`VpnPlan` 的系统解析器地址由 `172.19.0.2` 改为 `198.18.0.2`
+  （旧值在 `load()` 中迁移），`172.19.0.2` 落在 `172.16.0.0/12` 排除段里，查询根本进不了隧道。
+- 真机验证（Mate 60 Pro）：`Sniffer is loaded and working`；flow 变为
+  `--> youtube.com:80/443`、`--> m.youtube.com:443`、`--> www.google.com:443`；
+  浏览器 `m.youtube.com` 正常渲染（cookie 页），`google.com` 正常渲染首页。
+- 内核用 `core_go/build.ps1` 重建（`libclash_core.a` 108404756 字节），删三处 `libclash.so`
+  后重链接，`BUILD SUCCESSFUL`，无新增 ArkTS 告警。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）

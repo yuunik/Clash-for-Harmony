@@ -383,12 +383,61 @@ func buildConfig(raw []byte, ctrlPort int, secret string, fd int) ([]byte, error
 		document["interface-name"] = ""
 	}
 	if _, exists := document["dns"]; !exists {
+		// fake-ip is not a preference here, it is what makes a tunnel usable:
+		// the application only ever asks for a host name, and the answer decides
+		// whether the core still knows which host it is dialling. With plain
+		// answers the flow arrives as a bare address, so a profile that proxies
+		// by domain can only reload that address - and an address handed out by
+		// the carrier (or poisoned on the way) never reaches the service.
+		//
+		// The range deliberately stays away from 198.18.0.2, the address the
+		// extension hands the system as its resolver, so the two cannot collide.
 		document["dns"] = map[string]any{
 			"enable":        true,
 			"listen":        "127.0.0.1:1053",
-			"nameserver":    []string{"223.5.5.5", "119.29.29.29"},
 			"ipv6":          false,
-			"enhanced-mode": "normal",
+			"enhanced-mode": "fake-ip",
+			"fake-ip-range": "198.19.0.1/16",
+			// Plain UDP answers leave the device as they are and the carrier
+			// path rewrites them: `www.youtube.com` came back as a Facebook
+			// address more than once during the port. DoH is resolved through
+			// the tunnel, so the answer belongs to the question that was asked.
+			// `default-nameserver` stays plain on purpose - it only bootstraps
+			// the DoH endpoints and must not need the tunnel to work.
+			"default-nameserver": []string{"223.5.5.5", "119.29.29.29"},
+			"nameserver":         []string{"https://223.5.5.5/dns-query", "https://1.12.12.12/dns-query"},
+			// Names that must keep resolving for real: local devices, captive
+			// portal probes and time synchronisation never go through a proxy.
+			"fake-ip-filter": []string{
+				"*.lan",
+				"*.local",
+				"*.localdomain",
+				"*.home.arpa",
+				"localhost.*",
+				"+.msftconnecttest.com",
+				"+.msftncsi.com",
+				"time.*.com",
+				"ntp.*.com",
+			},
+		}
+	}
+	if _, exists := document["sniffer"]; !exists {
+		// Not every application asks the resolver first. A browser that keeps
+		// its own answers, or a page loaded from a cached address, dials a bare
+		// IP, and the flow then carries no host at all: a profile that proxies
+		// by name can only replay the address it was given. Reading the name
+		// back out of the TLS ClientHello / HTTP request restores it, and the
+		// destination is replaced so the proxy dials the name rather than the
+		// address that was handed to the application.
+		document["sniffer"] = map[string]any{
+			"enable":               true,
+			"parse-pure-ip":        true,
+			"override-destination": true,
+			"sniff": map[string]any{
+				"HTTP": map[string]any{"ports": []any{80, "8080-8880"}, "override-destination": true},
+				"TLS":  map[string]any{"ports": []any{443, 8443}, "override-destination": true},
+				"QUIC": map[string]any{"ports": []any{443, 8443}, "override-destination": true},
+			},
 		}
 	}
 	return yaml.Marshal(document)
