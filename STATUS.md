@@ -79,6 +79,17 @@
    代码里没有留半成品，SDK 声明位置与参数结构见
    `@hms.hds.HdsVisualComponent.d.ets`，日后有设计稿可重开。
 
+**遗留告警（21 条，同一类）**
+
+构建从 60 条降到 21 条：`Function may throw exceptions` 全部补了 try/catch，
+`getStringSync(Resource)` 弃用换成 id 重载，配置文件读取改用 `readTextSync`。
+剩下 20 条是加密 API 的 `The system capacity of this api '…' is not supported on
+all devices`（`BugReportCrypto` / `CoreSecret`），最后 1 条是 `PackagePicker` 的
+`GET_BUNDLE_INFO` 权限提示（权限已声明，静态提示仍在）。试过两种写法都没消掉：
+提前 `if (!canIUse('SystemCapability.Security.CryptoFramework')) return` 和把调用
+整体包进 `if (canIUse(...))`——说明这类不是调用形态问题，属于 SDK 侧的能力标注，
+要等华为给出可消的写法。
+
 **验收口径**
 
 | 项 | 状态 |
