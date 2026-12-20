@@ -18,6 +18,9 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -400,6 +403,7 @@ func (s *coreState) buildMux() *http.ServeMux {
 	mux.HandleFunc("/executor", s.handleExecutor)
 	mux.HandleFunc("/events", s.handleEvents)
 	mux.HandleFunc("/listeners", s.handleListeners)
+	mux.HandleFunc("/listeners/", s.handleListenerConfig)
 	mux.HandleFunc("/general", s.handleGeneral)
 	mux.HandleFunc("/traffic", s.handleTraffic)
 	mux.HandleFunc("/bandwidth", s.handleBandwidth)
@@ -555,6 +559,191 @@ func (s *coreState) handleListeners(writer http.ResponseWriter, request *http.Re
 		"ExternalController": {Enabled: running},
 	}}
 	writeJSON(writer, http.StatusOK, views)
+}
+
+// listenerConfigView is the per-listener document the settings page reads and
+// writes. Only the fields a listener really owns are filled in, so a page that
+// does not understand a field keeps its own default instead of showing a zero.
+type listenerConfigView struct {
+	Type       string            `json:"type"`
+	ListenAt   string            `json:"listenAt,omitempty"`
+	ListenAddr string            `json:"listenAddr,omitempty"`
+	Secret     string            `json:"secret,omitempty"`
+	Users      map[string]string `json:"users,omitempty"`
+	UseHosts   bool              `json:"useHosts,omitempty"`
+	IPv6       bool              `json:"ipv6,omitempty"`
+}
+
+// listenerPatch mirrors the writable part of listenerConfigView with pointers, so
+// an omitted field keeps the running value instead of being reset to zero.
+type listenerPatch struct {
+	ListenAt   *string           `json:"listenAt"`
+	ListenAddr *string           `json:"listenAddr"`
+	Secret     *string           `json:"secret"`
+	Users      map[string]string `json:"users"`
+	UseHosts   *bool             `json:"useHosts"`
+	IPv6       *bool             `json:"ipv6"`
+}
+
+// handleListenerConfig serves `/listeners/{type}/config`.
+//
+// Only the listeners this build can actually change are writable. System proxy,
+// redirect and transparent proxy have no equivalent on this platform, and the
+// controller address is fixed by the app's own control channel, so those answer
+// 501 and the page greys them out instead of pretending an edit took effect.
+func (s *coreState) handleListenerConfig(writer http.ResponseWriter, request *http.Request) {
+	rest := strings.TrimPrefix(request.URL.Path, "/listeners/")
+	parts := strings.Split(rest, "/")
+	if len(parts) != 2 || parts[1] != "config" {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "unknown listener endpoint"})
+		return
+	}
+	kind, err := url.PathUnescape(parts[0])
+	if err != nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "invalid listener name"})
+		return
+	}
+
+	switch request.Method {
+	case http.MethodGet:
+		s.readListenerConfig(writer, kind)
+	case http.MethodPatch:
+		s.writeListenerConfig(writer, request, kind)
+	default:
+		writeJSON(writer, http.StatusMethodNotAllowed, map[string]string{"message": "method not allowed"})
+	}
+}
+
+func (s *coreState) readListenerConfig(writer http.ResponseWriter, kind string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cfg == nil {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "core not running"})
+		return
+	}
+
+	switch kind {
+	case "HTTPSocks5":
+		port := s.cfg.General.MixedPort
+		if port == 0 {
+			port = s.cfg.General.Port
+		}
+		if port == 0 {
+			port = s.cfg.General.SocksPort
+		}
+		users := map[string]string{}
+		for _, entry := range s.cfg.General.Authentication {
+			if index := strings.IndexByte(entry, ':'); index > 0 {
+				users[entry[:index]] = entry[index+1:]
+			}
+		}
+		writeJSON(writer, http.StatusOK, listenerConfigView{
+			Type:       kind,
+			ListenAt:   strconv.Itoa(port),
+			ListenAddr: s.cfg.General.BindAddress,
+			Users:      users,
+		})
+	case "DNS":
+		writeJSON(writer, http.StatusOK, listenerConfigView{
+			Type:     kind,
+			ListenAt: s.cfg.DNS.Listen,
+			IPv6:     s.cfg.DNS.IPv6,
+			UseHosts: s.cfg.DNS.UseHosts,
+		})
+	case "ExternalController":
+		writeJSON(writer, http.StatusOK, listenerConfigView{
+			Type:     kind,
+			ListenAt: s.ctrlAddr,
+			Secret:   s.secret,
+		})
+	default:
+		writeJSON(writer, http.StatusNotImplemented, map[string]string{
+			"message": kind + " cannot be configured on this platform",
+		})
+	}
+}
+
+func (s *coreState) writeListenerConfig(writer http.ResponseWriter, request *http.Request, kind string) {
+	body, err := io.ReadAll(io.LimitReader(request.Body, 1<<20))
+	if err != nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "cannot read the body"})
+		return
+	}
+	var patch listenerPatch
+	if len(body) > 0 {
+		if err := json.Unmarshal(body, &patch); err != nil {
+			writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "invalid listener configuration"})
+			return
+		}
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cfg == nil {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "core not running"})
+		return
+	}
+
+	switch kind {
+	case "HTTPSocks5":
+		if patch.ListenAt != nil {
+			port, err := strconv.Atoi(strings.TrimSpace(*patch.ListenAt))
+			if err != nil || port <= 0 || port > 65535 {
+				writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "the listen port must be 1-65535"})
+				return
+			}
+			// One mixed port serves both protocols; leaving the http and socks
+			// ports set would keep the old listeners bound as well.
+			s.cfg.General.MixedPort = port
+			s.cfg.General.Port = 0
+			s.cfg.General.SocksPort = 0
+		}
+		if patch.ListenAddr != nil {
+			s.cfg.General.BindAddress = strings.TrimSpace(*patch.ListenAddr)
+		}
+		if patch.Users != nil {
+			s.cfg.General.Authentication = authEntries(patch.Users)
+		}
+	case "DNS":
+		if patch.ListenAt != nil {
+			listen := strings.TrimSpace(*patch.ListenAt)
+			s.cfg.DNS.Listen = listen
+			// An empty address is how the page turns the listener off; the kernel
+			// has no separate switch for it.
+			s.cfg.DNS.Enable = listen != ""
+		}
+		if patch.IPv6 != nil {
+			s.cfg.DNS.IPv6 = *patch.IPv6
+		}
+		if patch.UseHosts != nil {
+			s.cfg.DNS.UseHosts = *patch.UseHosts
+		}
+	default:
+		writeJSON(writer, http.StatusNotImplemented, map[string]string{
+			"message": kind + " cannot be configured on this platform",
+		})
+		return
+	}
+
+	// Applying the parsed configuration again is what rebinds the listeners; the
+	// process and the tunnel descriptor stay where they are.
+	executor.ApplyConfig(s.cfg, true)
+	writeJSON(writer, http.StatusOK, map[string]string{"type": kind})
+}
+
+// authEntries turns the page's user map into the kernel's "user:password" list,
+// sorted so the stored form does not depend on map iteration order.
+func authEntries(users map[string]string) []string {
+	names := make([]string, 0, len(users))
+	for name := range users {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	entries := make([]string, 0, len(names))
+	for _, name := range names {
+		entries = append(entries, name+":"+users[name])
+	}
+	return entries
 }
 
 func (s *coreState) handleGeneral(writer http.ResponseWriter, request *http.Request) {
