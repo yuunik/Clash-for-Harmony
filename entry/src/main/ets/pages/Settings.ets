@@ -124,13 +124,13 @@ export struct Settings {
 
   private async loadNetwork(): Promise<void> {
     try {
-      const outbound = await this.core.store.getOutbound();
+      const outbound = await this.core.getOutbound();
       this.outboundIpv6 = outbound.ipv6;
     } catch (error) {
       this.outboundIpv6 = false;
     }
     try {
-      const resolver = await this.core.store.getResolver();
+      const resolver = await this.core.getResolver();
       this.resolverPrimaryServers = resolver.primaryServers ?? [];
       this.resolverFallbackServers = resolver.fallbackServers ?? [];
       this.resolverBootstrapServers = resolver.bootstrapServers ?? [];
@@ -142,7 +142,7 @@ export struct Settings {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const fakeIP = await this.core.store.getFakeIP();
+      const fakeIP = await this.core.getFakeIP();
       this.fakeIpEnabled = fakeIP.enabled;
       this.fakeIpRange = fakeIP.range;
       this.fakeIpFilter = fakeIP.filter ?? [];
@@ -150,14 +150,14 @@ export struct Settings {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const iface = await this.core.store.getInterface();
+      const iface = await this.core.getInterface();
       this.ifaceAutoDetect = iface.autoDetect ?? false;
       this.ifaceName = iface.name;
     } catch (error) {
       // Keep the defaults when the core is unreachable.
     }
     try {
-      const hosts = await this.core.store.getHosts();
+      const hosts = await this.core.getHosts();
       this.hostEntries = Settings.encodeHosts(hosts.hosts ?? {});
     } catch (error) {
       this.hostEntries = [];
@@ -1054,7 +1054,7 @@ export struct Settings {
       nameServerPolicy: policy
     };
     try {
-      await this.core.store.patchResolver(config);
+      await this.core.patchResolver(config);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_resolver'), [CoreErrors.describe(err)]));
@@ -1070,7 +1070,7 @@ export struct Settings {
       filter: this.fakeIpFilter
     };
     try {
-      await this.core.store.patchFakeIP(config);
+      await this.core.patchFakeIP(config);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_fakeip'), [CoreErrors.describe(err)]));
@@ -1082,7 +1082,7 @@ export struct Settings {
   private async patchOutbound(): Promise<void> {
     try {
       const outbound: ClashNetworkOutbound = { ipv6: this.outboundIpv6 };
-      await this.core.store.patchOutbound(outbound);
+      await this.core.patchOutbound(outbound);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [CoreErrors.describe(err)]));
@@ -1097,7 +1097,7 @@ export struct Settings {
         name: this.ifaceName,
         autoDetect: this.ifaceAutoDetect
       };
-      await this.core.store.patchInterface(iface);
+      await this.core.patchInterface(iface);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_interface'), [CoreErrors.describe(err)]));
@@ -1109,7 +1109,7 @@ export struct Settings {
   private async patchHosts(): Promise<void> {
     try {
       const hosts: ClashHosts = { hosts: Settings.decodeHosts(this.hostEntries) };
-      await this.core.store.patchHosts(hosts);
+      await this.core.patchHosts(hosts);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_update_hosts'), [CoreErrors.describe(err)]));

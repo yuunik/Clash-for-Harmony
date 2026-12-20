@@ -15,7 +15,8 @@ import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './Vpn
 import {
   ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
   ClashListener, ClashListenerConfig, ClashListenerType, ClashProfile, ClashProxy, ClashProxyType,
-  ClashProvider, ClashTransmitBytes, ClashMode
+  ClashProvider, ClashTransmitBytes, ClashMode, ClashResolver, ClashFakeIP, ClashHosts,
+  ClashNetworkInterface, ClashNetworkOutbound
 } from '../model/ClashModels';
 
 /** One frame of the core's `/events` stream. */
@@ -590,6 +591,53 @@ export class CoreService {
       throw new ListenerUnsupportedError(type);
     }
     await this.api.patchListenerConfig(type, config);
+  }
+
+  // ---- Network settings -------------------------------------------------
+
+  /**
+   * Network settings are kernel state: they change how the running tunnel
+   * resolves names and reaches the network. Without a kernel the sandbox core
+   * raises CoreNotRunningError rather than storing a value nothing would read.
+   */
+  async getResolver(): Promise<ClashResolver> {
+    return this.api.getResolver();
+  }
+
+  async patchResolver(value: ClashResolver): Promise<void> {
+    await this.api.patchResolver(value);
+  }
+
+  async getFakeIP(): Promise<ClashFakeIP> {
+    return this.api.getFakeIP();
+  }
+
+  async patchFakeIP(value: ClashFakeIP): Promise<void> {
+    await this.api.patchFakeIP(value);
+  }
+
+  async getOutbound(): Promise<ClashNetworkOutbound> {
+    return this.api.getOutbound();
+  }
+
+  async patchOutbound(value: ClashNetworkOutbound): Promise<void> {
+    await this.api.patchOutbound(value);
+  }
+
+  async getInterface(): Promise<ClashNetworkInterface> {
+    return this.api.getInterface();
+  }
+
+  async patchInterface(value: ClashNetworkInterface): Promise<void> {
+    await this.api.patchInterface(value);
+  }
+
+  async getHosts(): Promise<ClashHosts> {
+    return this.api.getHosts();
+  }
+
+  async patchHosts(value: ClashHosts): Promise<void> {
+    await this.api.patchHosts(value);
   }
 
   async getProfiles(): Promise<ClashProfile[]> {
