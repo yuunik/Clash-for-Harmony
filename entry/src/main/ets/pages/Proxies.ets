@@ -11,6 +11,18 @@ import { formatDelay } from '../common/Format';
 /** Two members per row from the 600vp breakpoint the reference client uses. */
 const TWO_COLUMN_WIDTH: number = 600;
 
+/** Height of the toolbar that carries the page-level action. */
+const TOOLBAR_HEIGHT: number = 56;
+
+/** Gap between the toolbar and the panel that drops below it. */
+const TOOLBAR_GAP: number = 8;
+
+/** How far a member row is inset from its group header, so it reads as a child. */
+const MEMBER_INDENT: number = 8;
+
+/** Gap between a group header and its first member row. */
+const MEMBER_GAP: number = 8;
+
 /** One rendered line of a group: one member, or two when the window is wide. */
 class ProxyRow {
   key: string;
@@ -147,12 +159,29 @@ export struct Proxy {
   @State private hidden: string[] = [];
   @State private columns: number = 1;
   @State private firstVisible: number = 0;
+  /** Cap for the groups panel, in vp, from the window height. */
+  @State private panelMaxHeight: number = 420;
 
   private scroller: ListScroller = new ListScroller();
   private core: CoreService = CoreService.get();
 
   aboutToAppear(): void {
     this.columns = this.detectColumns();
+    this.panelMaxHeight = this.detectPanelMaxHeight();
+    // The tab stays alive once created, so a tunnel that comes up later would
+    // otherwise never be seen: the page would keep the empty snapshot it read
+    // while the kernel was still starting. A tunnel that stops drops the groups
+    // for the same reason - they no longer describe anything reachable.
+    this.core.onRunningChanged((running: boolean) => {
+      if (running) {
+        this.reload();
+        return;
+      }
+      this.views = [];
+      this.panelGroups = [];
+      this.loadError = '';
+      this.showGroupList = false;
+    });
     this.loadHidden().then(() => this.reload());
   }
 
@@ -200,6 +229,22 @@ export struct Proxy {
       console.warn(`Unable to read the display size: ${(error as Error).message}`);
     }
     return 1;
+  }
+
+  /**
+   * Height budget for the groups panel: it may cover most of the list, never the
+   * whole window, so the page behind it stays recognisable.
+   */
+  private detectPanelMaxHeight(): number {
+    try {
+      const info: display.Display = display.getDefaultDisplaySync();
+      if (info.densityPixels > 0) {
+        return Math.floor(info.height / info.densityPixels * 0.6);
+      }
+    } catch (error) {
+      console.warn(`Unable to read the display size: ${(error as Error).message}`);
+    }
+    return 420;
   }
 
   private groupOf(name: string): ProxyGroupView | null {
@@ -353,6 +398,37 @@ export struct Proxy {
 
   // ---- Sections ---------------------------------------------------------
 
+  /**
+   * Page-level action, kept out of the list body.
+   *
+   * It used to float over the list, which put it on top of the sticky group
+   * header: the header's own icons were covered by it and the card ended in a
+   * notch.
+   */
+  @Builder
+  HeaderSection() {
+    Row() {
+      SymbolGlyph($r('sys.symbol.list_bullet'))
+        .fontSize(22)
+        .fontColor([this.panelGroups.length > 0 ? Theme.PRIMARY : Theme.OUTLINE])
+        .width(44)
+        .height(44)
+        .borderRadius(Theme.RADIUM_SMALL)
+        .backgroundColor(this.showGroupList ? Theme.SECONDARY_CONTAINER : Theme.SURFACE)
+        .accessibilityText($r('app.string.i18n_proxy_group_header_open_groups_list'))
+        .onClick(() => {
+          if (this.panelGroups.length === 0) {
+            return;
+          }
+          this.showGroupList = !this.showGroupList;
+        })
+    }
+    .width('100%')
+    .height(TOOLBAR_HEIGHT)
+    .padding({ left: Theme.PAGE_PADDING, right: Theme.PAGE_PADDING })
+    .justifyContent(FlexAlign.End)
+  }
+
   @Builder
   EmptySection() {
     Column() {
@@ -414,15 +490,31 @@ export struct Proxy {
   @Builder
   GroupHeader(group: ProxyGroupView) {
     Row({ space: 4 }) {
-      Text(group.now.length > 0
+      // Name over selection: one line with `name > now` ran out of width and
+      // cut the selected member off, which is the part worth reading.
+      Column({ space: 2 }) {
+        Text(group.name)
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(Theme.ON_PRIMARY_CONTAINER)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+
+        if (group.now.length > 0) {
+          Text(group.now)
+            .fontSize(12)
+            .fontColor(Theme.ON_PRIMARY_CONTAINER)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      .accessibilityText(group.now.length > 0
         ? I18n.format($r('app.string.i18n_proxy_group_header_with_now'), [group.name, group.now])
         : I18n.format($r('app.string.i18n_proxy_group_header_without_now'), [group.name]))
-        .fontSize(16)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(Theme.ON_PRIMARY_CONTAINER)
-        .layoutWeight(1)
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       this.HeaderAction(
         $r('sys.symbol.arrow_clockwise'),
@@ -441,19 +533,15 @@ export struct Proxy {
         () => {
           this.toggleHidden(group);
         })
-
-      this.HeaderAction(
-        $r('sys.symbol.list_bullet'),
-        $r('app.string.i18n_proxy_group_header_open_groups_list'),
-        Theme.ON_PRIMARY_CONTAINER,
-        () => {
-          this.showGroupList = true;
-        })
     }
     .width('100%')
     .padding({ left: 12, right: 4, top: 2, bottom: 2 })
     .borderRadius(Theme.RADIUM_SMALL)
     .backgroundColor(Theme.PRIMARY_CONTAINER)
+    // `ListItemGroup` spaces the rows inside the group but leaves the header
+    // glued to the first one; the margin is what separates a group from its
+    // members.
+    .margin({ bottom: MEMBER_GAP })
   }
 
   @Builder
@@ -489,11 +577,14 @@ export struct Proxy {
     }
     .width('100%')
     .padding({ left: 10, right: 4, top: 6, bottom: 6 })
-    .borderRadius(Theme.RADIUM_MEDIUM)
-    .backgroundColor(group.now === proxy.name ? Theme.SECONDARY_CONTAINER : Theme.SURFACE)
+    .borderRadius(Theme.RADIUM_SMALL)
+    // A member sits on the container tone rather than on the page surface, and
+    // the selected one is marked by a bar on its leading edge: a full fill in
+    // the header's own blue made the chosen node look like a second group.
+    .backgroundColor(group.now === proxy.name ? Theme.SECONDARY_CONTAINER : Theme.SURFACE_CONTAINER)
     .border(group.now === proxy.name
-      ? { width: 0 }
-      : { width: 1, color: Theme.SECONDARY_CONTAINER })
+      ? { width: { left: 3 }, color: Theme.PRIMARY }
+      : { width: 1, color: Theme.OUTLINE_VARIANT })
     .onClick(() => {
       this.selectMember(group, proxy);
     })
@@ -515,38 +606,41 @@ export struct Proxy {
       }
     }
     .width('100%')
+    .padding({ left: MEMBER_INDENT, right: MEMBER_INDENT })
   }
 
   @Builder
   GroupListPanel() {
-    Column() {
-      Scroll() {
-        Column() {
-          ForEach(this.panelGroups, (group: ProxyGroupView) => {
-            Text(group.name)
-              .fontSize(15)
-              .width('100%')
-              .padding({ left: 10, right: 10, top: 12, bottom: 12 })
-              .borderRadius(Theme.RADIUM_SMALL)
-              .fontColor(this.panelColor(group.name))
-              .backgroundColor(this.panelBackground(group.name))
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .onClick(() => {
-                this.openGroup(group.name);
-              })
-          }, (group: ProxyGroupView) => group.name)
-        }
-        .width('100%')
+    Scroll() {
+      Column() {
+        ForEach(this.panelGroups, (group: ProxyGroupView) => {
+          Text(group.name)
+            .fontSize(15)
+            .width('100%')
+            .padding({ left: 10, right: 10, top: 12, bottom: 12 })
+            .borderRadius(Theme.RADIUM_SMALL)
+            .fontColor(this.panelColor(group.name))
+            .backgroundColor(this.panelBackground(group.name))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .onClick(() => {
+              this.openGroup(group.name);
+            })
+        }, (group: ProxyGroupView) => group.name)
       }
-      .layoutWeight(1)
+      .width('100%')
     }
+    // Rows start at the top and the panel is only as tall as they need: a fixed
+    // 60% sheet with one group read as an empty dialog over the list.
+    .align(Alignment.Top)
+    .scrollBar(BarState.Auto)
+    .constraintSize({ maxHeight: this.panelMaxHeight })
     .width('70%')
-    .height('60%')
     .padding(10)
+    .margin({ top: TOOLBAR_HEIGHT + TOOLBAR_GAP, right: TOOLBAR_GAP })
     .borderRadius(Theme.RADIUM_MEDIUM)
-    .backgroundColor(Theme.SURFACE)
-    .border({ width: 1, color: Theme.SECONDARY_CONTAINER })
+    .backgroundColor(Theme.SURFACE_CONTAINER)
+    .border({ width: 1, color: Theme.OUTLINE_VARIANT })
   }
 
   @Builder
@@ -567,7 +661,7 @@ export struct Proxy {
     .sticky(StickyStyle.Header)
     .scrollBar(BarState.Off)
     // Bottom inset for the floating tab island, which overlaps the page.
-    .padding({ left: 16, right: 16, top: 12, bottom: 96 })
+    .padding({ left: 16, right: 16, top: 4, bottom: 96 })
     .onScrollIndex((start: number) => {
       if (start !== this.firstVisible) {
         this.firstVisible = start;
@@ -577,34 +671,32 @@ export struct Proxy {
 
   build() {
     Stack({ alignContent: Alignment.TopEnd }) {
-      if (this.loadError.length > 0) {
-        this.ErrorSection()
-      } else if (this.views.length === 0) {
-        this.EmptySection()
-      } else {
-        this.ListSection()
-      }
+      Column() {
+        this.HeaderSection()
 
-      if (this.panelGroups.length > 0) {
-        Column({ space: 8 }) {
-          if (this.showGroupList) {
-            this.GroupListPanel()
-          }
-
-          SymbolGlyph($r('sys.symbol.list_bullet'))
-            .fontSize(24)
-            .fontColor([Theme.PRIMARY])
-            .width(44)
-            .height(44)
-            .borderRadius(Theme.RADIUM_SMALL)
-            .backgroundColor(Theme.SURFACE)
-            .accessibilityText($r('app.string.i18n_proxy_group_header_open_groups_list'))
-            .onClick(() => {
-              this.showGroupList = !this.showGroupList;
-            })
+        if (this.loadError.length > 0) {
+          this.ErrorSection()
+        } else if (this.views.length === 0) {
+          this.EmptySection()
+        } else {
+          this.ListSection()
         }
-        .padding({ top: 12, right: 12 })
-        .alignItems(HorizontalAlign.End)
+      }
+      .width('100%')
+      .height('100%')
+
+      if (this.showGroupList && this.panelGroups.length > 0) {
+        // The panel floats over the list, so everything outside it takes the
+        // tap and closes it; a member underneath must not be selected instead.
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor(Theme.SCRIM)
+          .onClick(() => {
+            this.showGroupList = false;
+          })
+
+        this.GroupListPanel()
       }
     }
     .width('100%')

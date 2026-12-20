@@ -301,6 +301,43 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 - 内核用 `core_go/build.ps1` 重建（`libclash_core.a` 108404756 字节），删三处 `libclash.so`
   后重链接，`BUILD SUCCESSFUL`，无新增 ArkTS 告警。
 
+## 代理页布局异常（已修复，真机验收）
+
+现象（连通后进入 Proxy）：
+
+- 右上角浮动的"群组列表"按钮压在吸顶组头上，组头卡片右端出现豁口，组头自带的 list 图标被遮；
+- 组头单行 `组名 > 选中节点` 在三颗 44vp 操作图标挤压下截断成 `GLaDOS > Clash No …`；
+- 群组面板固定 `width 70% / height 60%` 且内部居中，只有一个组时表现为整块深色空面板里
+  孤零零一行文本，还压在组头上；
+- 标签页常驻，隧道后起时页面停留在空快照，连通之后切过去仍显 `No Group`。
+
+修复（`entry/src/main/ets/pages/Proxies.ets`）：
+
+- 新增页级工具条 `HeaderSection`（高 56vp、右对齐 44vp `list_bullet`，没有分组时灰显且点击无效），
+  删掉盖住组头的浮动按钮；列表顶部内边距 12→4vp。
+- `GroupListPanel` 改为贴内容高度：`Scroll.align(Top)` + `constraintSize({ maxHeight })`，
+  上限取窗口高的 60%（`detectPanelMaxHeight`），顶部对齐工具条下方 8vp，背景
+  `SURFACE_CONTAINER`、描边 `OUTLINE_VARIANT`。
+- `build()` 改为 `Stack{ Column{ 工具条 + 错误/空/列表 } + 遮罩 + 面板 }`，遮罩用新 token
+  `scrim`（base `#66000000` / dark `#99000000`，挂到 `Theme.SCRIM`），点遮罩关闭；
+  面板打开时工具条图标底色转 `SECONDARY_CONTAINER`。
+- `GroupHeader` 改两行：16fp 组名 / 12fp 选中节点，各自 ellipsis；`accessibilityText`
+  仍走 `with_now` / `without_now` 格式串，两条文案保持接线。组头第三颗 list 图标删掉，
+  它和工具条那颗是同一个动作，重复显示。
+- 层级与间距：组头与首条成员之间的 8vp 间距靠 `GroupHeader` 的 `margin({ bottom: 8 })`
+  （`ListItemGroup` 的 `space` 只管成员之间，管不到组头到首行）；成员行左右各缩进 8vp
+  （`MEMBER_INDENT`），底色改 `SURFACE_CONTAINER` + `OUTLINE_VARIANT` 细描边，选中项
+  改为左侧 3vp `PRIMARY` 竖条，不再整块填成组头那种蓝，避免看起来像第二个组。
+- `aboutToAppear` 订阅 `core.onRunningChanged`：隧道起来重读分组，隧道停下清空分组，
+  解决"连通后仍停在 No Group"。
+- 列表底部留 96vp，避免浮动 tab 岛压住最后一排成员。
+
+真机验证（Mate 60 Pro，VPN Running）：工具条与列表分离、组头两行完整、10 条成员行完整；
+面板贴内容高度并带整页遮罩，点遮罩可关闭；点组头刷新做组内 url-test 后延迟文本出现
+（1202ms 橙、1037ms / 1126ms / 1312ms / 1458ms，`0ms` 与未测保持 muted）；点成员切换选中后
+组头第二行与高亮同步；Idle 时为空态 `No Group`；点 Connect 后 1 秒内切到 Proxy 已能看到分组。
+`BUILD SUCCESSFUL`，ArkTS 告警仍为基线 12 条。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）

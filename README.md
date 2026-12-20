@@ -32,11 +32,17 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 - **Profile management**: create a profile from a subscription link or a local file through a single
   bottom sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
   Profiles are persisted in the app sandbox.
-- **Proxy control**: every policy group stacked in one list with a sticky header per group and a
-  quick-jump panel that follows the first visible group; two members per row from 600vp; a group can
-  be hidden, and the panel is where a hidden group can be brought back. Both a group-wide health
-  check and a per-node one refresh the latency shown next to the node, coloured by band (under
-  300 ms, under 1000 ms, above) with an untested or timed-out node left muted.
+- **Proxy control**: every policy group stacked in one list with a sticky header per group; the
+  header prints the group name over the selected member and carries the group health check and the
+  hide toggle. A gap and a small indent separate the header from its members, and the selected node
+  is marked by a bar on its leading edge, so a group reads as a parent with its nodes underneath.
+  The quick-jump panel opens from the page toolbar - its only entry - rather than a
+  button floating over the list, sits below that toolbar over a scrim that closes it on tap, and is
+  only as tall as its rows; two members per row from 600vp; a group can be hidden, and the panel is
+  where a hidden group can be brought back. The page re-reads its groups when the tunnel comes up or
+  stops, so it never keeps the empty snapshot it took while the kernel was starting. Both a
+  group-wide health check and a per-node one refresh the latency shown next to the node, coloured by
+  band (under 300 ms, under 1000 ms, above) with an untested or timed-out node left muted.
 - **Settings categories**: Launching, App, Inbounds, Profiles updater, Network (outbound IPv6,
   resolver, fake-IP, network interface, hosts) and Help; preference widgets for switches, selectors,
   text fields, links and unique lists, plus a package picker for per-app access control and a bug

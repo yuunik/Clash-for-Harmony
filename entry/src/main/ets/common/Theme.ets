@@ -32,6 +32,8 @@ export class Theme {
    * in both colour modes instead of disappearing into the dark surface.
    */
   static readonly ICON_PLATE: ResourceColor = $r('app.color.icon_plate');
+  /** Dimming layer behind a panel that covers the page it belongs to. */
+  static readonly SCRIM: ResourceColor = $r('app.color.scrim');
 
   static readonly RADIUM_SMALL: number = 8;
   static readonly RADIUM_MEDIUM: number = 12;

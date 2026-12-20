@@ -79,6 +79,10 @@
     {
       "name": "icon_plate",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "scrim",
+      "value": "#99000000"
     }
   ]
 }
