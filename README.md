@@ -9,7 +9,7 @@
 Clash for Harmony is a native HarmonyOS NEXT port of a Clash proxy client, modeled on the Android
 Clash for Android layout. It is not a cross-platform shell: the UI, abilities and VPN service are
 written directly against HarmonyOS kits (ArkTS + ArkUI, Stage model), and the control surface is
-backed by an in-process core implementation before a real kernel is attached.
+served by a mihomo kernel that runs inside the VPN extension ability.
 
 - Platform: HarmonyOS NEXT, SDK API 26 / HarmonyOS 26.0.0 (`compileSdkVersion 26.0.1`, compatible/target `26.0.0`).
 - Stack: ArkTS + ArkUI + Stage model + `VpnExtensionAbility` + HDS immersive material (`@kit.UIDesignKit`) + CMake/NAPI bridge.
@@ -18,29 +18,37 @@ backed by an in-process core implementation before a real kernel is attached.
 
 ## Features
 
-- **Overview dashboard**: app banner, running status, live traffic and bandwidth, outbound mode,
-  active profile, proxy providers, listener list and statistics; the actions card manages providers
-  and clears statistics.
+- **Overview dashboard**: app banner, running status with a connect/disconnect button, live traffic and
+  bandwidth, outbound mode, active profile, proxy providers, listener list and statistics; the actions
+  card manages providers and clears statistics.
 - **Profile management**: import URL subscriptions, local files or YAML text through a single bottom
-  sheet; set the active profile, edit YAML, update a remote subscription, copy the subscription link,
-  or delete a profile. Profiles are persisted in the app sandbox.
+  sheet; set the active profile, edit YAML, update a remote subscription, or delete a profile.
+  Profiles are persisted in the app sandbox.
 - **Proxy control**: proxy groups with sticky headers, a group filter panel, per-node selection and
   URL-test latency results.
 - **Settings categories**: Launching, App, Inbounds, Profiles updater, Network (outbound IPv6,
   resolver, fake-IP, network interface, hosts) and Help; preference widgets for switches, selectors,
   text fields, links and unique lists, plus a package picker for per-app access control and a bug
   report flow.
-- **VPN extension**: `ClashVpnAbility` extends `VpnExtensionAbility` and holds the tunnel parameters
+- **VPN extension**: `ClashVpnAbility` extends `VpnExtensionAbility`, holds the tunnel parameters
   (local `172.19.0.1/30`, DNS `172.19.0.2`) and route modes — default route, exclude private
-  networks, or no route. The ability lifecycle is wired through `CoreService.start/stop`; the
-  dashboard does not yet surface a start/stop control.
+  networks, or no route — and starts the mihomo kernel on the tunnel descriptor the system hands over.
+  Connecting from the overview asks for the system VPN permission, waits until the kernel answers on
+  `127.0.0.1:9090` and only then reports the tunnel as running; disconnecting stops the kernel before
+  the interface goes away. A kernel that fails to start is reported with the kernel's own reason.
 - **Four-language UI**: English is the default (`base`), with `zh_CN`, `ja_JP` and `ko_KR` string
   qualifiers; unsupported system languages resolve to English.
 - **Light and dark themes**: in-app colors, the start window, the splash/banner artwork and the
   launcher icon all follow the color mode (follow system / light / dark).
-- **Local control surface**: `CoreService` dispatches to the sandbox-backed `LocalCore` by default
-  and switches to the HTTP/control-socket API (`ClashApi`, `127.0.0.1:9090`) once a real kernel is
-  attached.
+- **Control surface split**: `CoreService` owns two surfaces. Profiles, sessions and the client-only
+  configuration categories stay on the sandbox-backed `LocalCore` (they are files, not kernel state);
+  the runtime surface (`/status`, `/general`, `/listeners`, proxies, providers, traffic, bandwidth,
+  connection counters) comes from the kernel's API on `127.0.0.1:9090` once the tunnel is up. Without
+  a kernel, `LocalCore` is read-only for runtime calls: profile import, editing and selection stay real
+  (they persist in the app sandbox), while the outbound mode, listeners, proxy selection, providers,
+  network settings and statistics report "Core is not running" instead of pretending the change was
+  applied. Settings the app owns but the kernel does not expose yet (Inbounds, Profiles updater,
+  Network) keep reporting that they are unsupported while the kernel is running.
 
 ## Icons and splash screen
 
@@ -70,18 +78,25 @@ Clash-for-Harmony/
 ├── hvigorfile.ts                    Project hvigor script
 ├── hvigor/                          hvigor settings
 ├── oh-package.json5                 Package info and dependencies
-├── core_go/                         Go core source (placeholder cross-compile, not a hvigor module)
-│   ├── main.go
-│   └── build.sh
+├── core_go/                         Go kernel source (mihomo wrapper, not a hvigor module)
+│   ├── main.go                      Kernel entry, loopback adapter and NAPI exports
+│   ├── go.mod / go.sum              Pinned mihomo version
+│   ├── ohos_g.c                     Per-thread `g` slot in a pthread key (OHOS TLS workaround)
+│   ├── ohos/                        Go runtime overlay and the patched gVisor file
+│   ├── build.sh                     Cross-compile from Linux/macOS
+│   └── build.ps1                    Cross-compile from Windows
 ├── cat_vpn/                         Upstream Android/Gradle source kept for reference only
+├── .agents/                         Agent skills: repo conventions and HarmonyOS NEXT reference
 └── entry/                           Main HAP module
-    ├── build-profile.json5          Module build config
+    ├── build-profile.json5          Module build config (`externalNativeOptions`, arm64-v8a)
     ├── hvigorfile.ts                Module hvigor script
+    ├── libs/arm64-v8a/              Prebuilt kernel: `libclash_core.a` (+ generated header)
     └── src/main/
         ├── module.json5             Ability, VPN extension, and permissions
         ├── cpp/                     NAPI C++ bridge
         │   ├── CMakeLists.txt
-        │   └── clash_napi.cpp
+        │   ├── clash_napi.cpp
+        │   └── types/libclash/      Type declarations for the `libclash.so` import
         ├── ets/
         │   ├── entryability/        EntryAbility (UI entry, bootstrap, launcher icon)
         │   ├── vpnability/          ClashVpnAbility (VPN extension)
@@ -99,9 +114,13 @@ Clash-for-Harmony/
 
 - DevEco Studio with the HarmonyOS SDK API 26 (HarmonyOS 26.0.0).
 - The hvigor command-line tool bundled with DevEco Studio.
-- No prebuilt native library is committed; the UI currently runs against the in-process `LocalCore`
-  fallback. The NAPI bridge in `entry/src/main/cpp` and the Go core in `core_go` are scaffolding for a
-  later real kernel integration.
+- Go 1.24+ and the HarmonyOS NDK (bundled with DevEco Studio) when rebuilding the kernel.
+- `entry/libs/arm64-v8a/libclash_core.a` is not committed. Build it once with `core_go/build.ps1`
+  (Windows) or `core_go/build.sh` (Linux/macOS) before assembling the HAP: `CMakeLists.txt` links it
+  into `libclash.so` statically.
+- `core_go/build.ps1` patches two dependencies on the fly, so the first build needs network access to
+  the module proxy: the Go runtime overlay in `core_go/ohos/` and a local copy of the patched gVisor
+  module (see [Rebuilding the kernel](#rebuilding-the-kernel)).
 
 ### Building the HAP
 
@@ -120,29 +139,119 @@ A successful build reports `BUILD SUCCESSFUL`. The output is
 `entry/build/default/outputs/default/entry-default-signed.hap` (debug signing from
 `build-profile.json5`).
 
-### Rebuilding the Go core (optional)
+The HAP carries two arm64-v8a libraries: `libclash.so` (NAPI bridge plus the statically linked mihomo
+kernel, compiled by hvigor through `externalNativeOptions`) and `libc++_shared.so`.
 
-`core_go/build.sh` cross-compiles the Go core to `libclash_go.so` for `openharmony/arm64`. Set
-`OHOS_NDK_HOME` to the HarmonyOS NDK and run the script from `core_go/`; this is only needed when a
-real kernel library is wired into the NAPI bridge.
+### Rebuilding the kernel
+
+The kernel is the Go module in `core_go/`, which wraps mihomo and exposes four C entry points. The
+scripts cross-compile it for `openharmony/arm64` with the NDK's clang and write
+`entry/libs/arm64-v8a/libclash_core.a` plus the generated `libclash_core.h` the NAPI bridge includes.
+The archive is linked into `libclash.so` rather than shipped as its own library, and three patches make
+a Go runtime work inside a `dlopen`ed OHOS library:
+
+- **Thread pointer.** The OHOS loader (musl) gives a `dlopen`ed library no static TLS offsets, and
+  mihomo's goroutine switch keeps `g` in TLS, so the runtime cannot use TP-relative storage at all.
+  `core_go/ohos/tls_arm64.s` (overlaid onto `GOROOT/src/runtime/`) replaces `load_g`/`save_g` with
+  calls into `core_go/ohos_g.c`, which stores `g` in a pthread key.
+- **Startup arguments.** musl runs `.init_array` without arguments, so `core_go/ohos/asm_arm64.s` starts
+  the runtime with `argc = 0` and a zeroed, word-aligned `argv`/`envp`/`auxv` block.
+- **TUN file descriptor.** gVisor's `fdbased` link treats any fd `fstat` refuses as fatal; the kernel
+  receives the VPN fd, whose `fstat` is denied. `core_go/ohos/patches/gvisor_fdbased_endpoint.go`
+  copies the file and, on `fstat` failure, keeps going on the socket-fd-untestable path.
+  The build copies the whole gVisor module to a local directory (go refuses to overlay files under
+  `GOMODCACHE`), applies the patch and builds against a generated `-modfile`.
+
+The kernel is also built with `-tags with_gvisor`, because mihomo's `tun` inbound needs the gVisor
+stack; without it, starting the TUN adapter fails with `gVisor is not included in this build`.
+
+```powershell
+# Windows: DevEco's SDK lives under "Program Files"; the script creates a space-free junction for CC.
+.\core_go\build.ps1
+```
+
+```bash
+# Linux/macOS: point OHOS_NDK_HOME at .../sdk/default/openharmony/native
+OHOS_NDK_HOME=/path/to/native ./core_go/build.sh
+```
+
+Both scripts pass `-buildvcs=false`: the repository records a submodule that resolves back to the
+repository root, so any git call from the build hangs. After a new archive, delete the three
+intermediates (`intermediates/cmake/default/obj/arm64-v8a/libclash.so`, its `intermediates/libs` and
+`stripped_native_libs` counterparts) or hvigor will not relink; then run the hvigor build so the new
+library is packaged.
+
+### Known limitations
+
+- **The VPN routes only traffic that the profile sends through the tunnel.** The extension inserts a
+  default route over the kernel interface `vpn-tun` (the name HarmonyOS fixes for the virtual NIC), but
+  `protect(fd)` has no HarmonyOS equivalent, so the kernel's own sockets would be captured by its own
+  tunnel and loop. Instead the extension adds its own bundle to `blockedApplications` whenever the
+  profile does not define trusted applications; a profile that lists trusted applications must list the
+  app itself or DNS in the kernel will fail.
+- The kernel is loaded into the VPN extension process, not run as a separate process: a kernel crash
+  takes the extension down with it, so the UI can report an error but cannot restart the kernel on
+  its own. The kernel writes its own log to `files/profiles/core.log`; `hdc file recv` it to see why a
+  connection failed.
+- HarmonyOS has no `protect(fd)` equivalent, so the kernel's outbound sockets are not excluded from the
+  tunnel; the loopback control API stays reachable because it never leaves `127.0.0.1`.
+- Changing the active profile while connected does not reload the kernel; disconnect and connect again.
+- System proxy, redirect and transparent-proxy listeners report as unsupported.
+- Automatic profile updates run on a foreground timer: `@every <duration>`, `@daily`, `@weekly` and
+  five-field cron expressions are evaluated once a minute while the app is alive, and a window missed
+  while the app was away runs on the next launch. HarmonyOS gives an app no background slot for this,
+  so a profile that comes due while the app stays closed is updated late rather than on time.
+- Update results are not notified yet: a failed update only lands in the app log.
+- The two-column profile grid could only be verified in a single-column phone window; the 600vp
+  breakpoint has not been seen on a tablet.
 
 ## Operation guide
 
 ### 1. Overview
 
 1. The splash/banner appears first, followed by the dashboard.
-2. The status area shows the active profile, traffic, outbound mode, listeners and connection
-   statistics.
-3. The actions card opens the provider list (with per-provider subscription refresh) and clears the
+2. The status card shows the active profile and a **Connect** / **Disconnect** button. Connecting asks
+   for the system VPN permission, creates the tunnel and starts the kernel; the card switches to the
+   loading state until the control API answers, and reports the kernel's reason when the tunnel or the
+   kernel fails.
+3. Once running, the card reports the active profile, the traffic card shows live up/down rates split
+   by direct and proxied traffic, and the statistics card accumulates totals until cleared.
+4. Editing the active profile's file on disk makes a "profile changed" bar appear with a **Reload**
+   action. Reloading rebuilds the tunnel: the kernel cannot take a new configuration in place, because
+   the TUN descriptor belongs to the VPN service and dies with the old link.
+5. The outbound mode is remembered: the mode picked on the dashboard is replayed onto the kernel after
+   every connect, so it survives a process restart. Polling stops while the app is in the background
+   and resumes on return; the tunnel itself keeps running.
+6. The status card follows a server-sent event stream (`/events`) instead of being polled: the kernel
+   pushes the executor state, the loaded profile and the mode whenever they change, and the periodic
+   poll only carries the traffic counters. When the stream ends it is re-subscribed a few seconds
+   later, and polling takes the status back over in the meantime.
+6. A kernel that stops answering turns the status card into an error state that shows the reason and
+   offers **Open BugReport**.
+7. The listener list reports what the kernel opened. Only the VPN and TUN switches are interactive —
+   they are the same action as connect and disconnect — because mihomo cannot enable or disable a
+   listener at runtime; the remaining switches are read-only.
+8. The actions card opens the provider list (with per-provider subscription refresh) and clears the
    collected statistics.
 
 ### 2. Profiles
 
-1. Open the Profiles tab and use the "New Profile" card to add a configuration.
-2. Import by URL, text, or picked file; the single attached bottom sheet switches between the create
+1. Open the Profiles tab and use the "New Profile" card to add a configuration. The grid shows one
+   card per row on a phone and two columns from 600vp (tablet or a wide window).
+2. The profile in use carries a primary-coloured outline and an **In use** label; it follows the
+   selection saved in preferences, so it is still marked while the tunnel is down.
+3. Import by URL, text, or picked file; the single attached bottom sheet switches between the create
    flow and the editor.
-3. Use the profile card options to set it active, edit YAML, update the remote subscription, copy the
-   subscription link, or delete it.
+4. Use the profile card options to set it active, edit YAML, update the remote subscription, or
+   delete it. Committing an edit writes the YAML back to the profile on disk, which is what makes the
+   "profile changed" bar on Overview appear.
+5. When the profile list cannot be read, a card shows the reason with a **Retry** action instead of
+   an empty list.
+6. Saving an edit first verifies the YAML, then reports the stage it is in — verifying, saving or
+   uploading providers `n/m` — and committing writes the document back to the profile on disk.
+7. The auto-update expression set in the editor is evaluated once a minute: `@every 1h`, `@daily`,
+   `@weekly` and cron lines all work, and a due profile with a remote URL is re-downloaded without
+   asking (a missed window runs on the next launch).
 
 ### 3. Proxies
 
@@ -158,6 +267,13 @@ real kernel library is wired into the NAPI bridge.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
 - **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts.
 - **Help**: diagnostics and the bug report flow.
+
+Without a running kernel the Inbounds, Profiles-updater and Network categories are read-only: the
+editors still open, but saving reports "Core is not running" in the shared snackbar instead of
+silently succeeding. The VPN listener is the exception — its route mode, DNS hijack and access
+control feed the tunnel plan and are kept locally. The categories above describe settings the mihomo
+kernel does not expose yet, so they keep reporting that they are unsupported after connecting; only
+the kernel-backed surface (status, mode, proxies, providers, traffic) becomes live.
 
 ### 5. Theme and icon
 
@@ -176,6 +292,12 @@ real kernel library is wired into the NAPI bridge.
   lives in `core_go/`.
 - **System capabilities**: HarmonyOS SDK, ArkUI, ArkTS, Ability Kit, Network Kit, Localization Kit,
   UIDesign Kit (HDS immersive material), and API 26 `setAlternateIcon`.
+- **Agent skills** (`.agents/skills/`):
+  - `harmonyos-arkui/` — this repo's ArkTS restrictions, resource/i18n conventions and semantic UI
+    contract; load before editing `.ets`.
+  - `harmony-next/` — a trimmed HarmonyOS NEXT reference layer (guides, scaffolds, NDK/IDE/emulator
+    playbooks and templates) vendored from `linhay/harmony-next.skills`. The offline API snapshot is
+    not bundled; verify API signatures against the local SDK declarations and Huawei online docs.
 
 ## Acknowledgments
 

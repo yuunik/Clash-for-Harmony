@@ -34,10 +34,20 @@ Load the project skill; it encodes conventions this repository already paid for:
   selection.
 - `references/semantic-ui.md` — page structure, accessibility, token rules.
 
-The skill is adapted from the `harmonyos-app` skill (majiayu000/claude-arsenal,
-MIT) and `harmony-arkts` (Mindrally/skills, Apache-2.0), plus Huawei's ArkTS
-restricted-syntax list. Keep future edits project-specific rather than growing a
-second copy of the platform manual.
+For generic HarmonyOS NEXT concepts, API lookup, NDK, IDE/emulator diagnostics,
+testing, publishing or templates, use the reference skill:
+
+- [`.agents/skills/harmony-next/SKILL.md`](.agents/skills/harmony-next/SKILL.md)
+  — progressive-disclosure guide/template index and answer constraints. It does
+  not bundle the offline API snapshot; verify signatures against the local SDK
+  declarations and Huawei online docs.
+
+The `harmonyos-arkui` skill is adapted from the `harmonyos-app` skill
+(majiayu000/claude-arsenal, MIT) and `harmony-arkts` (Mindrally/skills,
+Apache-2.0), plus Huawei's ArkTS restricted-syntax list. The `harmony-next`
+reference layer is vendored from `linhay/harmony-next.skills` (v1.3.47, trimmed).
+Keep future edits project-specific rather than growing a second copy of the
+platform manual.
 
 ## Where things live
 
