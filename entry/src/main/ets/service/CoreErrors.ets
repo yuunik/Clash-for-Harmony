@@ -69,17 +69,17 @@ export class CoreErrors {
   private static networkReason(code: number): string {
     switch (code) {
       case 2300006:
-        return 'connection refused';
+        return I18n.text($r('app.string.i18n_core_reason_refused'));
       case 2300007:
-        return 'host not found';
+        return I18n.text($r('app.string.i18n_core_reason_host_not_found'));
       case 2300028:
-        return 'connection timed out';
+        return I18n.text($r('app.string.i18n_core_reason_timeout'));
       case 2300035:
-        return 'out of memory while reading the response';
+        return I18n.text($r('app.string.i18n_core_reason_out_of_memory'));
       case 2300052:
-        return 'empty response';
+        return I18n.text($r('app.string.i18n_core_reason_empty_response'));
       case 2300060:
-        return 'the server closed the connection';
+        return I18n.text($r('app.string.i18n_core_reason_connection_closed'));
       default:
         return '';
     }

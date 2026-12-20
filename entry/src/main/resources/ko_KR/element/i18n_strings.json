@@ -129,6 +129,30 @@
       "value": "%1$s 은(는) 이 플랫폼에서 설정할 수 없습니다"
     },
     {
+      "name": "i18n_core_reason_refused",
+      "value": "연결이 거부되었습니다"
+    },
+    {
+      "name": "i18n_core_reason_host_not_found",
+      "value": "호스트를 찾을 수 없습니다"
+    },
+    {
+      "name": "i18n_core_reason_timeout",
+      "value": "연결 시간 초과"
+    },
+    {
+      "name": "i18n_core_reason_out_of_memory",
+      "value": "응답을 읽는 중 메모리 부족"
+    },
+    {
+      "name": "i18n_core_reason_empty_response",
+      "value": "응답이 비어 있습니다"
+    },
+    {
+      "name": "i18n_core_reason_connection_closed",
+      "value": "서버가 연결을 닫았습니다"
+    },
+    {
       "name": "i18n_settings_inbounds_unavailable_tun",
       "value": "VPN 리스너가 처리하므로 따로 설정할 항목이 없습니다"
     },

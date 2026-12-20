@@ -129,6 +129,30 @@
       "value": "%1$s cannot be configured on this platform"
     },
     {
+      "name": "i18n_core_reason_refused",
+      "value": "connection refused"
+    },
+    {
+      "name": "i18n_core_reason_host_not_found",
+      "value": "host not found"
+    },
+    {
+      "name": "i18n_core_reason_timeout",
+      "value": "connection timed out"
+    },
+    {
+      "name": "i18n_core_reason_out_of_memory",
+      "value": "out of memory while reading the response"
+    },
+    {
+      "name": "i18n_core_reason_empty_response",
+      "value": "empty response"
+    },
+    {
+      "name": "i18n_core_reason_connection_closed",
+      "value": "the server closed the connection"
+    },
+    {
       "name": "i18n_settings_inbounds_unavailable_tun",
       "value": "Handled by the VPN listener, so it has nothing of its own to configure"
     },

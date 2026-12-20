@@ -129,6 +129,30 @@
       "value": "当前平台无法配置 %1$s 监听器"
     },
     {
+      "name": "i18n_core_reason_refused",
+      "value": "连接被拒绝"
+    },
+    {
+      "name": "i18n_core_reason_host_not_found",
+      "value": "找不到主机"
+    },
+    {
+      "name": "i18n_core_reason_timeout",
+      "value": "连接超时"
+    },
+    {
+      "name": "i18n_core_reason_out_of_memory",
+      "value": "读取响应时内存不足"
+    },
+    {
+      "name": "i18n_core_reason_empty_response",
+      "value": "响应为空"
+    },
+    {
+      "name": "i18n_core_reason_connection_closed",
+      "value": "服务器断开了连接"
+    },
+    {
       "name": "i18n_settings_inbounds_unavailable_tun",
       "value": "由 VPN 监听器接管，没有单独的配置项"
     },

@@ -129,6 +129,30 @@
       "value": "%1$s はこのプラットフォームでは設定できません"
     },
     {
+      "name": "i18n_core_reason_refused",
+      "value": "接続が拒否されました"
+    },
+    {
+      "name": "i18n_core_reason_host_not_found",
+      "value": "ホストが見つかりません"
+    },
+    {
+      "name": "i18n_core_reason_timeout",
+      "value": "接続がタイムアウトしました"
+    },
+    {
+      "name": "i18n_core_reason_out_of_memory",
+      "value": "応答の読み込み中にメモリが不足しました"
+    },
+    {
+      "name": "i18n_core_reason_empty_response",
+      "value": "応答が空です"
+    },
+    {
+      "name": "i18n_core_reason_connection_closed",
+      "value": "サーバーが接続を切断しました"
+    },
+    {
       "name": "i18n_settings_inbounds_unavailable_tun",
       "value": "VPN リスナーが処理するため、個別の設定はありません"
     },
