@@ -17,6 +17,21 @@ export class CoreNotRunningError extends Error {
   }
 }
 
+/**
+ * Raised when the user reaches a listener this build can never configure, such
+ * as the system proxy or the redirect listener. HarmonyOS has no equivalent for
+ * them, so the page states the reason instead of letting an edit look applied.
+ */
+export class ListenerUnsupportedError extends Error {
+  readonly listenerType: string;
+
+  constructor(listenerType: string) {
+    super(`listener ${listenerType} cannot be configured on this platform`);
+    this.name = 'ListenerUnsupportedError';
+    this.listenerType = listenerType;
+  }
+}
+
 /** Turns a core failure into the message shown to the user. */
 export class CoreErrors {
   /**
@@ -39,6 +54,9 @@ export class CoreErrors {
       return CoreErrors.kernelRunning
         ? I18n.text($r('app.string.i18n_core_setting_unsupported'))
         : I18n.text($r('app.string.i18n_core_not_running'));
+    }
+    if (error instanceof ListenerUnsupportedError) {
+      return I18n.format($r('app.string.i18n_core_listener_unsupported'), [error.listenerType]);
     }
     // A failed fetch reaches the user through this same path, and the HTTP
     // client reports it as a bare number, which says nothing on its own.

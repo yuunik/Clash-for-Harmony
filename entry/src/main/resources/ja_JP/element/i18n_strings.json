@@ -113,6 +113,34 @@
       "value": "実行中のコアはこの設定に対応していません"
     },
     {
+      "name": "i18n_core_listener_unsupported",
+      "value": "%1$s はこのプラットフォームでは設定できません"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_tun",
+      "value": "VPN リスナーが処理するため、個別の設定はありません"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_system_proxy",
+      "value": "HarmonyOS ではアプリがシステム全体のプロキシを変更できません"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_external_controller",
+      "value": "アプリ自身の制御チャネルで固定されています"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_redirect",
+      "value": "HarmonyOS には iptables のリダイレクトがありません"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_trans_proxy",
+      "value": "HarmonyOS には透過プロキシ（TPROXY）がありません"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_unavailable",
+      "value": "HarmonyOS では他のアプリのプロキシを設定できないため、この項目は反映されません"
+    },
+    {
       "name": "i18n_core_no_profile",
       "value": "接続する前にプロファイルを選択してください"
     },

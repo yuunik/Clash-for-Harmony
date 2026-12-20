@@ -113,6 +113,34 @@
       "value": "当前内核暂不提供该设置"
     },
     {
+      "name": "i18n_core_listener_unsupported",
+      "value": "当前平台无法配置 %1$s 监听器"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_tun",
+      "value": "由 VPN 监听器接管，没有单独的配置项"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_system_proxy",
+      "value": "HarmonyOS 不允许应用修改系统级代理"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_external_controller",
+      "value": "由应用自身的控制通道固定，不可修改"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_redirect",
+      "value": "HarmonyOS 不提供 iptables 重定向"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_trans_proxy",
+      "value": "HarmonyOS 不提供透明代理（TPROXY）"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_unavailable",
+      "value": "HarmonyOS 不允许应用为其他应用设置代理，此项不生效"
+    },
+    {
       "name": "i18n_core_no_profile",
       "value": "请先选择配置再连接"
     },

@@ -161,4 +161,6 @@ export class PreferenceKeys {
   static readonly GENERAL_MODE: string = 'core.generalMode';
   /** "配置更新" settings: notify flags, retry count, download with tunnel. */
   static readonly PROFILES_UPDATER: string = 'profiles.updater';
+  /** VPN listener settings the extension replays onto the tunnel. */
+  static readonly VPN_LISTENER: string = 'vpn.listener';
 }

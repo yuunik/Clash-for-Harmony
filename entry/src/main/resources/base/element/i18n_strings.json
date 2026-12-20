@@ -113,6 +113,34 @@
       "value": "This setting is not exposed by the running kernel yet"
     },
     {
+      "name": "i18n_core_listener_unsupported",
+      "value": "%1$s cannot be configured on this platform"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_tun",
+      "value": "Handled by the VPN listener, so it has nothing of its own to configure"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_system_proxy",
+      "value": "HarmonyOS does not let an app change the system-wide proxy"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_external_controller",
+      "value": "Fixed by the app's own control channel, so it cannot be edited"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_redirect",
+      "value": "HarmonyOS provides no iptables redirect"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_trans_proxy",
+      "value": "HarmonyOS provides no transparent proxy (TPROXY)"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_unavailable",
+      "value": "HarmonyOS does not let an app set a proxy for other apps, so this has no effect here"
+    },
+    {
       "name": "i18n_core_no_profile",
       "value": "Select a profile before connecting"
     },

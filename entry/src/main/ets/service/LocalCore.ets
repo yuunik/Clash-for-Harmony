@@ -7,6 +7,7 @@ import { ClashConfigParser } from '../model/ClashConfigParser';
 import { CoreApi } from './CoreApi';
 import { CoreNotRunningError } from './CoreErrors';
 import { ProfileUpdaterSettings } from './ProfileUpdaterSettings';
+import { VpnListenerSettings } from './VpnListenerSettings';
 import {
   ClashFakeIP, ClashGeneralConfig, ClashHosts, ClashListener, ClashListenerConfig,
   ClashNetworkInterface, ClashNetworkOutbound,
@@ -69,13 +70,6 @@ export class LocalCore implements CoreApi {
   private sessions: Map<string, LocalSession> = new Map();
   private activeId: string = '';
   private mode: string = ClashMode.RULE;
-
-  /**
-   * VPN listener configuration edited before a kernel exists. It is not a
-   * kernel setting: the VPN extension consumes it through `VpnPlan`, so it is
-   * honoured locally while every other listener stays kernel-only.
-   */
-  private vpnListenerConfig: ClashListenerConfig | null = null;
 
   // ---- Lifecycle --------------------------------------------------------
 
@@ -144,17 +138,19 @@ export class LocalCore implements CoreApi {
   }
 
   async getListenerConfig(type: string): Promise<ClashListenerConfig> {
-    if (type === ClashListenerType.VPN && this.vpnListenerConfig !== null) {
-      return this.vpnListenerConfig;
+    if (type === ClashListenerType.VPN) {
+      // The tunnel belongs to the VPN extension, so its settings live on the
+      // device and can be read whether or not a kernel is up.
+      return VpnListenerSettings.get();
     }
-    return { type: type };
+    throw new CoreNotRunningError();
   }
 
   async patchListenerConfig(type: string, config: ClashListenerConfig): Promise<void> {
     if (type !== ClashListenerType.VPN) {
       throw new CoreNotRunningError();
     }
-    this.vpnListenerConfig = config;
+    await VpnListenerSettings.put(config);
   }
 
   // ---- Proxies ----------------------------------------------------------

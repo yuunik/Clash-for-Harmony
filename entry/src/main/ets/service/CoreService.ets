@@ -8,14 +8,14 @@ import { Preferences, PreferenceKeys } from '../common/Preferences';
 import { ClashApi } from './ClashApi';
 import { LocalCore } from './LocalCore';
 import { CoreApi } from './CoreApi';
-import { CoreErrors } from './CoreErrors';
+import { CoreErrors, ListenerUnsupportedError } from './CoreErrors';
 import { CoreSecret } from './CoreSecret';
 import { ProfileStorage } from './ProfileStorage';
 import { VpnPlan, VpnPlanStore, VpnRouteMode, VpnAccessControlMode } from './VpnPlan';
 import {
   ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
-  ClashListener, ClashListenerConfig, ClashProfile, ClashProxy, ClashProxyType, ClashProvider,
-  ClashTransmitBytes, ClashMode
+  ClashListener, ClashListenerConfig, ClashListenerType, ClashProfile, ClashProxy, ClashProxyType,
+  ClashProvider, ClashTransmitBytes, ClashMode
 } from '../model/ClashModels';
 
 /** One frame of the core's `/events` stream. */
@@ -518,9 +518,11 @@ export class CoreService {
     let effective = config;
     if (effective === undefined) {
       try {
-        effective = await this.api.getListenerConfig('VPN');
+        // The stored plan is the source of truth: the kernel does not serve the
+        // VPN listener, and the extension reads the same preferences.
+        effective = await this.localCore.getListenerConfig(ClashListenerType.VPN);
       } catch (error) {
-        // The default plan is used when the core does not expose the listener.
+        // The default plan is used when nothing has been stored yet.
         effective = undefined;
       }
     }
@@ -542,6 +544,52 @@ export class CoreService {
       }
     }
     await VpnPlanStore.save(context, plan);
+  }
+
+  // ---- Listeners --------------------------------------------------------
+
+  /**
+   * Whether the settings page may offer this listener as editable.
+   *
+   * HarmonyOS gives an app no system proxy and no transparent redirect, so those
+   * two (and TUN, which the VPN extension replaces) are reported as
+   * unsupported instead of accepting an edit nothing would apply. The controller
+   * address belongs to the app's own control channel and is read-only too.
+   */
+  private static readonly CONFIGURABLE_LISTENERS: string[] = [
+    ClashListenerType.VPN, ClashListenerType.DNS, ClashListenerType.HTTP_SOCKS5
+  ];
+
+  static isListenerConfigurable(type: string): boolean {
+    return CoreService.CONFIGURABLE_LISTENERS.includes(type);
+  }
+
+  /**
+   * Reads one listener. The VPN plan lives on the device because the extension
+   * ability owns the tunnel; the rest are kernel state and need a running core.
+   */
+  async getListenerConfig(type: string): Promise<ClashListenerConfig> {
+    if (type === ClashListenerType.VPN) {
+      return this.localCore.getListenerConfig(type);
+    }
+    if (!CoreService.isListenerConfigurable(type)) {
+      throw new ListenerUnsupportedError(type);
+    }
+    return this.api.getListenerConfig(type);
+  }
+
+  async patchListenerConfig(type: string, config: ClashListenerConfig): Promise<void> {
+    if (type === ClashListenerType.VPN) {
+      await this.localCore.patchListenerConfig(type, config);
+      // The extension ability owns the tunnel, so the effective configuration
+      // has to be published to it as well.
+      await this.syncVpnPlan(config);
+      return;
+    }
+    if (!CoreService.isListenerConfigurable(type)) {
+      throw new ListenerUnsupportedError(type);
+    }
+    await this.api.patchListenerConfig(type, config);
   }
 
   async getProfiles(): Promise<ClashProfile[]> {

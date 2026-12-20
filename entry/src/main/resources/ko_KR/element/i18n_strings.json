@@ -113,6 +113,34 @@
       "value": "실행 중인 코어가 이 설정을 지원하지 않습니다"
     },
     {
+      "name": "i18n_core_listener_unsupported",
+      "value": "%1$s 은(는) 이 플랫폼에서 설정할 수 없습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_tun",
+      "value": "VPN 리스너가 처리하므로 따로 설정할 항목이 없습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_system_proxy",
+      "value": "HarmonyOS에서는 앱이 시스템 전체 프록시를 변경할 수 없습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_external_controller",
+      "value": "앱 자체 제어 채널에 고정되어 있습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_redirect",
+      "value": "HarmonyOS에는 iptables 리디렉션이 없습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_unavailable_trans_proxy",
+      "value": "HarmonyOS에는 투명 프록시(TPROXY)가 없습니다"
+    },
+    {
+      "name": "i18n_settings_inbounds_vpn_system_proxy_unavailable",
+      "value": "HarmonyOS에서는 다른 앱의 프록시를 설정할 수 없어 이 항목은 적용되지 않습니다"
+    },
+    {
       "name": "i18n_core_no_profile",
       "value": "연결하기 전에 프로필을 선택하세요"
     },

@@ -16,7 +16,7 @@ import { PackagePicker } from '../components/PackagePicker';
 import { CoreSecret } from '../service/CoreSecret';
 import {
   ClashAccessControlConfig, ClashFakeIP, ClashHosts, ClashListenerConfig,
-  ClashListenerSystemProxyConfig, ClashListenerType, ClashNetworkInterface,
+  ClashListenerType, ClashNetworkInterface,
   ClashNetworkOutbound, ClashProfileUpdater, ClashProfileUpdaterNotify,
   ClashProfilesConfig, ClashResolver, ClashResolverFallbackFilter
 } from '../model/ClashModels';
@@ -406,7 +406,7 @@ export struct Settings {
     this.inboundType = type;
     this.resetInbound();
     try {
-      const config = await this.core.store.getListenerConfig(type);
+      const config = await this.core.getListenerConfig(type);
       this.applyInbound(type, config);
     } catch (error) {
       const err = error as Error;
@@ -478,12 +478,10 @@ export struct Settings {
     }
     const config = this.buildInboundConfig(type);
     try {
-      await this.core.store.patchListenerConfig(type, config);
-      if (type === ClashListenerType.VPN) {
-        // The extension ability owns the tunnel, so the effective
-        // configuration has to be published to it.
-        await this.core.syncVpnPlan(config);
-      }
+      // The service routes the VPN plan to the device store and the kernel-owned
+      // listeners to the control surface, and refuses the ones this platform
+      // cannot honour.
+      await this.core.patchListenerConfig(type, config);
     } catch (error) {
       const err = error as Error;
       this.notifyError(I18n.format($r('app.string.i18n_settings_errors_set_listener_cfg'),
@@ -497,17 +495,12 @@ export struct Settings {
     const config: ClashListenerConfig = { type: type };
     switch (type) {
       case ClashListenerType.VPN: {
-        const systemProxy: ClashListenerSystemProxyConfig = {
-          enabled: this.inboundSystemProxyEnabled,
-          excludes: this.inboundSystemProxyExcludes
-        };
         const accessControl: ClashAccessControlConfig = {
           mode: this.inboundAccessControlMode,
           packages: this.inboundAccessControlPackages
         };
         config.dnsHijack = this.inboundDnsHijack;
         config.routeMode = this.inboundRouteMode;
-        config.systemProxy = systemProxy;
         config.accessControl = accessControl;
         break;
       }
@@ -617,23 +610,55 @@ export struct Settings {
     Column({ space: 2 }) {
       ForEach(ClashListenerType.ALL, (type: string) => {
         Row() {
-          Text(this.inboundTitle(type))
-            .fontSize(16)
-            .fontColor(Theme.ON_SURFACE)
-            .layoutWeight(1)
-          SymbolGlyph($r('sys.symbol.chevron_right'))
-            .fontSize(16)
-            .fontColor([Theme.OUTLINE])
+          Column({ space: 2 }) {
+            Text(this.inboundTitle(type))
+              .fontSize(16)
+              .fontColor(CoreService.isListenerConfigurable(type) ? Theme.ON_SURFACE : Theme.OUTLINE)
+              .width('100%')
+            if (!CoreService.isListenerConfigurable(type)) {
+              Text(this.inboundUnavailableReason(type))
+                .fontSize(12)
+                .fontColor(Theme.OUTLINE)
+                .width('100%')
+            }
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+
+          if (CoreService.isListenerConfigurable(type)) {
+            SymbolGlyph($r('sys.symbol.chevron_right'))
+              .fontSize(16)
+              .fontColor([Theme.OUTLINE])
+          }
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 14, bottom: 14 })
         .backgroundColor(Theme.SURFACE)
+        .enabled(CoreService.isListenerConfigurable(type))
         .onClick(() => {
-          this.openInbound(type);
+          if (CoreService.isListenerConfigurable(type)) {
+            this.openInbound(type);
+          }
         })
       })
     }
     .width('100%')
+  }
+
+  /** Why a listener is listed but cannot be edited in this build. */
+  private inboundUnavailableReason(type: string): Resource {
+    switch (type) {
+      case ClashListenerType.TUN:
+        return $r('app.string.i18n_settings_inbounds_unavailable_tun');
+      case ClashListenerType.SYSTEM_PROXY:
+        return $r('app.string.i18n_settings_inbounds_unavailable_system_proxy');
+      case ClashListenerType.EXTERNAL_CONTROLLER:
+        return $r('app.string.i18n_settings_inbounds_unavailable_external_controller');
+      case ClashListenerType.TRANS_PROXY:
+        return $r('app.string.i18n_settings_inbounds_unavailable_trans_proxy');
+      default:
+        return $r('app.string.i18n_settings_inbounds_unavailable_redirect');
+    }
   }
 
   @Builder
@@ -668,34 +693,23 @@ export struct Settings {
           }
         })
 
-        SwitchPreference({
-          title: $r('app.string.i18n_settings_inbounds_vpn_system_proxy_title'),
-          summary: this.inboundSystemProxyEnabled
-            ? $r('app.string.i18n_settings_inbounds_vpn_system_proxy_summary_enable')
-            : $r('app.string.i18n_settings_inbounds_vpn_system_proxy_summary_disable'),
-          value: this.inboundSystemProxyEnabled,
-          onValueChange: (next: boolean) => {
-            this.inboundSystemProxyEnabled = next;
-            this.saveInbound();
-          }
-        })
-
-        UniqueListPreference({
-          title: $r('app.string.i18n_settings_inbounds_vpn_system_proxy_excludes_title'),
-          summary: this.inboundSystemProxyExcludes.length === 0
-            ? $r('app.string.i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero')
-            : (this.inboundSystemProxyExcludes.length === 1
-              ? $r('app.string.i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one')
-              : I18n.format(
-                $r('app.string.i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n'),
-                [this.inboundSystemProxyExcludes.length])),
-          itemLabel: $r('app.string.i18n_settings_inbounds_vpn_system_proxy_excludes_domain'),
-          items: this.inboundSystemProxyExcludes,
-          onItemsChange: (items: string[]) => {
-            this.inboundSystemProxyExcludes = items;
-            this.saveInbound();
-          }
-        })
+        // The reference client can also install itself as the system HTTP proxy.
+        // A HarmonyOS app cannot set a proxy for other apps, so this stays an
+        // explanation rather than a switch that would never take effect.
+        Column({ space: 4 }) {
+          Text($r('app.string.i18n_settings_inbounds_vpn_system_proxy_title'))
+            .fontSize(16)
+            .fontColor(Theme.OUTLINE)
+            .width('100%')
+          Text($r('app.string.i18n_settings_inbounds_vpn_system_proxy_unavailable'))
+            .fontSize(12)
+            .fontColor(Theme.OUTLINE)
+            .width('100%')
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 16, right: 16, top: 14, bottom: 14 })
+        .backgroundColor(Theme.SURFACE)
 
         SelectorPreference({
           title: $r('app.string.i18n_settings_inbounds_vpn_access_control_mode_title'),
