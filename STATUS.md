@@ -277,10 +277,10 @@ supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
 
 **功能缺口（还没写代码的）**
 
-1. **未接线文案 118 条**（附录 A 口径，阶段 0 是 123 条）：
-   其中可做的是 13 条 `i18n_unit_*`（`common/Format.ets` 把 `Bytes/KiB/MiB/...`
-   写死在代码里）。其余是参考端特性，本平台没有对应功能（启动模式 run-as/shizuku
-   28 条、系统代理排除列表 7 条、通知 16 条走的是新键），删键还是留着待定。
+1. **未接线文案 104 条**（附录 A 口径：472 键里 104 键没有引用）：
+   13 条 `i18n_unit_*` 已在本轮接进 `common/Format.ets`（见下"已收口"），
+   剩下的是参考端特性，本平台没有对应功能（启动模式 run-as/shizuku 28 条、
+   系统代理排除列表 7 条、通知 16 条走的是新键），删键还是留着待定。
 
 **只缺验证手段（代码已写）**
 
@@ -296,11 +296,16 @@ supported on all devices`（`BugReportCrypto` 10 条 + `CoreSecret` 2 条），
   随后用原订阅地址重建配置并回到 In use。
 - Bug 报告导出（阶段 7）：真机导出 519 字节，取回后按容器布局解密得到完整报告
   正文（详见上文"Bug 报告容器"）。
+- 13 条 `i18n_unit_*`：`Format.ets` 的 `formatSize` / `formatDuration` 改成读资源，
+  单位随系统语言变化（`ja_JP` 的 `Bytes/s` 是 `バイト/s`，`ko_KR` 是 `바이트/s`），
+  资源管理器未就绪时退回英文字面量。真机回归：概览四个流量位仍显示 `0 Bytes/s`。
+- `CoreErrors.networkReason` 的 6 条英文短语：改走新增的
+  `i18n_core_reason_{refused,host_not_found,timeout,out_of_memory,empty_response,connection_closed}`
+  （四种语言各 6 条），代码里不再有硬编码英文句子。
 
 **待拍板**
 
 1. `[events] frame`、`probeTunFd`、`openCoreLog` 诊断日志：长期保留还是收进 debug 开关。
-2. `CoreErrors.networkReason` 英文短语：是否改走四语言资源键。
-3. 仓库根未跟踪的 `.clang-tidy` / `.clangd`：纳入版本控制还是忽略。
-4. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
-5. 遗留 13 条构建告警（见上一节）等华为侧给出可消写法。
+2. 仓库根未跟踪的 `.clang-tidy` / `.clangd`：纳入版本控制还是忽略。
+3. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
+4. 遗留 13 条构建告警（见上一节）等华为侧给出可消写法。
