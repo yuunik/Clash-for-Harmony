@@ -6,6 +6,7 @@ import { ProfileFiles } from '../common/ProfileFiles';
 import { ClashConfigParser } from '../model/ClashConfigParser';
 import { CoreApi } from './CoreApi';
 import { CoreNotRunningError } from './CoreErrors';
+import { ProfileUpdaterSettings } from './ProfileUpdaterSettings';
 import {
   ClashFakeIP, ClashGeneralConfig, ClashHosts, ClashListener, ClashListenerConfig,
   ClashNetworkInterface, ClashNetworkOutbound,
@@ -264,17 +265,13 @@ export class LocalCore implements CoreApi {
   }
 
   async getProfilesConfig(): Promise<ClashProfilesConfig> {
-    return {
-      updater: {
-        notify: { onSuccess: true, onFailure: true },
-        maxRetryCount: 3,
-        withTunnel: false
-      }
-    };
+    return { updater: await ProfileUpdaterSettings.get() };
   }
 
   async patchProfilesConfig(config: ClashProfilesConfig): Promise<void> {
-    throw new CoreNotRunningError();
+    // These settings describe how this app downloads, not what the kernel runs,
+    // so they are saved on the device and stay editable while it is offline.
+    await ProfileUpdaterSettings.put(config.updater);
   }
 
   // ---- Sessions ---------------------------------------------------------

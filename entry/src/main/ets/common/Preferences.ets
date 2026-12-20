@@ -16,6 +16,11 @@ export class Preferences {
     return Preferences.instance;
   }
 
+  /** The ability this store was opened with; needed by APIs that prompt the user. */
+  abilityContext(): common.UIAbilityContext | null {
+    return this.context;
+  }
+
   async init(context: common.UIAbilityContext): Promise<void> {
     this.context = context;
     try {
@@ -154,4 +159,6 @@ export class PreferenceKeys {
   static readonly ACTIVE_PROFILE: string = 'main.activeProfile';
   /** Routing mode the user picked, replayed onto the core after every start. */
   static readonly GENERAL_MODE: string = 'core.generalMode';
+  /** "配置更新" settings: notify flags, retry count, download with tunnel. */
+  static readonly PROFILES_UPDATER: string = 'profiles.updater';
 }

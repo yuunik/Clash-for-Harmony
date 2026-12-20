@@ -1,11 +1,16 @@
 import { Preferences } from '../common/Preferences';
-import { ClashProfile } from '../model/ClashModels';
+import { ClashProfile, ClashProfileUpdater } from '../model/ClashModels';
 import { CoreService } from './CoreService';
+import { CoreErrors } from './CoreErrors';
+import { ProfileUpdaterNotifications } from './ProfileUpdaterNotifications';
+import { ProfileUpdaterSettings } from './ProfileUpdaterSettings';
 
 /** How often due profiles are looked for while the app is in the foreground. */
 const TICK_MS: number = 60000;
 /** Preference key prefix holding the last automatic update of one profile. */
 const LAST_RUN_PREFIX: string = 'profile.autoUpdate.';
+/** Wait before the second attempt, multiplied by the attempt number. */
+const RETRY_DELAY_MS: number = 2000;
 
 interface CronField {
   values: number[];
@@ -65,25 +70,63 @@ export class ProfileScheduler {
     let updated = 0;
     try {
       const profiles: ClashProfile[] = await CoreService.get().getProfiles();
+      const updater: ClashProfileUpdater = await ProfileUpdaterSettings.get();
       const now = Date.now();
       for (const profile of profiles) {
         if (!await ProfileScheduler.isDue(profile, now)) {
           continue;
         }
-        try {
-          await CoreService.get().store.updateProfile(profile.id);
-          await Preferences.get().putString(
-            LAST_RUN_PREFIX + profile.id, new Date(now).toISOString());
+        if (await ProfileScheduler.updateOne(profile, updater)) {
           updated++;
-        } catch (error) {
-          const err = error as Error;
-          console.warn(`Auto update of ${profile.attributes.name} failed: ${err.message}`);
         }
       }
     } finally {
       this.running = false;
     }
     return updated;
+  }
+
+  /**
+   * Updates one profile, honouring the retry count from the settings page.
+   *
+   * A failed attempt is retried on the spot rather than at the next tick: a
+   * subscription host that just timed out usually answers the second time, and
+   * waiting a minute would leave the profile stale for no reason. The outcome is
+   * reported through a notification when the user asked for one.
+   */
+  private static async updateOne(profile: ClashProfile, updater: ClashProfileUpdater): Promise<boolean> {
+    const attempts = updater.maxRetryCount + 1;
+    let lastError: Error = new Error('update failed');
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        await CoreService.get().store.updateProfile(profile.id);
+        await Preferences.get().putString(
+          LAST_RUN_PREFIX + profile.id, new Date().toISOString());
+        if (updater.notify.onSuccess) {
+          await ProfileUpdaterNotifications.notifySuccess(profile.attributes.name);
+        }
+        return true;
+      } catch (error) {
+        lastError = error as Error;
+        if (attempt < attempts) {
+          await ProfileScheduler.delay(RETRY_DELAY_MS * attempt);
+        }
+      }
+    }
+    const reason = CoreErrors.describe(lastError);
+    console.warn(`Auto update of ${profile.attributes.name} failed: ${reason}`);
+    if (updater.notify.onFailure) {
+      await ProfileUpdaterNotifications.notifyFailure(profile.attributes.name, reason);
+    }
+    return false;
+  }
+
+  private static delay(ms: number): Promise<void> {
+    return new Promise<void>((resolve: () => void) => {
+      setTimeout(() => {
+        resolve();
+      }, ms);
+    });
   }
 
   /** True when the profile has a remote URL, a schedule, and that schedule passed. */

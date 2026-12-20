@@ -969,9 +969,10 @@ export struct Settings {
 
       SwitchPreference({
         title: $r('app.string.i18n_settings_profiles_updater_download_with_proxy_title'),
-        summary: this.updaterWithTunnel
-          ? $r('app.string.i18n_settings_profiles_updater_download_with_proxy_summary_enable')
-          : $r('app.string.i18n_settings_profiles_updater_download_with_proxy_summary_disable'),
+        // A download happens in the UI process, which has no proxy-aware HTTP
+        // client, so the switch would be a control that never takes effect.
+        summary: $r('app.string.i18n_settings_profiles_updater_download_with_proxy_summary_unsupported'),
+        isEnabled: false,
         value: this.updaterWithTunnel,
         onValueChange: (next: boolean) => {
           this.updaterWithTunnel = next;
