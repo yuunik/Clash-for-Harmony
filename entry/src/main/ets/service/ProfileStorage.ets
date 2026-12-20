@@ -96,8 +96,12 @@ export class ProfileStorage {
   /** Writes a profile into the sandbox. */
   async put(context: common.Context, profile: StoredProfile): Promise<void> {
     const directory = ProfileStorage.directory(context);
-    if (!fileIo.accessSync(directory)) {
-      fileIo.mkdirSync(directory, true);
+    try {
+      if (!fileIo.accessSync(directory)) {
+        fileIo.mkdirSync(directory, true);
+      }
+    } catch (error) {
+      // The write below reports a directory it cannot use.
     }
     ProfileStorage.writeText(`${directory}/${profile.id}.yaml`, profile.content);
     const meta = JSON.stringify({
@@ -162,33 +166,28 @@ export class ProfileStorage {
 
   /** Reads a file as text. */
   private static readText(path: string): string {
-    const file = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
     try {
-      const stat = fileIo.statSync(file.fd);
-      const buffer = new ArrayBuffer(stat.size);
-      let offset = 0;
-      while (offset < stat.size) {
-        const read = fileIo.readSync(file.fd, buffer, { offset: offset });
-        if (read <= 0) {
-          break;
-        }
-        offset += read;
-      }
-      return new util.TextDecoder('utf-8').decodeToString(new Uint8Array(buffer));
-    } finally {
-      fileIo.closeSync(file);
+      // One call instead of open/stat/read/close: fewer descriptors to leak
+      // and fewer APIs that can throw halfway.
+      return fileIo.readTextSync(path);
+    } catch (error) {
+      throw error as Error;
     }
   }
 
   /** Writes a file as text. */
   private static writeText(path: string, content: string): void {
-    const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE |
-      fileIo.OpenMode.TRUNC);
     try {
-      const bytes = new util.TextEncoder().encodeInto(content);
-      fileIo.writeSync(file.fd, bytes.buffer as ArrayBuffer);
-    } finally {
-      fileIo.closeSync(file);
+      const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE |
+        fileIo.OpenMode.TRUNC);
+      try {
+        const bytes = new util.TextEncoder().encodeInto(content);
+        fileIo.writeSync(file.fd, bytes.buffer as ArrayBuffer);
+      } finally {
+        fileIo.closeSync(file);
+      }
+    } catch (error) {
+      throw error as Error;
     }
   }
 }

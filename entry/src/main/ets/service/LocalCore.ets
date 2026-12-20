@@ -557,8 +557,9 @@ export class LocalCore implements CoreApi {
   }
 
   private async fetchRemote(url: string): Promise<string> {
-    const request = http.createHttp();
+    let request: http.HttpRequest | null = null;
     try {
+      request = http.createHttp();
       const response = await request.request(url, {
         method: http.RequestMethod.GET,
         expectDataType: http.HttpDataType.STRING,
@@ -569,8 +570,12 @@ export class LocalCore implements CoreApi {
         throw new Error(`HTTP ${response.responseCode}`);
       }
       return typeof response.result === 'string' ? response.result : JSON.stringify(response.result);
+    } catch (error) {
+      throw error as Error;
     } finally {
-      request.destroy();
+      if (request !== null) {
+        request.destroy();
+      }
     }
   }
 

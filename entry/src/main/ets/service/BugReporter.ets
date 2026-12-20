@@ -91,13 +91,17 @@ export class BugReporter {
       return '';
     }
     const uri = uris[0];
-    const file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
     try {
-      fileIo.writeSync(file.fd, content.buffer as ArrayBuffer);
-    } finally {
-      fileIo.closeSync(file);
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+      try {
+        fileIo.writeSync(file.fd, content.buffer as ArrayBuffer);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      return uri;
+    } catch (error) {
+      throw error as Error;
     }
-    return uri;
   }
 
   /** Converts a thrown value into a readable message. */

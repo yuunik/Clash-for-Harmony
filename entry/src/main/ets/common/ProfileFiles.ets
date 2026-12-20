@@ -37,14 +37,18 @@ export class ProfileFiles {
 
   /** Reads the whole content of a document as bytes. */
   static async readBytes(uri: string): Promise<Uint8Array> {
-    const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
     try {
-      const stat = fileIo.statSync(file.fd);
-      const buffer = new ArrayBuffer(stat.size);
-      fileIo.readSync(file.fd, buffer);
-      return new Uint8Array(buffer);
-    } finally {
-      fileIo.closeSync(file);
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      try {
+        const stat = fileIo.statSync(file.fd);
+        const buffer = new ArrayBuffer(stat.size);
+        fileIo.readSync(file.fd, buffer);
+        return new Uint8Array(buffer);
+      } finally {
+        fileIo.closeSync(file);
+      }
+    } catch (error) {
+      throw error as Error;
     }
   }
 
@@ -105,6 +109,8 @@ export class ProfileFiles {
       await gzip.gzwrite(source, bytes.byteLength);
       await gzip.gzclosew();
       return await ProfileFiles.readBytes(temporary);
+    } catch (error) {
+      throw error as Error;
     } finally {
       try {
         fileIo.unlinkSync(temporary);
@@ -152,6 +158,8 @@ export class ProfileFiles {
         offset += part.length;
       }
       return result;
+    } catch (error) {
+      throw error as Error;
     } finally {
       try {
         fileIo.unlinkSync(temporary);
@@ -164,8 +172,13 @@ export class ProfileFiles {
   /** Creates an empty temporary file inside the application cache. */
   private static createTemporaryFile(): string {
     const cache = ProfileFiles.cacheDirectory();
-    if (!fileIo.accessSync(cache)) {
-      fileIo.mkdirSync(cache, true);
+    try {
+      if (!fileIo.accessSync(cache)) {
+        fileIo.mkdirSync(cache, true);
+      }
+    } catch (error) {
+      // The cache directory is created on first write; a failure here
+      // surfaces when the temporary file cannot be opened.
     }
     return `${cache}/clash-upload-${Date.now()}.tmp`;
   }

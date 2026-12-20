@@ -123,8 +123,9 @@ export class ClashApi implements CoreApi {
   }
 
   private async requestRaw(method: http.RequestMethod, path: string, body?: string): Promise<string> {
-    const request = http.createHttp();
+    let request: http.HttpRequest | null = null;
     try {
+      request = http.createHttp();
       const response = await request.request(`${this.baseUrl}${path}`, {
         method: method,
         header: this.headers(),
@@ -137,8 +138,12 @@ export class ClashApi implements CoreApi {
         throw new Error(`HTTP ${response.responseCode}: ${response.result}`);
       }
       return typeof response.result === 'string' ? response.result : JSON.stringify(response.result);
+    } catch (error) {
+      throw error as Error;
     } finally {
-      request.destroy();
+      if (request !== null) {
+        request.destroy();
+      }
     }
   }
 
