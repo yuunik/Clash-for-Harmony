@@ -11,8 +11,12 @@ import { ProfileCreator } from '../components/ProfileCreator';
 import { ProfileEditor } from '../components/ProfileEditor';
 
 /**
- * Profiles page, mirroring the Android `ProfilesBody`: a responsive card grid
+ * Profiles page, mirroring the Android `ProfilesBody`: a list of profile cards
  * with a "New Profile" card, per-profile options, and the create flow.
+ *
+ * Phones get a single column so a card can be swiped away to delete it, which
+ * is the gesture the reference client offers; wide windows keep the two-column
+ * grid, where a horizontal swipe has no meaning.
  */
 @Component
 export struct Profiles {
@@ -35,6 +39,8 @@ export struct Profiles {
   @State private loadError: string = '';
   /** Grid template; wide windows show two cards per row. */
   @State private columns: string = '1fr';
+  /** Wide windows keep the two-column grid; phones get a list with swipe. */
+  @State private wide: boolean = false;
   private core: CoreService = CoreService.get();
 
   aboutToAppear(): void {
@@ -44,6 +50,7 @@ export struct Profiles {
   /** Two columns from the 600vp breakpoint the reference client uses. */
   private applyWidth(width: number): void {
     const next = width >= 600 ? '1fr 1fr' : '1fr';
+    this.wide = width >= 600;
     if (next !== this.columns) {
       this.columns = next;
     }
@@ -184,6 +191,33 @@ export struct Profiles {
     .border({ width: inUse ? 2 : 1, color: inUse ? Theme.PRIMARY : Theme.OUTLINE_VARIANT })
     .onClick(() => {
       this.selectProfile(profile);
+    })
+  }
+
+  /**
+   * The swipe-to-delete affordance of a profile row.
+   *
+   * `HdsListItem`'s own swipe does not engage around a custom card builder
+   * (verified on device: the row never moves), so the row uses the list's
+   * `swipeAction` with the same delete look.
+   */
+  @Builder
+  DeleteAction(profile: ClashProfile) {
+    Row() {
+      SymbolGlyph($r('sys.symbol.trash'))
+        .fontSize(20)
+        .fontColor([Theme.ON_PRIMARY])
+        .width(44)
+        .height(44)
+        .accessibilityText($r('app.string.i18n_profiles_options_delete'))
+    }
+    .width(76)
+    .height('100%')
+    .justifyContent(FlexAlign.Center)
+    .backgroundColor(Theme.ERROR)
+    .borderRadius(Theme.RADIUM_MEDIUM)
+    .onClick(() => {
+      this.deleteProfile(profile);
     })
   }
 
@@ -450,26 +484,50 @@ export struct Profiles {
         this.ErrorSection()
       }
 
-      Grid() {
-        ForEach(this.profiles, (profile: ClashProfile) => {
-          GridItem() {
-            this.ProfileCard(profile, profile.id === this.activeId)
-          }
-        }, (profile: ClashProfile) => `${profile.id}-${profile.attributes.updatedAt}-${profile.id === this.activeId}`)
+      if (this.wide) {
+        Grid() {
+          ForEach(this.profiles, (profile: ClashProfile) => {
+            GridItem() {
+              this.ProfileCard(profile, profile.id === this.activeId)
+            }
+          }, (profile: ClashProfile) => `${profile.id}-${profile.attributes.updatedAt}-${profile.id === this.activeId}`)
 
-        GridItem() {
-          this.NewProfileCard()
+          GridItem() {
+            this.NewProfileCard()
+          }
         }
+        .columnsTemplate(this.columns)
+        .columnsGap(10)
+        .rowsGap(10)
+        .width('100%')
+        .layoutWeight(1)
+        .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+        .onAreaChange((oldValue: Area, newValue: Area) => {
+          this.applyWidth(Number(newValue.width));
+        })
+      } else {
+        // A single column on a phone is what makes swipe-to-delete possible;
+        // the two-column grid above keeps the wide layout intact.
+        List({ space: 10 }) {
+          ForEach(this.profiles, (profile: ClashProfile) => {
+            ListItem() {
+              this.ProfileCard(profile, profile.id === this.activeId)
+            }
+            .swipeAction({ end: this.DeleteAction(profile) })
+          }, (profile: ClashProfile) => `${profile.id}-${profile.attributes.updatedAt}-${profile.id === this.activeId}`)
+
+          ListItem() {
+            this.NewProfileCard()
+          }
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+        .scrollBar(BarState.Off)
+        .onAreaChange((oldValue: Area, newValue: Area) => {
+          this.applyWidth(Number(newValue.width));
+        })
       }
-      .columnsTemplate(this.columns)
-      .columnsGap(10)
-      .rowsGap(10)
-      .width('100%')
-      .layoutWeight(1)
-      .padding({ left: 16, right: 16, top: 12, bottom: 24 })
-      .onAreaChange((oldValue: Area, newValue: Area) => {
-        this.applyWidth(Number(newValue.width));
-      })
     }
     .width('100%')
     .height('100%')
