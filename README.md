@@ -273,11 +273,12 @@ library is packaged.
 - **Launching**: launch mode summary.
 - **App**: color mode (follow system / light / dark) and an auto-start switch (disabled in this build).
 - **Inbounds**: VPN (route mode, DNS hijack, access control, package picker), the DNS listener
-  (listen address, IPv6, use hosts) and the HTTP & Socks5 listener (port, users). The remaining five
-  entries — system proxy, TUN, redirect, transport proxy, external controller — are listed but greyed
-  out with the reason they cannot be configured here.
+  (listen address, IPv6, use hosts) and the HTTP & Socks5 listener (port, and proxy users entered as
+  a name and a password). The remaining five entries — system proxy, TUN, redirect, transport proxy,
+  external controller — are listed but greyed out with the reason they cannot be configured here.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
-- **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts.
+- **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts; hosts entries
+  are entered as a hostname and an address.
 - **Help**: diagnostics and the bug report flow.
 
 The three editable listeners behave differently. The VPN entry is the tunnel plan: route mode, DNS
