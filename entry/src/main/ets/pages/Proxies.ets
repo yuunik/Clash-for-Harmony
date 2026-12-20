@@ -566,7 +566,8 @@ export struct Proxy {
     .layoutWeight(1)
     .sticky(StickyStyle.Header)
     .scrollBar(BarState.Off)
-    .padding({ left: 16, right: 16, top: 12, bottom: 24 })
+    // Bottom inset for the floating tab island, which overlaps the page.
+    .padding({ left: 16, right: 16, top: 12, bottom: 96 })
     .onScrollIndex((start: number) => {
       if (start !== this.firstVisible) {
         this.firstVisible = start;

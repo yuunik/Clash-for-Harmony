@@ -1500,7 +1500,7 @@ export struct Settings {
           this.CategoryRow(5)
         }
         .width('100%')
-        .padding({ left: 16, right: 16, top: 8 })
+        .padding({ left: 16, right: 16, top: 8, bottom: 96 })
       }
       .width('100%')
       .height('100%')
