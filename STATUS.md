@@ -446,9 +446,7 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 1. `.codegenie` 被记成 gitlink 且 worktree 指回仓库根，导致 `git status` 无限递归。
    **所有 git 命令必须带 `--ignore-submodules=all`**。根因属用户数据，未修。
 2. `[events] frame`、`probeTunFd`、`openCoreLog` 等诊断日志长期保留还是收进 debug 开关，未拍板。
-3. `CoreErrors.networkReason` 返回英文短语，未走四语言资源键（计划留到阶段 7）。
-4. 仓库根新增了未跟踪的 `.clang-tidy` / `.clangd`（工具链配置），未纳入版本控制，待决定。
-5. `.codegenie` 中残留的旧 `VISIBLE_GROUPS` 键（`main.visibleGroups`）没有使用者，
+3. `.codegenie` 中残留的旧 `VISIBLE_GROUPS` 键（`main.visibleGroups`）没有使用者，
    被 `HIDDEN_GROUPS`（`main.hiddenGroups`）取代，旧值不再读取。
 
 ## 工具与环境的硬约束（踩过的坑）
@@ -490,10 +488,15 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 - `CoreErrors.networkReason` 的 6 条英文短语：改走新增的
   `i18n_core_reason_{refused,host_not_found,timeout,out_of_memory,empty_response,connection_closed}`
   （四种语言各 6 条），代码里不再有硬编码英文句子。
+- Native lint 画像（`.clang-tidy` / `.clangd`）：已随源码入库（`25b5e86`）。用 DevEco
+  自带 clang-tidy 15.0.4 实测可加载（需 `-Ientry\libs\arm64-v8a` 拿到生成的
+  `libclash_core.h`），首轮只报 `StopCore` / `IsCoreRunning` / `LastError` 三处
+  `misc-unused-parameters`，参数名注释成 `/*info*/` 后用户代码 0 告警（另有 71 条
+  系统头文件告警被 Suppressed）。`assembleHap` 仍 `BUILD SUCCESSFUL`，ArkTS 告警仍在
+  基线 12 条。手跑命令记在 `AGENTS.md` 的 Native lint 节。
 
 **待拍板**
 
 1. `[events] frame`、`probeTunFd`、`openCoreLog` 诊断日志：长期保留还是收进 debug 开关。
-2. 仓库根未跟踪的 `.clang-tidy` / `.clangd`：纳入版本控制还是忽略。
-3. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
-4. 遗留 13 条构建告警（见上一节）等华为侧给出可消写法。
+2. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
+3. 遗留 12 条构建告警（见上一节）等华为侧给出可消写法。
