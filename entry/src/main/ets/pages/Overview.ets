@@ -30,6 +30,8 @@ export struct Overview {
   /** The profile the user selected, which is not always the one running. */
   @State private activeProfileId: string = '';
   @State private busy: boolean = false;
+  /** Why the last connect attempt never produced a running tunnel. */
+  @State private startupError: string = '';
 
   private core: CoreService = CoreService.get();
   private lastProfileId: string = '';
@@ -210,7 +212,11 @@ export struct Overview {
 
   private statusTitle(): ResourceStr {
     if (this.busy) {
-      return $r('app.string.i18n_overview_status_types_loading');
+      // Booting the kernel is a state of its own in the reference client, and
+      // saying "loading" hides whether the tunnel is coming up or going down.
+      return this.running
+        ? $r('app.string.i18n_overview_status_types_loading')
+        : $r('app.string.i18n_startup_core_status_initializing');
     }
     switch (this.statusType()) {
       case ClashExecutorStatusType.ERROR:
@@ -474,6 +480,9 @@ export struct Overview {
       return;
     }
     this.busy = true;
+    // A new attempt replaces whatever the previous one failed with, otherwise a
+    // stale "start failed" card would outlive the tunnel it belongs to.
+    this.startupError = '';
     try {
       if (this.core.isRunning) {
         await this.core.stop();
@@ -481,7 +490,10 @@ export struct Overview {
         await this.core.start();
       }
     } catch (error) {
-      Feedback.error(this.getUIContext(), CoreErrors.describe(error as Error));
+      // The tunnel never came up, so the page keeps the reason and offers a
+      // retry: the reference client's startup page exists for exactly this.
+      this.startupError = CoreErrors.describe(error as Error);
+      Feedback.error(this.getUIContext(), this.startupError);
     } finally {
       this.busy = false;
     }
@@ -982,6 +994,66 @@ export struct Overview {
   }
 
   /**
+   * The tunnel was asked for and never appeared. The reference client shows a
+   * startup page with the reason and a retry; here the same information sits
+   * next to the status card, because the rest of the page still describes the
+   * idle core the user is about to replace.
+   */
+  @Builder
+  StartupCard() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Text($r('app.string.i18n_startup_core_status_start_failed'))
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(Theme.ON_SECONDARY)
+          .layoutWeight(1)
+        Button($r('app.string.i18n_overview_status_actions_connect'))
+          .height(32)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(16)
+          .fontSize(13)
+          .fontColor(Theme.ON_PRIMARY)
+          .backgroundColor(Theme.PRIMARY)
+          .onClick(() => {
+            this.toggleConnection();
+          })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Text(I18n.format($r('app.string.i18n_startup_core_status_message'), [this.startupError]))
+        .fontSize(13)
+        .fontColor(Theme.ON_SECONDARY)
+        .width('100%')
+
+      Button($r('app.string.i18n_startup_core_status_open_bug_report'))
+        .height(32)
+        .padding({ left: 16, right: 16 })
+        .borderRadius(16)
+        .fontSize(13)
+        .fontColor(Theme.ON_SECONDARY)
+        .backgroundColor(Theme.SURFACE)
+        .onClick(() => {
+          this.createBugReport();
+        })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+    .borderRadius(8)
+    .backgroundColor(Theme.NOTICE_BAR)
+  }
+
+  /**
+   * A failed connect attempt is over, so its reason only stands while nothing
+   * else is in flight and no tunnel exists.
+   */
+  private showsStartupError(): boolean {
+    return this.startupError.length > 0 && !this.busy && !this.running;
+  }
+
+  /**
    * The profile on disk no longer matches what the core loaded. The reference
    * client surfaces this as "changes waiting" with a reload action.
    */
@@ -1022,16 +1094,31 @@ export struct Overview {
         .fontSize(13)
         .fontColor(Theme.ON_SECONDARY)
         .width('100%')
-      Button($r('app.string.i18n_startup_core_status_open_bug_report'))
-        .height(32)
-        .padding({ left: 16, right: 16 })
-        .borderRadius(16)
-        .fontSize(13)
-        .fontColor(Theme.ON_PRIMARY)
-        .backgroundColor(Theme.PRIMARY)
-        .onClick(() => {
-          this.createBugReport();
-        })
+      Row({ space: 8 }) {
+        // A dead executor can simply be started again, so the reference
+        // client's "reset" action is offered next to the report entry.
+        Button($r('app.string.i18n_overview_status_actions_connect'))
+          .height(32)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(16)
+          .fontSize(13)
+          .fontColor(Theme.ON_PRIMARY)
+          .backgroundColor(Theme.PRIMARY)
+          .enabled(!this.busy)
+          .onClick(() => {
+            this.toggleConnection();
+          })
+        Button($r('app.string.i18n_startup_core_status_open_bug_report'))
+          .height(32)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(16)
+          .fontSize(13)
+          .fontColor(Theme.ON_SECONDARY)
+          .backgroundColor(Theme.SURFACE)
+          .onClick(() => {
+            this.createBugReport();
+          })
+      }
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -1045,6 +1132,9 @@ export struct Overview {
       Column({ space: 10 }) {
         this.Banner()
         this.StatusCard()
+        if (this.showsStartupError()) {
+          this.StartupCard()
+        }
         if (this.showsChanges()) {
           this.ChangesCard()
         }
