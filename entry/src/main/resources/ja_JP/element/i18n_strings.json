@@ -290,7 +290,7 @@
     },
     {
       "name": "i18n_overview_general_modes_script_unsupported",
-      "value": "実行中のカーネルに Script モードはありません"
+      "value": "有効なプロファイルに script がありません"
     },
     {
       "name": "i18n_overview_listeners_field_values_disabled",

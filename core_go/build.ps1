@@ -88,10 +88,52 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'ohos\patches\gvisor_fdbased_endpoint.go') $patched -Force
     Set-ItemProperty -Path $patched -Name IsReadOnly -Value $false
 
+    # mihomo needs two edits -overlay cannot make either: the mode parser has to
+    # learn the fourth mode, and the resolve switch has to call it. Copied the
+    # same way as gvisor, then pointed at by a second replace line.
+    $core = (& go list -m -f '{{.Dir}}|{{.Version}}' github.com/metacubex/mihomo).Trim()
+    if (-not $core) {
+        throw 'go list could not resolve github.com/metacubex/mihomo'
+    }
+    $coreSource, $coreVersion = $core -split '\|'
+
+    $coreCopy = Join-Path $deps 'mihomo'
+    $coreStamp = Join-Path $coreCopy '.ohos-version'
+    if (-not (Test-Path $coreStamp) -or (Get-Content $coreStamp -Raw).Trim() -ne $coreVersion) {
+        if (Test-Path $coreCopy) {
+            Remove-Item $coreCopy -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $coreCopy | Out-Null
+        Copy-Item (Join-Path $coreSource '*') $coreCopy -Recurse -Force
+        Get-ChildItem $coreCopy -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
+        Set-Content $coreStamp $coreVersion
+    }
+
+    $corePatches = Join-Path $PSScriptRoot 'ohos\patches\mihomo'
+    Copy-Item (Join-Path $corePatches 'tunnel_mode.go') (Join-Path $coreCopy 'tunnel\mode.go') -Force
+    Copy-Item (Join-Path $corePatches 'tunnel_script_mode.go') (Join-Path $coreCopy 'tunnel\script_mode.go') -Force
+
+    # The resolve switch is spliced rather than replaced: the rest of tunnel.go
+    # is mihomo's own code and patching by hand would rot with every bump.
+    $tunnelFile = Join-Path $coreCopy 'tunnel\tunnel.go'
+    $tunnelText = [System.IO.File]::ReadAllText($tunnelFile)
+    if ($tunnelText -notmatch 'case Script:') {
+        $anchor = "(?m)^`tcase Global:\r?\n`t`tproxy = proxies\[`"GLOBAL`"\]\r?\n"
+        $found = [regex]::Match($tunnelText, $anchor)
+        if (-not $found.Success) {
+            throw 'mihomo resolveMetadata switch does not look like the patched shape'
+        }
+        $hook = "`tcase Script:`n`t`tproxy, err = matchScript(metadata)`n"
+        $cut = $found.Index + $found.Length
+        $tunnelText = $tunnelText.Substring(0, $cut) + $hook + $tunnelText.Substring($cut)
+        [System.IO.File]::WriteAllText($tunnelFile, $tunnelText)
+    }
+
     $modFile = Join-Path $deps 'build.mod'
     Copy-Item (Join-Path $PSScriptRoot 'go.mod') $modFile -Force
     Copy-Item (Join-Path $PSScriptRoot 'go.sum') (Join-Path $deps 'build.sum') -Force
     Add-Content $modFile ("`nreplace github.com/metacubex/gvisor => " + $gvisorCopy.Replace('\', '/'))
+    Add-Content $modFile ("`nreplace github.com/metacubex/mihomo => " + $coreCopy.Replace('\', '/'))
 
     # c-archive, not c-shared: nothing here may rely on the dynamic loader. The
     # archive is linked into libclash.so, whose TLS access goes through the

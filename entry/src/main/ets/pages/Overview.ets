@@ -423,10 +423,10 @@ export struct Overview {
   }
 
   private async setMode(mode: string): Promise<void> {
-    // mihomo has no script engine, and the kernel answers the mode patch with
-    // "400 Body invalid". Say so instead of forwarding a request that can only
-    // fail, the same way the unsupported listeners explain themselves.
-    if (mode === ClashMode.SCRIPT) {
+    // The kernel runs the script only when the active profile carries one, so a
+    // profile without a `script:` block says why instead of switching to a mode
+    // that would drop every connection.
+    if (mode === ClashMode.SCRIPT && this.snapshot.general.script !== true) {
       Feedback.error(this.getUIContext(),
         I18n.text($r('app.string.i18n_overview_general_modes_script_unsupported')));
       return;
@@ -691,7 +691,7 @@ export struct Overview {
         mode: ClashMode.SCRIPT,
         label: $r('app.string.i18n_overview_general_modes_script'),
         current: this.snapshot.general.mode,
-        supported: false,
+        supported: this.snapshot.general.script === true,
         onSelect: () => {
           this.setMode(ClashMode.SCRIPT);
         }

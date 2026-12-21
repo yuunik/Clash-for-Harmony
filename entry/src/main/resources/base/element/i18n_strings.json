@@ -290,7 +290,7 @@
     },
     {
       "name": "i18n_overview_general_modes_script_unsupported",
-      "value": "The running kernel has no Script mode"
+      "value": "The active profile has no script"
     },
     {
       "name": "i18n_overview_listeners_field_values_disabled",

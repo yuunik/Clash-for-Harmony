@@ -98,6 +98,8 @@ export interface ClashExecutorStatus {
 
 export interface ClashGeneralConfig {
   mode: string;
+  /** Whether the active profile carries a script, so the Script chip can act. */
+  script?: boolean;
 }
 
 export interface ClashListener {

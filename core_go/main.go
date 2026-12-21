@@ -6,6 +6,7 @@ package main
 import "C"
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -219,6 +220,14 @@ func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret
 		return 3
 	}
 
+	// The script mode lives in the tunnel package (see ohos/patches/mihomo), and
+	// a script that does not compile is a profile error, reported the same way an
+	// unparsable profile is.
+	if err := tunnel.SetScript(scriptOf(raw)); err != nil {
+		state.setError(fmt.Sprintf("invalid configuration: %v", err))
+		return 5
+	}
+
 	// A tunnel that cannot be opened is only visible through the kernel log
 	// (ApplyConfig reports nothing), which now goes to core.log next to the
 	// profile.
@@ -285,6 +294,9 @@ func ClashStopCore() C.int {
 	}
 	route.ReCreateServer(&route.Config{})
 	executor.Shutdown()
+	// A script belongs to the profile that is going away, and the mode falls back
+	// to the parser's default with the next start.
+	_ = tunnel.SetScript("")
 	state.cfg = nil
 	state.raw = nil
 	state.configPath = ""
@@ -480,6 +492,27 @@ func (s *coreState) buildMux() *http.ServeMux {
 func digestOf(raw []byte) string {
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
+}
+
+// scriptOf pulls the `script:` block out of the profile. Clash Premium accepted
+// it either as the code itself or as a block carrying a `code:` field, and
+// profiles in the wild use both shapes.
+func scriptOf(raw []byte) string {
+	document := struct {
+		Script any `yaml:"script"`
+	}{}
+	if err := yaml.Unmarshal(raw, &document); err != nil {
+		return ""
+	}
+	switch value := document.Script.(type) {
+	case string:
+		return value
+	case map[string]any:
+		if code, ok := value["code"].(string); ok {
+			return code
+		}
+	}
+	return ""
 }
 
 func writeJSON(writer http.ResponseWriter, status int, payload any) {
@@ -934,23 +967,53 @@ func authEntries(users map[string]string) []string {
 	return entries
 }
 
+// generalView carries the routing mode plus whether the active profile brought a
+// script with it, so the overview can offer the Script chip only when selecting
+// it would actually do something.
+type generalView struct {
+	Mode   string `json:"mode"`
+	Script bool   `json:"script"`
+}
+
 func (s *coreState) handleGeneral(writer http.ResponseWriter, request *http.Request) {
 	if request.Method != http.MethodGet {
 		// Mode and general settings live in mihomo's /configs.
+		if request.Method == http.MethodPatch {
+			body, readErr := io.ReadAll(request.Body)
+			_ = request.Body.Close()
+			if readErr != nil {
+				writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "cannot read the request body"})
+				return
+			}
+			var patch struct {
+				Mode string `json:"mode"`
+			}
+			// The tunnel would accept the mode and then drop every connection, so a
+			// profile without a script is answered here instead.
+			if err := json.Unmarshal(body, &patch); err == nil &&
+				patch.Mode == tunnel.Script.String() && !tunnel.ScriptLoaded() {
+				writeJSON(writer, http.StatusBadRequest, map[string]string{
+					"message": "the active profile has no script",
+				})
+				return
+			}
+			request.Body = io.NopCloser(bytes.NewReader(body))
+		}
 		request.URL.Path = "/configs"
 		s.proxy.ServeHTTP(writer, request)
 		return
 	}
-	mode := "rule"
+	view := generalView{Mode: "rule"}
 	if s.cfg != nil {
-		mode = s.cfg.General.Mode.String()
+		view.Mode = s.cfg.General.Mode.String()
 	}
 	// A mode patched at runtime lives in mihomo's tunnel, not in the parsed
 	// configuration, so the tunnel wins once the core is up.
 	if s.running.Load() {
-		mode = tunnel.Mode().String()
+		view.Mode = tunnel.Mode().String()
+		view.Script = tunnel.ScriptLoaded()
 	}
-	writeJSON(writer, http.StatusOK, map[string]string{"mode": mode})
+	writeJSON(writer, http.StatusOK, view)
 }
 
 // ---- Network settings ------------------------------------------------------

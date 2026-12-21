@@ -365,6 +365,34 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
   UI 关 TUN → 等同断开，内核进程退出、8 行仍在（不再消失）。
 - 行数/顺序/开关值三处都是真机截图核对过的，不是只看代码。
 
+## 首页脚本模式已做成真功能（真机验收）
+
+- 旧版把「脚本」芯片标成不支持，理由是"mihomo 没有 script 模式"。这是误判：mihomo 的
+  `hub/route/configs.go::patchConfigs` 只是拿 `tunnel.ModeMapping` 反序列化 `mode`，
+  映射表里没有 `script` 才返回 400。
+- 内核侧（`core_go/ohos/patches/mihomo/`，由 `build.ps1` 复制 + 打补丁 + `replace`）：
+  `ModeMapping` 增加 `script`、`tunnel.Mode` 增加 `Script` 常量、`resolveMetadata` 插入
+  `case Script:` 走 `matchScript`；`matchScript` 用 goja 跑脚本并拿返回的代理名查 `proxies`
+  （不存在的名字回落到 `DIRECT` 并在日志里点名）。选 `case Script:` 而不塞进 `match()`，
+  是因为 `match()` 全程持 `configMux.RLock`，在里面再取锁会自锁。
+  `ClashStartCore` 解析出 `script:`（字符串或带 `code:` 的块都支持）后 `tunnel.SetScript`，
+  失败直接 `return 5`；`ClashStopCore` 清空。
+- 内核 `/general` 增加 `script` 字段（`tunnel.ScriptLoaded()`）；PATCH `mode=script` 而当前配置
+  没有脚本时返回 400 `{"message":"the active profile has no script"}`。
+- App 侧：`ClashGeneralConfig.script`；`CoreService.shutdown()` 的快照带 `script: false`
+  （否则断开后芯片仍是亮的）；`Overview.setMode` 的守卫改判 `snapshot.general.script`，
+  芯片 `supported` 绑定同值；`i18n_overview_general_modes_script_unsupported` 文案改为
+  "当前配置没有 script 脚本"（四语言同步）。
+- 真机验证（Mate 60 Pro，脚本 profile 由「本地导入」建成并设为使用中）：
+  `GET /general` → `{"mode":"rule","script":true}`；点「脚本」芯片 → 204，`/general` →
+  `{"mode":"script","script":true}`；点回「规则」→ `rule`。经 mixed port 取 204 的
+  `/connections` 里 `chains=DIRECT`、`rule` 为空（证明走的是脚本而不是规则引擎）；
+  `blocked.example.com` 被脚本判 `REJECT` → 502；`core.log` 有
+  `[Script] 172.19.0.1:… --> … using DIRECT`。
+- 踩坑记录：第一次点芯片"没反应"其实是注入坐标错了——`snapshot_display` 截图会随内容滚动，
+  芯片行 y 从 `[1505,1610]` 变到 `[1371,1476]`，固定坐标点到了行下方。改用
+  `uitest dumpLayout` 当场取 bounds 后一次成功。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）

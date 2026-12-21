@@ -290,7 +290,7 @@
     },
     {
       "name": "i18n_overview_general_modes_script_unsupported",
-      "value": "실행 중인 커널에는 Script 모드가 없습니다"
+      "value": "활성 프로필에 script가 없습니다"
     },
     {
       "name": "i18n_overview_listeners_field_values_disabled",

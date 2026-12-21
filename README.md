@@ -196,6 +196,10 @@ a Go runtime work inside a `dlopen`ed OHOS library:
   copies the file and, on `fstat` failure, keeps going on the socket-fd-untestable path.
   The build copies the whole gVisor module to a local directory (go refuses to overlay files under
   `GOMODCACHE`), applies the patch and builds against a generated `-modfile`.
+- **Script mode.** mihomo has three tunnel modes; this client's dashboard offers a fourth one, so
+  `core_go/ohos/patches/mihomo/` adds `script` to the mode mapping, a `Script` case to
+  `resolveMetadata` and a goja-backed `matchScript`. Both gVisor and mihomo are staged the same way:
+  copy, patch, `replace` in a generated `-modfile`.
 
 The kernel is also built with `-tags with_gvisor`, because mihomo's `tun` inbound needs the gVisor
 stack; without it, starting the TUN adapter fails with `gVisor is not included in this build`.
@@ -268,28 +272,36 @@ library is packaged.
 5. The outbound mode is remembered: the mode picked on the dashboard is replayed onto the kernel after
    every connect, so it survives a process restart. Polling stops while the app is in the background
    and resumes on return; the tunnel itself keeps running.
-6. The status card follows a server-sent event stream (`/events`) instead of being polled: the kernel
+6. The mode row has four chips: direct, global, rule and **script**. Script is only usable when the
+   active profile carries a `script:` key — the kernel compiles it at load, `GET /general` then reports
+   `script: true`, and the chip lights up. Picking the chip asks the kernel for the fourth tunnel mode,
+   where every connection names its own proxy; without a script the chip stays dimmed and selecting it
+   reports that the profile has no script, because the kernel rejects `mode: script` outright.
+   The script may be written as a single-line body (`script: <expressions>`) or as a block ending in
+   `code: |`, and must define `function main(ctx)` returning a proxy name, `DIRECT` or `REJECT`.
+   An unknown name fails only that connection, with the kernel's message.
+7. The status card follows a server-sent event stream (`/events`) instead of being polled: the kernel
    pushes the executor state, the loaded profile and the mode whenever they change, and the periodic
    poll only carries the traffic counters. When the stream ends it is re-subscribed a few seconds
    later, and polling takes the status back over in the meantime.
-6. A kernel that stops answering turns the status card into an error state that shows the reason and
+8. A kernel that stops answering turns the status card into an error state that shows the reason and
    offers **Open BugReport**.
-7. The listener list reports what the kernel opened, always in the same order (VPN, system proxy,
+9. The listener list reports what the kernel opened, always in the same order (VPN, system proxy,
    TUN, DNS, HTTP & Socks5, redirect, transport proxy, external controller) and always with all
    eight rows, because the card keeps its idle rows instead of emptying while the core is down.
    The VPN and TUN switches are connect and disconnect; the DNS and HTTP & Socks5 switches bind and
    unbind their sockets on the running kernel, so turning HTTP & Socks5 off closes the mixed port and
    turning DNS off closes the resolver socket while the tun keeps resolving through the kernel. The
    remaining four rows are off and state why this platform cannot offer them.
-8. The actions card opens the provider list (with per-provider subscription refresh), opens the
-   service connectivity sheet, and clears the collected statistics.
-9. **Service connectivity** runs `GET /proxies/{group}/delay?url=…` on the kernel for each listed
-   host, so the requests leave through the tunnel's node rather than from this app: the app blocks
-   its own bundle from its tunnel to keep the kernel's sockets out of the tun, which is why an
-   in-app HTTP client would only ever measure the direct network. The header names the group used —
-   the profile's first selector, or GLOBAL when the profile has none. A host that answers with any
-   HTTP status counts as reachable, a probe out of time counts as Timeout, and anything else shows
-   the kernel's message under the URL.
+10. The actions card opens the provider list (with per-provider subscription refresh), opens the
+    service connectivity sheet, and clears the collected statistics.
+11. **Service connectivity** runs `GET /proxies/{group}/delay?url=…` on the kernel for each listed
+    host, so the requests leave through the tunnel's node rather than from this app: the app blocks
+    its own bundle from its tunnel to keep the kernel's sockets out of the tun, which is why an
+    in-app HTTP client would only ever measure the direct network. The header names the group used —
+    the profile's first selector, or GLOBAL when the profile has none. A host that answers with any
+    HTTP status counts as reachable, a probe out of time counts as Timeout, and anything else shows
+    the kernel's message under the URL.
 
 ### 2. Profiles
 

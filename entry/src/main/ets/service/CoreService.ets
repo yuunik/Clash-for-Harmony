@@ -320,7 +320,9 @@ export class CoreService {
     this.useHttp = false;
     this.snapshot = {
       status: { type: ClashExecutorStatusType.IDLE, profileId: this.snapshot.status.profileId ?? null },
-      general: this.snapshot.general,
+      // A stopped core has no script in hand, so the Script chip goes back to
+      // explaining itself instead of offering a mode that cannot be applied.
+      general: { mode: this.snapshot.general.mode, script: false },
       // The rows describe the listeners the app can offer, not the live kernel,
       // so they survive a disconnect. Clearing the list is what used to make the
       // whole overview section vanish until the next connect.

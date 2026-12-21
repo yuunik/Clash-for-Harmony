@@ -290,7 +290,7 @@
     },
     {
       "name": "i18n_overview_general_modes_script_unsupported",
-      "value": "当前内核不支持 Script 模式"
+      "value": "当前配置没有 script 脚本"
     },
     {
       "name": "i18n_overview_listeners_field_values_disabled",
