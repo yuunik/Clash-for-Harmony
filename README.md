@@ -60,9 +60,14 @@ served by a mihomo kernel that runs inside the VPN extension ability.
   the interface goes away. A kernel that fails to start is reported with the kernel's own reason.
 - **Tunnel notification**: while the tunnel runs, the extension keeps an ongoing notification with
   the live uplink and downlink rate, sampled every two seconds from the kernel's bandwidth counters.
-  Tapping the card opens the app; its disconnect button stops the tunnel and closes the UI. The
+  Tapping the card opens the app; its two buttons bring the app to the front and stop the tunnel. The
   notification stops sampling while the screen is off and resumes with a fresh baseline when it comes
-  back, and three failed reads in a row replace it with a one-off "tunnel stopped" notice.
+  back, and three failed reads in a row replace it with a one-off "tunnel stopped" notice. The
+  reference client's "hide app" and "close app" entries are not reproduced: an ongoing tunnel
+  notification cannot be hidden, and the UI process may be reclaimed by the system at any time.
+- **Startup states**: the status card reads "Clash 正在初始化" while the kernel boots, a connect
+  attempt that never produced a tunnel leaves a "Clash 启动失败" card with the reason and both a
+  retry and the bug report entry, and a kernel that reported an error keeps the same two actions.
 - **Diagnostics and clipboard**: Settings → Help copies a state report (version, kernel status and
   error, mode, active profile, traffic, connection count) to the clipboard, and the profile options
   sheet copies a remote profile's subscription link — or the name, for a local profile.
@@ -359,8 +364,10 @@ hvigor build so the new library is packaged.
 - **Profiles**: updater settings (with tunnel, success/failure notification, retry count).
 - **Network**: outbound IPv6, resolver servers, fake-IP, network interface and hosts; hosts entries
   are entered as a hostname and an address.
-- **Help**: the bug report flow, which collects the kernel state, encrypts it with AES-256-GCM and
-  hands the container to the system save dialog as `clash-bugreport.bin`, and **Copy diagnostics**,
+- **Help**: the bug report flow, which asks whether the report should be encrypted, then collects
+  the kernel state and hands it to the system save dialog — AES-256-GCM into `clash-bugreport.bin`,
+  or the plain text of the same report into `clash-bugreport.txt` for a device where the crypto kit
+  refuses to run — and **Copy diagnostics**,
   which puts a state report (version, kernel status and error, outbound mode, active profile,
   traffic, connection count, timestamp) on the clipboard so it can be pasted into a report.
 

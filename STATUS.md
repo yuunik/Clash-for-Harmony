@@ -3,9 +3,9 @@
 对照 `CLONE_PROMPT.md` 的八个阶段，记录每阶段完成度、已验收项、待验收项和已知问题。
 每次推进后更新本文件，避免"看起来做完了"和"其实还有口子"混在一起。
 
-最后更新：2026-12-21（对照 `CLONE_PROMPT.md` 的收尾审计）
+最后更新：2026-12-22（收尾审计剩余项一次性补齐，真机待测清单见 `DEVICE_CHECKS.md`）
 
-## 对照 `CLONE_PROMPT.md` 的收尾审计（2026-12-21）
+## 对照 `CLONE_PROMPT.md` 的收尾审计（2026-12-21 审计，2026-12-22 补齐）
 
 文档第 1 节「鸿蒙现状」列写于 2026-12-19，描述的是当时的状态（`core_go/main.go` 是占位、
 通知/剪贴板/长时任务一行没有、`LocalCore` 写操作假成功、`clash_napi.cpp` 只有两个导出），
@@ -14,31 +14,38 @@
 机械核对（`entry/src/main/ets` 全量）：
 
 - 颜色字面量 `'#RRGGBB'`：0 条（第 8 节验收项成立）。
-- 未接线文案：499 键中 98 条，构成见下。
-- 系统集成落点：`notificationManager` 16 处、`requestEnableNotification` 1 处、`pasteboard` 3 处、
+- 未接线文案：**0 条**（资源从 499 键裁到 407 键，见下）。
+- 系统集成落点：`notificationManager`、`requestEnableNotification`、`pasteboard` 均在用；
   `backgroundTaskManager` 0 处（不接入，理由见「阶段 6」）。
-- HDS 落点：`HdsNavDestination` 2 处、`HdsListItem` 7 处、`HdsSnackBar` 4 处；
+- HDS 落点：`HdsNavDestination` / `HdsListItem` / `HdsSnackBar` 在用；
   `HdsSideBar` / `HdsVisualComponent` / `HdsActionBar` / `HdsSwipeActionOptions` 均 0 处，属明确取舍。
 
-本次补齐（原来确实缺的两条页面级要求）：
+### 已补齐（2026-12-22）
 
-- 启动模式页：RunAs 与 Shizuku 按参考端保留为**置灰卡片 + 不支持标注**（复用
-  `i18n_overview_listeners_field_values_unsupported`，未新增键），此前只有一个基础模式卡片。
-- App 设置页：补「App」/「UI」分组标题（复用 `i18n_settings_app_app_name` / `ui_name`）。
-- 同时修掉一处文案缺陷：`i18n_settings_launching_*features*` 等 7 条里的 `\n` 是字面反斜杠，
-  基础模式特性列表会在真机上显示成 `\n- …`；四语言资源里改成真正换行。
+- **NAV-4 启动状态**：概览状态卡在未连接且连接中时显示「Clash 正在初始化」；连接尝试失败后
+  留下「Clash 启动失败」卡片，含内核给出的原因、「连接」重试与「打开 BugReport」；
+  内核报错态（`ErrorCard`）也补了「连接」重试按钮。
+- **HP-2 不加密导出**：设置 → 帮助 → BugReport 先问加密与否，分别导出
+  `clash-bugreport.bin`（AES-256-GCM）与 `clash-bugreport.txt`（纯文本）。
+- **SY-2 通知动作**：隧道通知补「显示 App」按钮（`wantAgent` 拉起 UI ability），
+  与已有的「断开连接」并列。参考端的「隐藏 App」「退出 App」不实现：常驻隧道通知不允许隐藏，
+  UI 进程也可能随时被系统回收，没有可退出的对象。
+- **文案裁剪**：删除 92 条不可移植/已被新键替代的未接线文案（RunAs/Shizuku 管理态、
+  桌面启动提示、通知旧键、文件编辑与包选择器旧键），四语言各 407 键，`unused=0`。
+- 启动模式页：RunAs 与 Shizuku 按参考端保留为**置灰卡片 + 不支持标注**；
+  App 设置页补「App」「UI」分组标题；`i18n_settings_launching_*features*` 里的字面 `\n` 改成真正换行。
 
-仍未做（保留并记录，不是遗忘）：
+### 仍不做（保留决定，不是遗忘）
 
-- **NAV-4 启动状态页**（初始化 / 内核异常退出 / 启动失败）：不单开页面，失败统一走概览状态卡
-  的错误态 + SnackBar + BugReport 入口。
-- **HP-2 不加密导出**：只提供加密导出，加密不可用时直接报错（真机加密路径已验证可用）。
-- **SY-2 通知动作**（显示 / 隐藏 / 关闭应用）：通知不带动作按钮，未接 `wantAgent`；
-  参考端这三个动作在鸿蒙上要另开扩展进程，收益不抵复杂度。
-- **PX-6 代理页 ≥600vp 两列**：需要折叠屏或平板，当前只有手机。
-- **HdsVisualComponent 状态卡光效 / HdsActionBar**：见「阶段 7」的取舍记录。
-- **98 条未接线文案**：RunAs/Shizuku/桌面启动提示（平台不可移植）、通知旧键（已由新键替代）、
-  文件编辑/包选择器的旧键（已由当前实现的新键替代）。
+- **HdsVisualComponent 状态卡光效 / HdsActionBar**：光效会把卡片撑满屏，动作栏与状态卡里的
+  主按钮重复，见「阶段 7」的取舍记录。
+- **PX-6 / NAV-2 的宽屏形态**：代码按 600vp 断点已实现（代理页两列、底部岛转左侧 rail），
+  但只有手机，验收要平板或折叠屏 —— 已列入 `DEVICE_CHECKS.md` 第 5 项。
+
+### 真机检测
+
+本轮改动全部只碰 ArkTS 与资源，内核/NAPI 未动。逐项检测步骤与预期写在 `DEVICE_CHECKS.md`，
+按表格回填结果即可。
 
 ## 阶段进度
 
@@ -48,7 +55,7 @@
 | 1 | 内核工具链 + 连接生命周期 + 概览页 | 完成，真机验收 |
 | 2 | 配置切换/重载、模式记忆、可见性轮询、事件流 | 完成，真机验收 |
 | 3 | 配置中心（Profiles）与自动更新 | 完成，真机验收 |
-| 4 | 代理页（多组堆叠、吸顶组头、延迟分档） | 完成，**两项验收未做**（见下） |
+| 4 | 代理页（多组堆叠、吸顶组头、延迟分档） | 完成，两项验收待真机（`DEVICE_CHECKS.md` 第 5、8 节） |
 | 5 | 设置页（可配即有效，不可配即明示） | 完成，真机验收 |
 | 6 | 系统集成（常驻通知、长时任务、剪贴板、屏幕状态） | 完成，真机验收（长时任务不接入，理由见下） |
 | 7 | HDS 全面换装与适配 | 完成（宽屏侧栏待平板验收，`HdsActionBar` / 光效按取舍不动） |
@@ -455,6 +462,8 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 
 ## 待验收（代码已写，缺验证手段）
 
+> 2026-12-22 的这些项已按步骤写进 `DEVICE_CHECKS.md`（第 5、8 节），明日按该文件逐条执行即可。
+
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）
    - 现有配置只有 10 个节点，无法反映 `LazyForEach` 在千级节点下的表现。
    - 测试通道都堵：`hdc file send` / `shell cp` 写 app 沙箱 `files/profiles/` 一律
@@ -501,16 +510,19 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 - `bindSheet` 的内容可以用 `uitest uiInput click` 驱动，但坐标必须取自
   `uitest dumpLayout`（sheet 节点在主窗 dump 里，位置靠屏底），凭截图目测会点偏。
 
-## 下一步（截至 2026-12-20 的剩余工作）
+## 下一步（2026-12-22 收口）
 
-**功能缺口（还没写代码的）**
+**功能缺口：无**
 
-1. **未接线文案 104 条**（附录 A 口径：472 键里 104 键没有引用）：
-   13 条 `i18n_unit_*` 已在本轮接进 `common/Format.ets`（见下"已收口"），
-   剩下的是参考端特性，本平台没有对应功能（启动模式 run-as/shizuku 28 条、
-   系统代理排除列表 7 条、通知 16 条走的是新键），删键还是留着待定。
+`CLONE_PROMPT.md` 里还有代码要写的条目本轮全部落地：
 
-**只缺验证手段（代码已写）**
+- NAV-4 启动状态（初始化 / 启动失败 / 内核错误重试）、HP-2 不加密导出、
+  SY-2 通知「显示 App」、AP-3 分组标题、LN-1 RunAs/Shizuku 置灰行。
+- 未接线文案从 104 条收口到 **0**（资源 499 → 407 键，四语言同步）。
+- 明确不做的只剩两项，理由见上文审计：`HdsVisualComponent` 光效 / `HdsActionBar`；
+  以及「隐藏 App」「退出 App」两个通知动作。
+
+**只缺验证手段（代码已写，步骤见 `DEVICE_CHECKS.md`）**
 
 1. 代理页 1000 节点滚动流畅（阶段 4）。
 2. 代理页 ≥600vp 两列 + 宽屏侧栏（阶段 4 / 7）——需要折叠屏或平板。
@@ -547,5 +559,5 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 
 **待拍板**
 
-1. 12 条 ArkTS syscap 告警：SDK 侧无法消除（三条实验见"已知问题"第 3 条），
-   是否接受为基线。
+1. 12 条 ArkTS syscap 告警：SDK 侧无法消除（三条实验见"已知问题"第 3 条）。
+   2026-12-21 已定：**接受为基线，不清零**。
