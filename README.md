@@ -219,11 +219,12 @@ stack; without it, starting the TUN adapter fails with `gVisor is not included i
 OHOS_NDK_HOME=/path/to/native ./core_go/build.sh
 ```
 
-Both scripts pass `-buildvcs=false`: the repository records a submodule that resolves back to the
-repository root, so any git call from the build hangs. After a new archive, delete the three
-intermediates (`intermediates/cmake/default/obj/arm64-v8a/libclash.so`, its `intermediates/libs` and
-`stripped_native_libs` counterparts) or hvigor will not relink; then run the hvigor build so the new
-library is packaged.
+Both scripts pass `-buildvcs=false`: a `git` call from inside the build once hung on the nested
+`.codegenie` repository that the parent tree recorded as a gitlink. That entry is gone from the index
+and `.codegenie/` is ignored, so the flag is now only belt and braces. After a new archive, delete the
+three intermediates (`intermediates/cmake/default/obj/arm64-v8a/libclash.so`, its
+`intermediates/libs` and `stripped_native_libs` counterparts) or hvigor will not relink; then run the
+hvigor build so the new library is packaged.
 
 ### Known limitations
 
