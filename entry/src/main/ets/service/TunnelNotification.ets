@@ -187,6 +187,7 @@ export class TunnelNotification {
       return;
     }
     const open: WantAgent | null = await TunnelNotification.agent(0x4100);
+    const show: WantAgent | null = await TunnelNotification.agent(0x4102);
     const disconnect: WantAgent | null = await TunnelNotification.agent(0x4101, true);
     const request: notificationManager.NotificationRequest = {
       id: ID_TUNNEL,
@@ -204,11 +205,25 @@ export class TunnelNotification {
     if (open !== null) {
       request.wantAgent = open;
     }
+    // The reference client offers "show app" beside the stop action. Its other
+    // two entries ("hide app", "close app") are absent here on purpose: an
+    // ongoing tunnel notification cannot be hidden, and the UI process may be
+    // reclaimed by the system, so there is no app to exit.
+    const buttons: notificationManager.NotificationActionButton[] = [];
+    if (show !== null) {
+      buttons.push({
+        title: I18n.text($r('app.string.i18n_notifier_items_show_app')),
+        wantAgent: show
+      });
+    }
     if (disconnect !== null) {
-      request.actionButtons = [{
+      buttons.push({
         title: I18n.text($r('app.string.i18n_notification_tunnel_action_disconnect')),
         wantAgent: disconnect
-      }];
+      });
+    }
+    if (buttons.length > 0) {
+      request.actionButtons = buttons;
     }
     try {
       await notificationManager.publish(request);
