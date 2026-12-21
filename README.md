@@ -348,8 +348,10 @@ hvigor build so the new library is packaged.
 
 ### 4. Settings
 
-- **Launching**: launch mode summary.
-- **App**: color mode (follow system / light / dark) and an auto-start switch (disabled in this build).
+- **Launching**: the basic mode card, plus the reference client's RunAs and Shizuku modes kept as
+  greyed cards labelled unsupported.
+- **App**: two groups — the auto-start switch (disabled in this build) under "App", and color mode
+  (follow system / light / dark) under "UI".
 - **Inbounds**: VPN (route mode, DNS hijack, access control, package picker), the DNS listener
   (listen address, IPv6, use hosts) and the HTTP & Socks5 listener (port, and proxy users entered as
   a name and a password). The remaining five entries — system proxy, TUN, redirect, transport proxy,

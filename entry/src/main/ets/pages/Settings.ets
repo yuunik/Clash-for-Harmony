@@ -324,30 +324,72 @@ export struct Settings {
 
   // ---- Launching ---------------------------------------------------------
 
+  /**
+   * A launch mode the platform cannot offer. Shown greyed with the shared
+   * "Unsupported" label so the reference client's three modes stay traceable
+   * instead of silently disappearing.
+   */
   @Builder
-  LaunchingCategory() {
+  UnsupportedModeCard(name: ResourceStr, summary: ResourceStr) {
     Column({ space: 2 }) {
-      Text($r('app.string.i18n_settings_launching_basic_mode_name'))
-        .fontSize(16)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(Theme.ON_SURFACE)
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 16, bottom: 4 })
-        .backgroundColor(Theme.SURFACE)
+      Row() {
+        Text(name)
+          .fontSize(16)
+          .fontColor(Theme.ON_SURFACE_VARIANT)
+          .layoutWeight(1)
 
-      Text($r('app.string.i18n_settings_launching_basic_mode_summary'))
-        .fontSize(12)
-        .fontColor(Theme.ON_SURFACE_VARIANT)
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 0, bottom: 8 })
-        .backgroundColor(Theme.SURFACE)
+        Text($r('app.string.i18n_overview_listeners_field_values_unsupported'))
+          .fontSize(12)
+          .fontColor(Theme.ON_SURFACE_VARIANT)
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 16, bottom: 4 })
 
-      Text($r('app.string.i18n_settings_launching_basic_mode_features'))
+      Text(summary)
         .fontSize(12)
         .fontColor(Theme.ON_SURFACE_VARIANT)
         .width('100%')
         .padding({ left: 16, right: 16, top: 0, bottom: 16 })
-        .backgroundColor(Theme.SURFACE)
+    }
+    .width('100%')
+    .backgroundColor(Theme.SURFACE)
+  }
+
+  @Builder
+  LaunchingCategory() {
+    Column({ space: 8 }) {
+      Column({ space: 2 }) {
+        Text($r('app.string.i18n_settings_launching_basic_mode_name'))
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(Theme.ON_SURFACE)
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 16, bottom: 4 })
+          .backgroundColor(Theme.SURFACE)
+
+        Text($r('app.string.i18n_settings_launching_basic_mode_summary'))
+          .fontSize(12)
+          .fontColor(Theme.ON_SURFACE_VARIANT)
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 0, bottom: 8 })
+          .backgroundColor(Theme.SURFACE)
+
+        Text($r('app.string.i18n_settings_launching_basic_mode_features'))
+          .fontSize(12)
+          .fontColor(Theme.ON_SURFACE_VARIANT)
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 0, bottom: 16 })
+          .backgroundColor(Theme.SURFACE)
+      }
+      .width('100%')
+
+      this.UnsupportedModeCard(
+        $r('app.string.i18n_settings_categories_launch_mode_run_as_name'),
+        $r('app.string.i18n_settings_categories_launch_mode_run_as_desc'))
+
+      this.UnsupportedModeCard(
+        $r('app.string.i18n_settings_categories_launch_mode_shizuku_name'),
+        $r('app.string.i18n_settings_categories_launch_mode_shizuku_desc'))
     }
     .width('100%')
   }
@@ -371,9 +413,22 @@ export struct Settings {
     ];
   }
 
+  /** Section label inside a category, matching the reference client's groups. */
+  @Builder
+  CategoryHeading(title: ResourceStr) {
+    Text(title)
+      .fontSize(12)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(Theme.ON_SURFACE_VARIANT)
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 8, bottom: 2 })
+  }
+
   @Builder
   AppCategory() {
     Column({ space: 2 }) {
+      this.CategoryHeading($r('app.string.i18n_settings_app_app_name'))
+
       SwitchPreference({
         title: $r('app.string.i18n_settings_app_app_auto_start_name'),
         summary: this.autoStart
@@ -386,6 +441,8 @@ export struct Settings {
           this.prefs.putBoolean(PreferenceKeys.AUTO_START, next);
         }
       })
+
+      this.CategoryHeading($r('app.string.i18n_settings_app_ui_name'))
 
       SelectorPreference({
         title: $r('app.string.i18n_settings_app_ui_ui_mode_name'),
