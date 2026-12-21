@@ -61,6 +61,14 @@ export interface VpnPlan {
   hasTrustedApplications: boolean;
   /** Whether the blocked application list is in use. */
   hasBlockedApplications: boolean;
+  /**
+   * Whether the kernel keeps a verbose log.
+   *
+   * Diagnostics writes DEBUG records and probes the tunnel descriptor (a DNS
+   * lookup plus a direct TCP dial) on every start, which is only worth paying
+   * for while a tunnel is being debugged.
+   */
+  diagnostics: boolean;
 }
 
 /**
@@ -80,6 +88,7 @@ interface StoredVpnPlan {
   blockedApplications?: string[];
   hasTrustedApplications?: boolean;
   hasBlockedApplications?: boolean;
+  diagnostics?: boolean;
 }
 
 /**
@@ -133,7 +142,8 @@ export class VpnPlanStore {
       trustedApplications: [],
       blockedApplications: [],
       hasTrustedApplications: false,
-      hasBlockedApplications: false
+      hasBlockedApplications: false,
+      diagnostics: false
     };
   }
 
@@ -183,6 +193,7 @@ export class VpnPlanStore {
       plan.blockedApplications = stored.blockedApplications ?? plan.blockedApplications;
       plan.hasTrustedApplications = stored.hasTrustedApplications ?? plan.hasTrustedApplications;
       plan.hasBlockedApplications = stored.hasBlockedApplications ?? plan.hasBlockedApplications;
+      plan.diagnostics = stored.diagnostics ?? plan.diagnostics;
       return plan;
     } catch (error) {
       return VpnPlanStore.defaultPlan();

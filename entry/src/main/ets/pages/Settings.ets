@@ -99,6 +99,9 @@ export struct Settings {
   @State private inboundUsers: string[] = [];
   @State private showPackagePicker: boolean = false;
 
+  // ---- Help / tools ------------------------------------------------------
+  @State private diagnostics: boolean = false;
+
   private core: CoreService = CoreService.get();
   private prefs: Preferences = Preferences.get();
 
@@ -118,6 +121,7 @@ export struct Settings {
     }
     await this.loadProfilesConfig();
     await this.loadNetwork();
+    this.diagnostics = await this.prefs.getBoolean(PreferenceKeys.DIAGNOSTICS, false);
   }
 
   private async loadProfilesConfig(): Promise<void> {
@@ -1403,6 +1407,22 @@ export struct Settings {
         summary: $r('app.string.i18n_settings_help_tools_copy_diagnostics_summary'),
         onTap: () => {
           this.copyDiagnostics();
+        }
+      })
+
+      SwitchPreference({
+        title: $r('app.string.i18n_settings_help_tools_verbose_log_name'),
+        summary: this.diagnostics
+          ? $r('app.string.i18n_settings_help_tools_verbose_log_summary_enabled')
+          : $r('app.string.i18n_settings_help_tools_verbose_log_summary_disabled'),
+        value: this.diagnostics,
+        isEnabled: true,
+        onValueChange: (next: boolean) => {
+          this.diagnostics = next;
+          this.prefs.putBoolean(PreferenceKeys.DIAGNOSTICS, next);
+          // The kernel reads the flag from the plan, so a running tunnel has to
+          // be re-established before the new level takes effect.
+          this.core.syncVpnPlan();
         }
       })
     }

@@ -1929,6 +1929,18 @@
       "value": "現在の状態をクリップボードにコピーします。"
     },
     {
+      "name": "i18n_settings_help_tools_verbose_log_name",
+      "value": "診断ログ"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_enabled",
+      "value": "有効: カーネルは DEBUG ログを書き、トンネルを検査し、イベントを毎フレーム記録します。調査後はオフにしてください。"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_disabled",
+      "value": "通常のカーネルログのみを書き出します。接続の問題を調べるときに有効にすると、DEBUG の詳細とトンネル検査が記録されます。"
+    },
+    {
       "name": "i18n_components_clipboard_copied",
       "value": "コピーしました"
     },

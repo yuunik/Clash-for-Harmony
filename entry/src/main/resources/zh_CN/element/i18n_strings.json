@@ -1929,6 +1929,18 @@
       "value": "把当前状态复制到剪贴板，方便粘贴进反馈。"
     },
     {
+      "name": "i18n_settings_help_tools_verbose_log_name",
+      "value": "诊断日志"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_enabled",
+      "value": "已开启：内核写 DEBUG 日志并探测隧道，事件逐帧记录。排查完记得关掉。"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_disabled",
+      "value": "默认只写常规内核日志。排查连接问题时开启，可记录 DEBUG 细节并探测隧道。"
+    },
+    {
       "name": "i18n_components_clipboard_copied",
       "value": "已复制"
     },

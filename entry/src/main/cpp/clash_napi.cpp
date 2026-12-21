@@ -28,12 +28,12 @@ static std::string ReadString(napi_env env, napi_value value) {
 }
 
 static napi_value StartCore(napi_env env, napi_callback_info info) {
-    size_t argc = 5;
-    napi_value args[5] = {nullptr};
+    size_t argc = 6;
+    napi_value args[6] = {nullptr};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     int32_t result = -1;
-    if (argc >= 5) {
+    if (argc >= 6) {
         std::string configPath = ReadString(env, args[0]);
         std::string profileId = ReadString(env, args[1]);
         int32_t apiPort = 0;
@@ -41,15 +41,18 @@ static napi_value StartCore(napi_env env, napi_callback_info info) {
         std::string secret = ReadString(env, args[3]);
         int32_t tunFd = -1;
         napi_get_value_int32(env, args[4], &tunFd);
+        int32_t diagnostics = 0;
+        napi_get_value_int32(env, args[5], &diagnostics);
 
         OH_LOG_Print(LOG_APP, LOG_INFO, CLASH_LOG_DOMAIN, CLASH_LOG_TAG,
-                     "Starting core: profile=%{public}s port=%{public}d fd=%{public}d",
-                     profileId.c_str(), apiPort, tunFd);
+                     "Starting core: profile=%{public}s port=%{public}d fd=%{public}d diagnostics=%{public}d",
+                     profileId.c_str(), apiPort, tunFd, diagnostics);
         result = ClashStartCore(const_cast<char*>(configPath.c_str()),
                                 const_cast<char*>(profileId.c_str()),
                                 apiPort,
                                 const_cast<char*>(secret.c_str()),
-                                tunFd);
+                                tunFd,
+                                diagnostics);
         if (result != 0) {
             char* reason = ClashLastError();
             OH_LOG_Print(LOG_APP, LOG_ERROR, CLASH_LOG_DOMAIN, CLASH_LOG_TAG,

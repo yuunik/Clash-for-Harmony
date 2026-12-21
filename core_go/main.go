@@ -180,8 +180,13 @@ func (s *coreState) lastError() string {
 // It returns 0 on success and a positive error code otherwise; the reason is
 // available through LastError.
 //
+// diagnostics enables the verbose kernel log: DEBUG records and the descriptor
+// probe, which cost a few DNS and TCP round trips and are only there to explain
+// a tunnel that fails to come up.
+//
 //export ClashStartCore
-func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret *C.char, tunFd C.int) C.int {
+func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret *C.char, tunFd C.int,
+	diagnostics C.int) C.int {
 	state.mu.Lock()
 	defer state.mu.Unlock()
 
@@ -195,6 +200,7 @@ func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret
 	token := C.GoString(secret)
 	port := int(apiPort)
 	fd := int(tunFd)
+	verbose := diagnostics != 0
 
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -211,8 +217,10 @@ func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret
 	constant.SetHomeDir(filepath.Dir(path))
 	// The process has no console: stdout is not read by anyone, so the kernel
 	// log is written next to the profile, where it can be pulled off the device.
-	openCoreLog(filepath.Dir(path))
-	probeTunFd(fd)
+	openCoreLog(filepath.Dir(path), verbose)
+	if verbose {
+		probeTunFd(fd)
+	}
 
 	cfg, err := config.Parse(merged)
 	if err != nil {
@@ -323,8 +331,10 @@ func ClashLastError() *C.char {
 }
 
 // openCoreLog points the kernel log at a file next to the profile. Failing to
-// open it is not fatal: the tunnel itself is unaffected.
-func openCoreLog(directory string) {
+// open it is not fatal: the tunnel itself is unaffected. The file is always
+// created so a start that fails before anything else still leaves a trace;
+// verbose adds DEBUG records on top of the default level.
+func openCoreLog(directory string, verbose bool) {
 	path := filepath.Join(directory, "core.log")
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
 	if err != nil {
@@ -333,7 +343,11 @@ func openCoreLog(directory string) {
 	// An earlier run may have left the file private.
 	_ = os.Chmod(path, 0o644)
 	logrus.SetOutput(file)
-	log.SetLevel(log.DEBUG)
+	if verbose {
+		log.SetLevel(log.DEBUG)
+		return
+	}
+	log.SetLevel(log.INFO)
 }
 
 // probeTunFd records what the descriptor the system handed over supports, so

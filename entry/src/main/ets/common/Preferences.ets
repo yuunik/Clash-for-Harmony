@@ -163,4 +163,11 @@ export class PreferenceKeys {
   static readonly PROFILES_UPDATER: string = 'profiles.updater';
   /** VPN listener settings the extension replays onto the tunnel. */
   static readonly VPN_LISTENER: string = 'vpn.listener';
+  /**
+   * Verbose kernel and event logging, off by default.
+   *
+   * The switch costs a DNS lookup plus a direct TCP dial on every start and
+   * writes a DEBUG kernel log, so it is only meant for chasing a failure.
+   */
+  static readonly DIAGNOSTICS: string = 'app.diagnostics';
 }

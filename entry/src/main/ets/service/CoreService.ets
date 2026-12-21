@@ -86,6 +86,8 @@ export class CoreService {
   /** Millisecond stamp of the last event frame, or 0 when no stream is open. */
   private lastEvent: number = 0;
   private eventsStopped: boolean = true;
+  /** Whether the verbose diagnostics setting was on when the tunnel started. */
+  private diagnostics: boolean = false;
   private listeners: Array<(snapshot: CoreSnapshot) => void> = [];
   private statusListeners: Array<(running: boolean) => void> = [];
   private context: common.UIAbilityContext | null = null;
@@ -152,6 +154,9 @@ export class CoreService {
     // the kernel, so it has to be published before the tunnel is created.
     await this.syncVpnPlan();
     await VpnPlanStore.saveStartError(context, '');
+    // Cached for the event stream: the flag decides whether every frame is
+    // echoed to the console, which is far too noisy for normal use.
+    this.diagnostics = await Preferences.get().getBoolean(PreferenceKeys.DIAGNOSTICS, false);
 
     const secret = await CoreSecret.get();
     this.httpApi.configure(CORE_HOST, DEFAULT_CORE_PORT, secret);
@@ -400,7 +405,9 @@ export class CoreService {
 
   private applyEventFrame(frame: string): void {
     this.lastEvent = Date.now();
-    console.info(`[events] frame ${frame}`);
+    if (this.diagnostics) {
+      console.info(`[events] frame ${frame}`);
+    }
     let parsed: EventFrame;
     try {
       parsed = JSON.parse(frame) as EventFrame;
@@ -564,6 +571,7 @@ export class CoreService {
     // that holds it: it runs in its own ability and cannot ask the UI process.
     plan.profileId = await Preferences.get().getString(PreferenceKeys.ACTIVE_PROFILE, '');
     plan.profilesDirectory = ProfileStorage.directory(context);
+    plan.diagnostics = await Preferences.get().getBoolean(PreferenceKeys.DIAGNOSTICS, false);
     let effective = config;
     if (effective === undefined) {
       try {

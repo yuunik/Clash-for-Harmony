@@ -1929,6 +1929,18 @@
       "value": "Put the current state on the clipboard, ready to paste into a report."
     },
     {
+      "name": "i18n_settings_help_tools_verbose_log_name",
+      "value": "Diagnostic log"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_enabled",
+      "value": "Verbose kernel log is on: DEBUG records, the tunnel probe and every event frame. Turn it off when you are done."
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_disabled",
+      "value": "Writes a plain kernel log. Turn this on to record DEBUG detail and probe the tunnel while chasing a connection problem."
+    },
+    {
       "name": "i18n_components_clipboard_copied",
       "value": "Copied"
     },

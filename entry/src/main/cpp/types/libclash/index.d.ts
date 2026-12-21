@@ -13,11 +13,13 @@
  * @param apiPort port the adapter listens on (the controller uses `apiPort + 1`).
  * @param secret bearer token the adapter and the controller require.
  * @param tunFd descriptor of the VPN interface the kernel reads packets from.
+ * @param diagnostics `1` keeps a DEBUG kernel log and probes the descriptor,
+ * `0` writes the plain log; see the diagnostics setting.
  * @returns `0` on success, otherwise a non-zero reason code readable through
  * {@link lastError}.
  */
 export const startCore: (configPath: string, profileId: string, apiPort: number,
-  secret: string, tunFd: number) => number;
+  secret: string, tunFd: number, diagnostics: number) => number;
 
 /** Stops the kernel and releases the tunnel descriptor. */
 export const stopCore: () => number;

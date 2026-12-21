@@ -66,6 +66,11 @@ served by a mihomo kernel that runs inside the VPN extension ability.
 - **Diagnostics and clipboard**: Settings → Help copies a state report (version, kernel status and
   error, mode, active profile, traffic, connection count) to the clipboard, and the profile options
   sheet copies a remote profile's subscription link — or the name, for a local profile.
+- **Diagnostic log switch**: Settings → Help also has a 诊断日志 toggle, off by default. Off, the
+  kernel writes an INFO `core.log` next to the profile; on, it records DEBUG detail, probes the tunnel
+  descriptor (an fstat, a read, a system lookup and a direct TCP dial) and echoes every event frame to
+  the app log. The probe costs a few network round trips, so the switch is for chasing a failure, and
+  it only applies to the next connection.
 - **Accessibility**: icon-only controls carry a spoken label and a 44vp touch target, decorative
   icons are hidden from the screen reader, and every colour comes from a light/dark token pair.
 - **Phone and wide layouts**: on a phone the destinations sit in a floating bottom island; from
@@ -231,7 +236,8 @@ library is packaged.
 - The kernel is loaded into the VPN extension process, not run as a separate process: a kernel crash
   takes the extension down with it, so the UI can report an error but cannot restart the kernel on
   its own. The kernel writes its own log to `files/profiles/core.log`; `hdc file recv` it to see why a
-  connection failed.
+  connection failed, and flip Settings → Help → 诊断日志 before reconnecting when the INFO log is not
+  enough.
 - HarmonyOS has no `protect(fd)` equivalent, so the kernel's outbound sockets are not excluded from the
   tunnel; the loopback control API stays reachable because it never leaves `127.0.0.1`.
 - Changing the active profile while connected does not reload the kernel; disconnect and connect again.

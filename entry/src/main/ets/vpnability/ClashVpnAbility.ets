@@ -115,7 +115,7 @@ export default class ClashVpnAbility extends VpnExtensionAbility {
       const secret = await CoreSecret.get();
       console.info('ClashVpnAbility starting the kernel');
       const code: number = clashNative.startCore(configPath, plan.profileId,
-        DEFAULT_CORE_PORT, secret, fd);
+        DEFAULT_CORE_PORT, secret, fd, plan.diagnostics ? 1 : 0);
       if (code !== 0) {
         const reason: string = clashNative.lastError();
         await this.failStart(reason.length > 0 ? reason : `kernel exited with code ${code}`);

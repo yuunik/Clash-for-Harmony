@@ -1929,6 +1929,18 @@
       "value": "현재 상태를 클립보드에 복사합니다."
     },
     {
+      "name": "i18n_settings_help_tools_verbose_log_name",
+      "value": "진단 로그"
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_enabled",
+      "value": "켜짐: 커널이 DEBUG 로그를 쓰고 터널을 점검하며 이벤트를 매 프레임 기록합니다. 확인 후 꺼 두세요."
+    },
+    {
+      "name": "i18n_settings_help_tools_verbose_log_summary_disabled",
+      "value": "일반 커널 로그만 기록합니다. 연결 문제를 살필 때 켜면 DEBUG 세부 정보와 터널 점검이 기록됩니다."
+    },
+    {
       "name": "i18n_components_clipboard_copied",
       "value": "복사됨"
     },
