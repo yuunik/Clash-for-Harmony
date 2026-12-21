@@ -443,11 +443,18 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 
 ## 已知问题 / 待决
 
-1. `.codegenie` 被记成 gitlink 且 worktree 指回仓库根，导致 `git status` 无限递归。
-   **所有 git 命令必须带 `--ignore-submodules=all`**。根因属用户数据，未修。
-2. `[events] frame`、`probeTunFd`、`openCoreLog` 等诊断日志长期保留还是收进 debug 开关，未拍板。
-3. `.codegenie` 中残留的旧 `VISIBLE_GROUPS` 键（`main.visibleGroups`）没有使用者，
+1. `.codegenie` 曾是父仓库索引里的一个 gitlink，worktree 里又是真仓库，导致 `git status`
+   无限递归。现已 `git rm --cached .codegenie` 并写进 `.gitignore`，目录本身原样留在磁盘上
+   当本地状态；`git status` 不再需要 `--ignore-submodules=all`（实测 95 ms 返回）。
+2. `.codegenie` 中残留的旧 `VISIBLE_GROUPS` 键（`main.visibleGroups`）没有使用者，
    被 `HIDDEN_GROUPS`（`main.hiddenGroups`）取代，旧值不再读取。
+3. 12 条 ArkTS 告警（`CoreSecret` 2 + `BugReportCrypto` 10）是 SDK 的 syscap 提示
+   "The system capacity of this api 'x' is not supported on all devices"：凡是
+   `@kit.CryptoArchitectureKit` 的调用都会报。已实测三条路都消不掉——
+   `canIUse('SystemCapability.Security.CryptoFramework')`、细化到
+   `…CryptoFramework.Rand`、把 `deviceTypes` 从 phone+tablet 收成 phone，告警逐字不变；
+   `@SuppressWarnings` 装饰器被 ArkTS 直接判编译错误；hvigor 也没有 `ignoreWarnings` 选项。
+   代码侧已有运行期兜底（随机数失败退回 `Math.random`，加密失败弹出错误），故按现状保留。
 
 ## 工具与环境的硬约束（踩过的坑）
 
@@ -494,9 +501,16 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
   `misc-unused-parameters`，参数名注释成 `/*info*/` 后用户代码 0 告警（另有 71 条
   系统头文件告警被 Suppressed）。`assembleHap` 仍 `BUILD SUCCESSFUL`，ArkTS 告警仍在
   基线 12 条。手跑命令记在 `AGENTS.md` 的 Native lint 节。
+- 诊断日志开关（Settings → 帮助 → 诊断日志，`app.diagnostics`，默认关）：
+  `core.log` 永远写（INFO），开关打开才切 DEBUG 并跑 `probeTunFd`（fstat / read /
+  系统 DNS + 直连 TCP 探测），UI 旁的 `[events] frame` 也只在开关打开时打印。
+  开关随 `VpnPlan.diagnostics` 传到扩展进程，`ClashStartCore` 因此多一个
+  `diagnostics` 参数（`libclash_core.h`、`index.d.ts`、NAPI 桥同步改了 6 参数）。
+  真机两向验收（Mate 60 Pro）：关 → `core.log` 里 `[probe]` 0 行、无 DEBUG、
+  hilog 无 `[events] frame`；开 → 出现 `[probe] fstat/read/system lookup/direct dial`
+  与 DEBUG 行、hilog 出现 `[events] frame`；再关掉重连又回到 0 行。设备已恢复默认（关）。
 
 **待拍板**
 
-1. `[events] frame`、`probeTunFd`、`openCoreLog` 诊断日志：长期保留还是收进 debug 开关。
-2. `.codegenie` 被记成 gitlink 且 worktree 自指（git 风暴根因）：属用户数据，未修。
-3. 遗留 12 条构建告警（见上一节）等华为侧给出可消写法。
+1. 12 条 ArkTS syscap 告警：SDK 侧无法消除（三条实验见"已知问题"第 3 条），
+   是否接受为基线。
