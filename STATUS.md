@@ -3,7 +3,42 @@
 对照 `CLONE_PROMPT.md` 的八个阶段，记录每阶段完成度、已验收项、待验收项和已知问题。
 每次推进后更新本文件，避免"看起来做完了"和"其实还有口子"混在一起。
 
-最后更新：2026-12-20（阶段 7 收口）
+最后更新：2026-12-21（对照 `CLONE_PROMPT.md` 的收尾审计）
+
+## 对照 `CLONE_PROMPT.md` 的收尾审计（2026-12-21）
+
+文档第 1 节「鸿蒙现状」列写于 2026-12-19，描述的是当时的状态（`core_go/main.go` 是占位、
+通知/剪贴板/长时任务一行没有、`LocalCore` 写操作假成功、`clash_napi.cpp` 只有两个导出），
+这些现在都不成立，因此逐项核对以代码与真机行为为准，不引用该列的结论。
+
+机械核对（`entry/src/main/ets` 全量）：
+
+- 颜色字面量 `'#RRGGBB'`：0 条（第 8 节验收项成立）。
+- 未接线文案：499 键中 98 条，构成见下。
+- 系统集成落点：`notificationManager` 16 处、`requestEnableNotification` 1 处、`pasteboard` 3 处、
+  `backgroundTaskManager` 0 处（不接入，理由见「阶段 6」）。
+- HDS 落点：`HdsNavDestination` 2 处、`HdsListItem` 7 处、`HdsSnackBar` 4 处；
+  `HdsSideBar` / `HdsVisualComponent` / `HdsActionBar` / `HdsSwipeActionOptions` 均 0 处，属明确取舍。
+
+本次补齐（原来确实缺的两条页面级要求）：
+
+- 启动模式页：RunAs 与 Shizuku 按参考端保留为**置灰卡片 + 不支持标注**（复用
+  `i18n_overview_listeners_field_values_unsupported`，未新增键），此前只有一个基础模式卡片。
+- App 设置页：补「App」/「UI」分组标题（复用 `i18n_settings_app_app_name` / `ui_name`）。
+- 同时修掉一处文案缺陷：`i18n_settings_launching_*features*` 等 7 条里的 `\n` 是字面反斜杠，
+  基础模式特性列表会在真机上显示成 `\n- …`；四语言资源里改成真正换行。
+
+仍未做（保留并记录，不是遗忘）：
+
+- **NAV-4 启动状态页**（初始化 / 内核异常退出 / 启动失败）：不单开页面，失败统一走概览状态卡
+  的错误态 + SnackBar + BugReport 入口。
+- **HP-2 不加密导出**：只提供加密导出，加密不可用时直接报错（真机加密路径已验证可用）。
+- **SY-2 通知动作**（显示 / 隐藏 / 关闭应用）：通知不带动作按钮，未接 `wantAgent`；
+  参考端这三个动作在鸿蒙上要另开扩展进程，收益不抵复杂度。
+- **PX-6 代理页 ≥600vp 两列**：需要折叠屏或平板，当前只有手机。
+- **HdsVisualComponent 状态卡光效 / HdsActionBar**：见「阶段 7」的取舍记录。
+- **98 条未接线文案**：RunAs/Shizuku/桌面启动提示（平台不可移植）、通知旧键（已由新键替代）、
+  文件编辑/包选择器的旧键（已由当前实现的新键替代）。
 
 ## 阶段进度
 
