@@ -1,14 +1,6 @@
 {
   "string": [
     {
-      "name": "i18n_app_name",
-      "value": "Clash"
-    },
-    {
-      "name": "i18n_app_name_debug",
-      "value": "Clash (Debugging)"
-    },
-    {
       "name": "i18n_components_bug_report_create",
       "value": "Create BugReport"
     },
@@ -37,68 +29,12 @@
       "value": "BugReport"
     },
     {
-      "name": "i18n_components_file_editor_cancel",
-      "value": "Cancel"
-    },
-    {
       "name": "i18n_components_file_editor_commit",
       "value": "Commit"
     },
     {
-      "name": "i18n_components_file_editor_edit_file",
-      "value": "Edit File"
-    },
-    {
-      "name": "i18n_components_file_editor_ok",
-      "value": "OK"
-    },
-    {
-      "name": "i18n_components_file_editor_open",
-      "value": "Open"
-    },
-    {
-      "name": "i18n_components_file_editor_path_tips",
-      "value": "* File also available at %1$s."
-    },
-    {
       "name": "i18n_components_file_editor_view_file",
       "value": "View File"
-    },
-    {
-      "name": "i18n_components_file_picker_title",
-      "value": "Pick File"
-    },
-    {
-      "name": "i18n_components_file_picker_types_clash_configuration",
-      "value": "Clash Configuration"
-    },
-    {
-      "name": "i18n_components_file_picker_types_clash_proxy_provider",
-      "value": "Clash Proxy Provider"
-    },
-    {
-      "name": "i18n_components_file_picker_types_clash_rule_provider",
-      "value": "Clash Rule Provider"
-    },
-    {
-      "name": "i18n_components_packages_picker_app_uninstalled",
-      "value": "%1$s (Uninstalled)"
-    },
-    {
-      "name": "i18n_components_packages_picker_apps",
-      "value": "Apps"
-    },
-    {
-      "name": "i18n_components_packages_picker_enabled",
-      "value": "Enabled"
-    },
-    {
-      "name": "i18n_components_packages_picker_search",
-      "value": "Search"
-    },
-    {
-      "name": "i18n_components_packages_picker_system_apps",
-      "value": "System Apps"
     },
     {
       "name": "i18n_components_popups_cancel",
@@ -205,66 +141,6 @@
       "value": "Reload"
     },
     {
-      "name": "i18n_notification_channels_profile_result",
-      "value": "Profile Update Results"
-    },
-    {
-      "name": "i18n_notification_channels_status",
-      "value": "Clash Status"
-    },
-    {
-      "name": "i18n_notification_notifications_profile_update_failed_content",
-      "value": "%1$s."
-    },
-    {
-      "name": "i18n_notification_notifications_profile_update_failed_title",
-      "value": "%1$s Update Failed"
-    },
-    {
-      "name": "i18n_notification_notifications_profile_updated_content",
-      "value": "Profile %1$s update completed."
-    },
-    {
-      "name": "i18n_notification_notifications_profile_updated_title",
-      "value": "%1$s Updated"
-    },
-    {
-      "name": "i18n_notification_notifications_state_content",
-      "value": "%1$s↑ %2$s↓"
-    },
-    {
-      "name": "i18n_notification_notifications_state_large_content",
-      "value": "Direct: %1$s↑ %2$s↓\nProxy: %3$s↑ %4$s↓"
-    },
-    {
-      "name": "i18n_notification_notifications_state_no_profile",
-      "value": "No Profile"
-    },
-    {
-      "name": "i18n_notification_notifications_state_subtitle_idle",
-      "value": "Idle"
-    },
-    {
-      "name": "i18n_notification_notifications_state_subtitle_updating_profile",
-      "value": "Updating %1$d Profiles"
-    },
-    {
-      "name": "i18n_notification_notifications_state_subtitle_using_listeners",
-      "value": "Using %1$d Listeners"
-    },
-    {
-      "name": "i18n_notification_notifications_state_title",
-      "value": "%1$s"
-    },
-    {
-      "name": "i18n_notifier_items_close_app",
-      "value": "Quit App"
-    },
-    {
-      "name": "i18n_notifier_items_hide_app",
-      "value": "Hide App"
-    },
-    {
       "name": "i18n_notifier_items_show_app",
       "value": "Show App"
     },
@@ -325,10 +201,6 @@
       "value": "DNS Hijack"
     },
     {
-      "name": "i18n_overview_listeners_fields_fake_ip",
-      "value": "FakeIP"
-    },
-    {
       "name": "i18n_overview_listeners_fields_hosts",
       "value": "Hosts"
     },
@@ -351,10 +223,6 @@
     {
       "name": "i18n_overview_listeners_fields_udp",
       "value": "UDP"
-    },
-    {
-      "name": "i18n_overview_listeners_toasts_copied",
-      "value": "Copied"
     },
     {
       "name": "i18n_overview_listeners_types_dns",
@@ -387,14 +255,6 @@
     {
       "name": "i18n_overview_listeners_types_vpn",
       "value": "VPN"
-    },
-    {
-      "name": "i18n_overview_listeners_types_vpn_changed",
-      "value": "VPN (Changed)"
-    },
-    {
-      "name": "i18n_overview_logo_description",
-      "value": "Clash Logo"
     },
     {
       "name": "i18n_overview_name",
@@ -445,20 +305,8 @@
       "value": "Update"
     },
     {
-      "name": "i18n_overview_statistics_providers_update_proxy_failed",
-      "value": "Update proxy provider %1$s failed: %2$s"
-    },
-    {
-      "name": "i18n_overview_statistics_providers_update_rule_failed",
-      "value": "Update rule provider %1$s failed: %2$s"
-    },
-    {
       "name": "i18n_overview_statistics_providers_updated_at",
       "value": "Updated at %1$s"
-    },
-    {
-      "name": "i18n_overview_status_descriptions_error",
-      "value": "%1$s"
     },
     {
       "name": "i18n_overview_status_descriptions_idle",
@@ -521,20 +369,8 @@
       "value": "Cancel"
     },
     {
-      "name": "i18n_profiles_create_profile_error",
-      "value": "Error"
-    },
-    {
-      "name": "i18n_profiles_create_profile_file",
-      "value": "File"
-    },
-    {
       "name": "i18n_profiles_create_profile_link",
       "value": "Link"
-    },
-    {
-      "name": "i18n_profiles_create_profile_ok",
-      "value": "OK"
     },
     {
       "name": "i18n_profiles_create_profile_open",
@@ -637,10 +473,6 @@
       "value": "Name"
     },
     {
-      "name": "i18n_profiles_edit_profile_ok",
-      "value": "OK"
-    },
-    {
       "name": "i18n_profiles_edit_profile_open",
       "value": "Open"
     },
@@ -723,14 +555,6 @@
     {
       "name": "i18n_profiles_edit_profile_status_fetching_providers",
       "value": "Fetching providers (%1$d/%2$d)..."
-    },
-    {
-      "name": "i18n_profiles_edit_profile_status_save_profile",
-      "value": "Save Profile"
-    },
-    {
-      "name": "i18n_profiles_edit_profile_status_update_configuration",
-      "value": "Update Configuration"
     },
     {
       "name": "i18n_profiles_edit_profile_status_updating_configuration",
@@ -861,14 +685,6 @@
       "value": "Unable to update profile %1$s: %2$s."
     },
     {
-      "name": "i18n_profiles_status_update_profile_message",
-      "value": "Updating profile %1$s..."
-    },
-    {
-      "name": "i18n_profiles_status_update_profile_title",
-      "value": "Update Profile"
-    },
-    {
       "name": "i18n_profiles_updated_at_local",
       "value": "%1$s (Local)"
     },
@@ -909,16 +725,8 @@
       "value": "No Group"
     },
     {
-      "name": "i18n_proxy_proxy_item_delay",
-      "value": "%1$dms(%2$dms)"
-    },
-    {
       "name": "i18n_proxy_proxy_item_url_test",
       "value": "Url Test"
-    },
-    {
-      "name": "i18n_settings_app_app_auto_start_error",
-      "value": "Unable set auto start: %1$s"
     },
     {
       "name": "i18n_settings_app_app_auto_start_name",
@@ -1013,16 +821,8 @@
       "value": "Privileged"
     },
     {
-      "name": "i18n_settings_errors_install_run_as",
-      "value": "Unable to install RunAs: %1$s"
-    },
-    {
       "name": "i18n_settings_errors_set_listener_cfg",
       "value": "Unable to set listener configuration: %1$s"
-    },
-    {
-      "name": "i18n_settings_errors_uninstall_run_as",
-      "value": "Unable to uninstall RunAs: %1$s"
     },
     {
       "name": "i18n_settings_errors_update_fakeip",
@@ -1293,10 +1093,6 @@
       "value": "No application found."
     },
     {
-      "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_failed",
-      "value": "Unable to list the installed applications."
-    },
-    {
       "name": "i18n_settings_inbounds_vpn_access_control_packages_picker_hint",
       "value": "Enter the bundle name of an application."
     },
@@ -1365,34 +1161,6 @@
       "value": "Route Mode"
     },
     {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_domain",
-      "value": "Domain"
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_n",
-      "value": "Exclude %1$d hosts in system proxy."
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_one",
-      "value": "Exclude a host in system proxy."
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_summary_zero",
-      "value": "Not exclude any host in system proxy."
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_excludes_title",
-      "value": "System Proxy Excludes"
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_disable",
-      "value": "Not attach system proxy to VpnService."
-    },
-    {
-      "name": "i18n_settings_inbounds_vpn_system_proxy_summary_enable",
-      "value": "Attach system proxy to VpnService."
-    },
-    {
       "name": "i18n_settings_inbounds_vpn_system_proxy_title",
       "value": "System Proxy"
     },
@@ -1409,96 +1177,8 @@
       "value": "Running as normal user."
     },
     {
-      "name": "i18n_settings_launching_manage",
-      "value": "Manage"
-    },
-    {
       "name": "i18n_settings_launching_name",
       "value": "Launching"
-    },
-    {
-      "name": "i18n_settings_launching_runas_features_foss",
-      "value": "- RunAs required.\n- Auto configured System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
-    },
-    {
-      "name": "i18n_settings_launching_runas_features_premium",
-      "value": "- RunAs required.\n- Auto configured TUN and System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
-    },
-    {
-      "name": "i18n_settings_launching_runas_managing_desc",
-      "value": "RunAs is a built-in privileged permission elevator."
-    },
-    {
-      "name": "i18n_settings_launching_runas_managing_install",
-      "value": "Install"
-    },
-    {
-      "name": "i18n_settings_launching_runas_managing_installed",
-      "value": "Installed: %1$s"
-    },
-    {
-      "name": "i18n_settings_launching_runas_managing_uninstall",
-      "value": "Uninstall"
-    },
-    {
-      "name": "i18n_settings_launching_runas_name",
-      "value": "RunAs Mode"
-    },
-    {
-      "name": "i18n_settings_launching_runas_summary",
-      "value": "Running in RunAs."
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_features_foss",
-      "value": "- Shizuku or Sui required.\n- Root required.\n- Auto configured System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_features_premium",
-      "value": "- Shizuku or Sui required.\n- Root required.\n- Auto configured TUN and System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_desc",
-      "value": "Shizuku/Sui is a framework allow app access root convenient."
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_not_granted",
-      "value": "Not Granted"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_not_root",
-      "value": "Not Root"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_not_running",
-      "value": "Not Running"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_ok",
-      "value": "OK"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_request",
-      "value": "Request"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_state",
-      "value": "State: %1$s"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_managing_unsupported_version",
-      "value": "Unsupported Version"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_name",
-      "value": "Shizuku Mode"
-    },
-    {
-      "name": "i18n_settings_launching_shizuku_summary",
-      "value": "Running in Shizuku."
-    },
-    {
-      "name": "i18n_settings_launching_switch",
-      "value": "Switch"
     },
     {
       "name": "i18n_settings_name",
@@ -1701,36 +1381,12 @@
       "value": "Primary NameServers"
     },
     {
-      "name": "i18n_settings_preference_cancel",
-      "value": "Cancel"
-    },
-    {
       "name": "i18n_settings_preference_delete",
       "value": "Delete"
     },
     {
-      "name": "i18n_settings_preference_done",
-      "value": "Done"
-    },
-    {
       "name": "i18n_settings_preference_new_item",
       "value": "New Item"
-    },
-    {
-      "name": "i18n_settings_preference_ok",
-      "value": "OK"
-    },
-    {
-      "name": "i18n_settings_preference_value",
-      "value": "Value"
-    },
-    {
-      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_disable",
-      "value": "Not use proxy to download profile."
-    },
-    {
-      "name": "i18n_settings_profiles_updater_download_with_proxy_summary_enable",
-      "value": "Use proxy to download profile."
     },
     {
       "name": "i18n_settings_profiles_updater_download_with_proxy_title",
@@ -1777,14 +1433,6 @@
       "value": "Notify on Success"
     },
     {
-      "name": "i18n_settings_select_category",
-      "value": "Select a category"
-    },
-    {
-      "name": "i18n_startup_core_status_dead",
-      "value": "Clash Dead"
-    },
-    {
       "name": "i18n_startup_core_status_initializing",
       "value": "Clash Initializing"
     },
@@ -1797,24 +1445,8 @@
       "value": "Open BugReport"
     },
     {
-      "name": "i18n_startup_core_status_reset_launch_mode",
-      "value": "Reset Launch Mode"
-    },
-    {
-      "name": "i18n_startup_core_status_run_privileged_failed",
-      "value": "Run privileged failed."
-    },
-    {
       "name": "i18n_startup_core_status_start_failed",
       "value": "Clash Start Failed"
-    },
-    {
-      "name": "i18n_startup_fatal_error",
-      "value": "Fatal Error"
-    },
-    {
-      "name": "i18n_startup_running_on_unsupported_os",
-      "value": "Running on unsupported OS.\n\nSupported Desktop Environment:\n - Windows 10 (Build 17063+)\n - Linux (Gnome/KDE)\n\nMessage:\n%1$s"
     },
     {
       "name": "i18n_unit_bytes",
