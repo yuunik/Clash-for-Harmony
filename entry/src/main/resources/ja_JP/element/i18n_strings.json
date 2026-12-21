@@ -234,7 +234,7 @@
     },
     {
       "name": "i18n_notification_notifications_state_large_content",
-      "value": "直結: %1$s↑ %2$s↓\\nプロキシ: %3$s↑ %4$s↓"
+      "value": "直結: %1$s↑ %2$s↓\nプロキシ: %3$s↑ %4$s↓"
     },
     {
       "name": "i18n_notification_notifications_state_no_profile",
@@ -1398,7 +1398,7 @@
     },
     {
       "name": "i18n_settings_launching_basic_mode_features",
-      "value": "- すぐに使えます。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールは限定的にサポート。"
+      "value": "- すぐに使えます。\n- システムプロキシを自動設定。\n- HTTP/Socks5/Redirect プロキシを手動設定。\n- プロセスルールは限定的にサポート。"
     },
     {
       "name": "i18n_settings_launching_basic_mode_name",
@@ -1418,11 +1418,11 @@
     },
     {
       "name": "i18n_settings_launching_runas_features_foss",
-      "value": "- RunAs が必要です。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+      "value": "- RunAs が必要です。\n- システムプロキシを自動設定。\n- HTTP/Socks5/Redirect プロキシを手動設定。\n- プロセスルールをフルサポート。"
     },
     {
       "name": "i18n_settings_launching_runas_features_premium",
-      "value": "- RunAs が必要です。\\n- TUN とシステムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+      "value": "- RunAs が必要です。\n- TUN とシステムプロキシを自動設定。\n- HTTP/Socks5/Redirect プロキシを手動設定。\n- プロセスルールをフルサポート。"
     },
     {
       "name": "i18n_settings_launching_runas_managing_desc",
@@ -1450,11 +1450,11 @@
     },
     {
       "name": "i18n_settings_launching_shizuku_features_foss",
-      "value": "- Shizuku または Sui が必要です。\\n- Root が必要です。\\n- システムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+      "value": "- Shizuku または Sui が必要です。\n- Root が必要です。\n- システムプロキシを自動設定。\n- HTTP/Socks5/Redirect プロキシを手動設定。\n- プロセスルールをフルサポート。"
     },
     {
       "name": "i18n_settings_launching_shizuku_features_premium",
-      "value": "- Shizuku または Sui が必要です。\\n- Root が必要です。\\n- TUN とシステムプロキシを自動設定。\\n- HTTP/Socks5/Redirect プロキシを手動設定。\\n- プロセスルールをフルサポート。"
+      "value": "- Shizuku または Sui が必要です。\n- Root が必要です。\n- TUN とシステムプロキシを自動設定。\n- HTTP/Socks5/Redirect プロキシを手動設定。\n- プロセスルールをフルサポート。"
     },
     {
       "name": "i18n_settings_launching_shizuku_managing_desc",
@@ -1814,7 +1814,7 @@
     },
     {
       "name": "i18n_startup_running_on_unsupported_os",
-      "value": "対応していない OS で実行されています。\\n\\n対応デスクトップ環境:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\nメッセージ:\\n%1$s"
+      "value": "対応していない OS で実行されています。\n\n対応デスクトップ環境:\n - Windows 10 (Build 17063+)\n - Linux (Gnome/KDE)\n\nメッセージ:\n%1$s"
     },
     {
       "name": "i18n_unit_bytes",

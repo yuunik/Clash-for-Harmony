@@ -234,7 +234,7 @@
     },
     {
       "name": "i18n_notification_notifications_state_large_content",
-      "value": "Direct: %1$s↑ %2$s↓\\nProxy: %3$s↑ %4$s↓"
+      "value": "Direct: %1$s↑ %2$s↓\nProxy: %3$s↑ %4$s↓"
     },
     {
       "name": "i18n_notification_notifications_state_no_profile",
@@ -1398,7 +1398,7 @@
     },
     {
       "name": "i18n_settings_launching_basic_mode_features",
-      "value": "- Out of the box.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Limited process rules support."
+      "value": "- Out of the box.\n- Auto configured System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Limited process rules support."
     },
     {
       "name": "i18n_settings_launching_basic_mode_name",
@@ -1418,11 +1418,11 @@
     },
     {
       "name": "i18n_settings_launching_runas_features_foss",
-      "value": "- RunAs required.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+      "value": "- RunAs required.\n- Auto configured System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
     },
     {
       "name": "i18n_settings_launching_runas_features_premium",
-      "value": "- RunAs required.\\n- Auto configured TUN and System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+      "value": "- RunAs required.\n- Auto configured TUN and System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
     },
     {
       "name": "i18n_settings_launching_runas_managing_desc",
@@ -1450,11 +1450,11 @@
     },
     {
       "name": "i18n_settings_launching_shizuku_features_foss",
-      "value": "- Shizuku or Sui required.\\n- Root required.\\n- Auto configured System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+      "value": "- Shizuku or Sui required.\n- Root required.\n- Auto configured System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
     },
     {
       "name": "i18n_settings_launching_shizuku_features_premium",
-      "value": "- Shizuku or Sui required.\\n- Root required.\\n- Auto configured TUN and System Proxy.\\n- Manual configured HTTP/Socks5/Redirect proxy.\\n- Full process rules support."
+      "value": "- Shizuku or Sui required.\n- Root required.\n- Auto configured TUN and System Proxy.\n- Manual configured HTTP/Socks5/Redirect proxy.\n- Full process rules support."
     },
     {
       "name": "i18n_settings_launching_shizuku_managing_desc",
@@ -1814,7 +1814,7 @@
     },
     {
       "name": "i18n_startup_running_on_unsupported_os",
-      "value": "Running on unsupported OS.\\n\\nSupported Desktop Environment:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\nMessage:\\n%1$s"
+      "value": "Running on unsupported OS.\n\nSupported Desktop Environment:\n - Windows 10 (Build 17063+)\n - Linux (Gnome/KDE)\n\nMessage:\n%1$s"
     },
     {
       "name": "i18n_unit_bytes",

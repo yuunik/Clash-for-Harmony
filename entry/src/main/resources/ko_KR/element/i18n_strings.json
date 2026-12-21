@@ -234,7 +234,7 @@
     },
     {
       "name": "i18n_notification_notifications_state_large_content",
-      "value": "직접: %1$s↑ %2$s↓\\n프록시: %3$s↑ %4$s↓"
+      "value": "직접: %1$s↑ %2$s↓\n프록시: %3$s↑ %4$s↓"
     },
     {
       "name": "i18n_notification_notifications_state_no_profile",
@@ -1398,7 +1398,7 @@
     },
     {
       "name": "i18n_settings_launching_basic_mode_features",
-      "value": "- 간편하게 바로 사용 가능.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙은 제한적으로 지원."
+      "value": "- 간편하게 바로 사용 가능.\n- 시스템 프록시 자동 구성.\n- HTTP/Socks5/Redirect 프록시 수동 구성.\n- 프로세스 규칙은 제한적으로 지원."
     },
     {
       "name": "i18n_settings_launching_basic_mode_name",
@@ -1418,11 +1418,11 @@
     },
     {
       "name": "i18n_settings_launching_runas_features_foss",
-      "value": "- RunAs 필요.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+      "value": "- RunAs 필요.\n- 시스템 프록시 자동 구성.\n- HTTP/Socks5/Redirect 프록시 수동 구성.\n- 프로세스 규칙을 전체 지원."
     },
     {
       "name": "i18n_settings_launching_runas_features_premium",
-      "value": "- RunAs 필요.\\n- TUN 및 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+      "value": "- RunAs 필요.\n- TUN 및 시스템 프록시 자동 구성.\n- HTTP/Socks5/Redirect 프록시 수동 구성.\n- 프로세스 규칙을 전체 지원."
     },
     {
       "name": "i18n_settings_launching_runas_managing_desc",
@@ -1450,11 +1450,11 @@
     },
     {
       "name": "i18n_settings_launching_shizuku_features_foss",
-      "value": "- Shizuku 또는 Sui 필요.\\n- Root 필요.\\n- 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+      "value": "- Shizuku 또는 Sui 필요.\n- Root 필요.\n- 시스템 프록시 자동 구성.\n- HTTP/Socks5/Redirect 프록시 수동 구성.\n- 프로세스 규칙을 전체 지원."
     },
     {
       "name": "i18n_settings_launching_shizuku_features_premium",
-      "value": "- Shizuku 또는 Sui 필요.\\n- Root 필요.\\n- TUN 및 시스템 프록시 자동 구성.\\n- HTTP/Socks5/Redirect 프록시 수동 구성.\\n- 프로세스 규칙을 전체 지원."
+      "value": "- Shizuku 또는 Sui 필요.\n- Root 필요.\n- TUN 및 시스템 프록시 자동 구성.\n- HTTP/Socks5/Redirect 프록시 수동 구성.\n- 프로세스 규칙을 전체 지원."
     },
     {
       "name": "i18n_settings_launching_shizuku_managing_desc",
@@ -1814,7 +1814,7 @@
     },
     {
       "name": "i18n_startup_running_on_unsupported_os",
-      "value": "지원하지 않는 OS에서 실행 중입니다.\\n\\n지원 데스크톱 환경:\\n - Windows 10 (Build 17063+)\\n - Linux (Gnome/KDE)\\n\\n메시지:\\n%1$s"
+      "value": "지원하지 않는 OS에서 실행 중입니다.\n\n지원 데스크톱 환경:\n - Windows 10 (Build 17063+)\n - Linux (Gnome/KDE)\n\n메시지:\n%1$s"
     },
     {
       "name": "i18n_unit_bytes",
