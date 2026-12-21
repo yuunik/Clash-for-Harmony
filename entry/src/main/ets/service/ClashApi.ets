@@ -9,7 +9,7 @@ import {
   ClashListenerAll, ClashListenerConfig, ClashConnectionsCount, ClashTransmitBytes,
   ClashNetworkInterface, ClashNetworkOutbound, ClashResolver, ClashFakeIP, ClashHosts,
   ClashSessionSpec, ClashSessionResult, ClashSessionProviderAll, ClashSessionAttributes,
-  ClashSessionStoreStatus, ClashDelayResult
+  ClashSessionStoreStatus, ClashDelayResult, listenerRank
 } from '../model/ClashModels';
 
 /**
@@ -193,6 +193,10 @@ export class ClashApi implements CoreApi {
         });
       }
     }
+    // The response is a map, so its order is a walk of it, not a list the core
+    // decided on. Sorting here is what keeps the overview rows from moving.
+    result.sort((left: ClashListener, right: ClashListener) =>
+      listenerRank(left.type) - listenerRank(right.type));
     return result;
   }
 

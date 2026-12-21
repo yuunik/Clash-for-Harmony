@@ -15,7 +15,7 @@ import {
   ClashSessionAttributes, ClashSessionProviderAll, ClashSessionProviderDescriptor,
   ClashSessionSpec, ClashSessionStoreStatus, ClashSessionResult, ClashExecutorStatus,
   ClashExecutorStatusType,
-  ClashConnectionsCount, ClashTransmitBytes, ClashMode, ClashListenerType
+  ClashConnectionsCount, ClashTransmitBytes, ClashMode, ClashListenerType, idleListeners
 } from '../model/ClashModels';
 
 /**
@@ -56,16 +56,6 @@ interface LocalSession {
  * showing values that never took effect.
  */
 export class LocalCore implements CoreApi {
-  /**
-   * Listeners surfaced on the overview page, matching the reference client's
-   * empty state: the advanced system proxy / TUN / transparent proxy listeners
-   * are not registered until the core exposes them.
-   */
-  private static readonly OVERVIEW_LISTENERS: string[] = [
-    ClashListenerType.VPN, ClashListenerType.DNS, ClashListenerType.HTTP_SOCKS5,
-    ClashListenerType.REDIRECT, ClashListenerType.EXTERNAL_CONTROLLER
-  ];
-
   private context: common.Context | null = null;
   private sessions: Map<string, LocalSession> = new Map();
   private activeId: string = '';
@@ -128,9 +118,9 @@ export class LocalCore implements CoreApi {
   }
 
   async getListeners(): Promise<ClashListener[]> {
-    return LocalCore.OVERVIEW_LISTENERS.map((type: string): ClashListener => {
-      return { type: type, enabled: false, status: null };
-    });
+    // The same rows the running core reports, all off: a shorter list here is
+    // what used to make rows appear and disappear across a connect.
+    return idleListeners();
   }
 
   async setListenerEnabled(type: string, enabled: boolean): Promise<void> {

@@ -231,7 +231,9 @@ library is packaged.
 - HarmonyOS has no `protect(fd)` equivalent, so the kernel's outbound sockets are not excluded from the
   tunnel; the loopback control API stays reachable because it never leaves `127.0.0.1`.
 - Changing the active profile while connected does not reload the kernel; disconnect and connect again.
-- System proxy, redirect and transparent-proxy listeners report as unsupported.
+- System proxy, redirect and transparent-proxy listeners report as unsupported. The DNS and HTTP &
+  Socks5 listeners can be switched at runtime: mihomo is told to bind or unbind their sockets,
+  without reloading the configuration, so the tunnel keeps running either way.
 - Automatic profile updates run on a foreground timer: `@every <duration>`, `@daily`, `@weekly` and
   five-field cron expressions are evaluated once a minute while the app is alive, and a window missed
   while the app was away runs on the next launch. HarmonyOS gives an app no background slot for this,
@@ -272,9 +274,13 @@ library is packaged.
    later, and polling takes the status back over in the meantime.
 6. A kernel that stops answering turns the status card into an error state that shows the reason and
    offers **Open BugReport**.
-7. The listener list reports what the kernel opened. Only the VPN and TUN switches are interactive —
-   they are the same action as connect and disconnect — because mihomo cannot enable or disable a
-   listener at runtime; the remaining switches are read-only.
+7. The listener list reports what the kernel opened, always in the same order (VPN, system proxy,
+   TUN, DNS, HTTP & Socks5, redirect, transport proxy, external controller) and always with all
+   eight rows, because the card keeps its idle rows instead of emptying while the core is down.
+   The VPN and TUN switches are connect and disconnect; the DNS and HTTP & Socks5 switches bind and
+   unbind their sockets on the running kernel, so turning HTTP & Socks5 off closes the mixed port and
+   turning DNS off closes the resolver socket while the tun keeps resolving through the kernel. The
+   remaining four rows are off and state why this platform cannot offer them.
 8. The actions card opens the provider list (with per-provider subscription refresh), opens the
    service connectivity sheet, and clears the collected statistics.
 9. **Service connectivity** runs `GET /proxies/{group}/delay?url=…` on the kernel for each listed

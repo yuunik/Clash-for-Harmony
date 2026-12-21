@@ -143,6 +143,10 @@ type coreState struct {
 	// Digest of the profile bytes that were loaded, so a later edit on disk can
 	// be reported as "changes waiting to be applied".
 	loadedDigest string
+	// The mixed port and the DNS socket the overview switched off, kept so
+	// switching them back on restores that address instead of a default one.
+	offMixedPort int
+	offDNSListen string
 	adapter      *http.Server
 	proxy        http.Handler
 	cfg          *config.Config
@@ -604,13 +608,15 @@ func (s *coreState) handleListeners(writer http.ResponseWriter, request *http.Re
 	if s.cfg != nil {
 		inbound := s.cfg.General.Inbound
 		http5 = inbound.Port > 0 || inbound.SocksPort > 0 || inbound.MixedPort > 0
-		dns = s.cfg.DNS.Enable
+		dns = s.cfg.DNS.Enable && s.cfg.DNS.Listen != ""
 	}
 	running := s.running.Load()
 	views := listenersView{Listeners: map[string]listenerView{
-		"VPN":                {Enabled: running},
-		"SystemProxy":        {Enabled: false},
-		"TUN":                {Enabled: running},
+		"VPN":         {Enabled: running},
+		"SystemProxy": {Enabled: false},
+		"TUN":         {Enabled: running},
+		// A DNS server with no socket is a resolver only: the switch reports
+		// what is actually listening, not whether the profile asked for dns.
 		"DNS":                {Enabled: dns},
 		"HTTPSocks5":         {Enabled: http5},
 		"Redirect":           {Enabled: false},
@@ -644,16 +650,17 @@ type listenerPatch struct {
 	IPv6       *bool             `json:"ipv6"`
 }
 
-// handleListenerConfig serves `/listeners/{type}/config`.
+// handleListenerConfig routes `/listeners/{type}/config` and
+// `/listeners/{type}/enabled`.
 //
 // Only the listeners this build can actually change are writable. System proxy,
 // redirect and transparent proxy have no equivalent on this platform, and the
 // controller address is fixed by the app's own control channel, so those answer
-// 501 and the page greys them out instead of pretending an edit took effect.
+// 501 and the pages grey them out instead of pretending an edit took effect.
 func (s *coreState) handleListenerConfig(writer http.ResponseWriter, request *http.Request) {
 	rest := strings.TrimPrefix(request.URL.Path, "/listeners/")
 	parts := strings.Split(rest, "/")
-	if len(parts) != 2 || parts[1] != "config" {
+	if len(parts) != 2 {
 		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "unknown listener endpoint"})
 		return
 	}
@@ -663,14 +670,125 @@ func (s *coreState) handleListenerConfig(writer http.ResponseWriter, request *ht
 		return
 	}
 
-	switch request.Method {
-	case http.MethodGet:
-		s.readListenerConfig(writer, kind)
-	case http.MethodPatch:
-		s.writeListenerConfig(writer, request, kind)
+	switch parts[1] {
+	case "config":
+		switch request.Method {
+		case http.MethodGet:
+			s.readListenerConfig(writer, kind)
+		case http.MethodPatch:
+			s.writeListenerConfig(writer, request, kind)
+		default:
+			writeJSON(writer, http.StatusMethodNotAllowed, map[string]string{"message": "method not allowed"})
+		}
+	case "enabled":
+		s.writeListenerEnabled(writer, request, kind)
 	default:
-		writeJSON(writer, http.StatusMethodNotAllowed, map[string]string{"message": "method not allowed"})
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "unknown listener endpoint"})
 	}
+}
+
+// listenerEnabledPatch is the body of `PUT /listeners/{type}/enabled`.
+type listenerEnabledPatch struct {
+	Enabled *bool `json:"enabled"`
+}
+
+// writeListenerEnabled switches one listener on or off at runtime.
+//
+// This is the overview's switches: the mixed port and the DNS server socket are
+// bound and unbound for real, and the address that was switched off is kept so
+// switching it back on restores the same one. Everything else is answered with
+// the reason it cannot be switched, which the page shows instead of a switch
+// that quietly does nothing.
+func (s *coreState) writeListenerEnabled(writer http.ResponseWriter, request *http.Request, kind string) {
+	if request.Method != http.MethodPut {
+		writeJSON(writer, http.StatusMethodNotAllowed, map[string]string{"message": "method not allowed"})
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(request.Body, 1<<16))
+	if err != nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "cannot read the body"})
+		return
+	}
+	var patch listenerEnabledPatch
+	if err := json.Unmarshal(body, &patch); err != nil || patch.Enabled == nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": "invalid listener state"})
+		return
+	}
+	enabled := *patch.Enabled
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cfg == nil {
+		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "core not running"})
+		return
+	}
+
+	switch kind {
+	case "VPN", "TUN":
+		writeJSON(writer, http.StatusNotImplemented, map[string]string{
+			"message": "the tunnel is switched by the connection, not by its listener",
+		})
+		return
+	case "HTTPSocks5", "DNS":
+	default:
+		writeJSON(writer, http.StatusNotImplemented, map[string]string{
+			"message": kind + " cannot be switched on this platform",
+		})
+		return
+	}
+
+	document, err := s.document()
+	if err != nil {
+		writeJSON(writer, http.StatusInternalServerError, map[string]string{"message": err.Error()})
+		return
+	}
+
+	switch kind {
+	case "HTTPSocks5":
+		if enabled {
+			if intField(document, "mixed-port") == 0 {
+				port := s.offMixedPort
+				if port == 0 {
+					port = 7890
+				}
+				// One mixed port serves both protocols; leaving the http and socks
+				// ports set would bind a second listener as well.
+				document["mixed-port"] = port
+			}
+			document["port"] = 0
+			document["socks-port"] = 0
+		} else if port := intField(document, "mixed-port"); port > 0 {
+			s.offMixedPort = port
+			document["mixed-port"] = 0
+			document["port"] = 0
+			document["socks-port"] = 0
+		}
+	case "DNS":
+		dnsView := dnsSection(document)
+		listen, _ := dnsView["listen"].(string)
+		if enabled {
+			if listen == "" {
+				next := s.offDNSListen
+				if next == "" {
+					next = "127.0.0.1:1053"
+				}
+				dnsView["listen"] = next
+			}
+			dnsView["enable"] = true
+		} else if listen != "" {
+			// Only the socket closes. The resolver keeps running, because the
+			// tunnel asks it for every host name: taking it down would take the
+			// tunnel down with it.
+			s.offDNSListen = listen
+			delete(dnsView, "listen")
+		}
+	}
+
+	if err := s.applyDocument(document); err != nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": err.Error()})
+		return
+	}
+	writeJSON(writer, http.StatusOK, map[string]any{"type": kind, "enabled": enabled})
 }
 
 func (s *coreState) readListenerConfig(writer http.ResponseWriter, kind string) {
@@ -742,6 +860,11 @@ func (s *coreState) writeListenerConfig(writer http.ResponseWriter, request *htt
 		writeJSON(writer, http.StatusNotFound, map[string]string{"message": "core not running"})
 		return
 	}
+	document, err := s.document()
+	if err != nil {
+		writeJSON(writer, http.StatusInternalServerError, map[string]string{"message": err.Error()})
+		return
+	}
 
 	switch kind {
 	case "HTTPSocks5":
@@ -753,29 +876,34 @@ func (s *coreState) writeListenerConfig(writer http.ResponseWriter, request *htt
 			}
 			// One mixed port serves both protocols; leaving the http and socks
 			// ports set would keep the old listeners bound as well.
-			s.cfg.General.MixedPort = port
-			s.cfg.General.Port = 0
-			s.cfg.General.SocksPort = 0
+			document["mixed-port"] = port
+			document["port"] = 0
+			document["socks-port"] = 0
 		}
 		if patch.ListenAddr != nil {
-			s.cfg.General.BindAddress = strings.TrimSpace(*patch.ListenAddr)
+			document["bind-address"] = strings.TrimSpace(*patch.ListenAddr)
 		}
 		if patch.Users != nil {
-			s.cfg.General.Authentication = authEntries(patch.Users)
+			document["authentication"] = authEntries(patch.Users)
 		}
 	case "DNS":
+		dnsView := dnsSection(document)
 		if patch.ListenAt != nil {
 			listen := strings.TrimSpace(*patch.ListenAt)
-			s.cfg.DNS.Listen = listen
-			// An empty address is how the page turns the listener off; the kernel
-			// has no separate switch for it.
-			s.cfg.DNS.Enable = listen != ""
+			if listen == "" {
+				// An empty address closes the socket; the resolver stays up because
+				// the tunnel asks it for every host name.
+				delete(dnsView, "listen")
+			} else {
+				dnsView["listen"] = listen
+				dnsView["enable"] = true
+			}
 		}
 		if patch.IPv6 != nil {
-			s.cfg.DNS.IPv6 = *patch.IPv6
+			dnsView["ipv6"] = *patch.IPv6
 		}
 		if patch.UseHosts != nil {
-			s.cfg.DNS.UseHosts = *patch.UseHosts
+			dnsView["use-hosts"] = *patch.UseHosts
 		}
 	default:
 		writeJSON(writer, http.StatusNotImplemented, map[string]string{
@@ -784,9 +912,10 @@ func (s *coreState) writeListenerConfig(writer http.ResponseWriter, request *htt
 		return
 	}
 
-	// Applying the parsed configuration again is what rebinds the listeners; the
-	// process and the tunnel descriptor stay where they are.
-	executor.ApplyConfig(s.cfg, true)
+	if err := s.applyDocument(document); err != nil {
+		writeJSON(writer, http.StatusBadRequest, map[string]string{"message": err.Error()})
+		return
+	}
 	writeJSON(writer, http.StatusOK, map[string]string{"type": kind})
 }
 
@@ -931,6 +1060,46 @@ func dnsSection(document map[string]any) map[string]any {
 	created := map[string]any{}
 	document["dns"] = created
 	return created
+}
+
+// intField reads a numeric mapping entry, which yaml may hand back as any of
+// the integer widths.
+func intField(document map[string]any, key string) int {
+	switch value := document[key].(type) {
+	case int:
+		return value
+	case int64:
+		return int(value)
+	case float64:
+		return int(value)
+	default:
+		return 0
+	}
+}
+
+// applyDocument re-parses an edited overlay document, applies it and adopts the
+// result as the running configuration.
+//
+// It must never be replaced with "mutate the live config and apply it again":
+// the executor still owns the instance it is running, so a second apply of that
+// same object never returns and wedges every later request behind the mutex.
+func (s *coreState) applyDocument(document map[string]any) error {
+	raw, err := yaml.Marshal(document)
+	if err != nil {
+		return err
+	}
+	merged, err := buildConfig(raw, s.configPort+1, s.secret, s.tunFd)
+	if err != nil {
+		return err
+	}
+	cfg, err := config.Parse(merged)
+	if err != nil {
+		return err
+	}
+	executor.ApplyConfig(cfg, true)
+	s.cfg = cfg
+	s.raw = raw
+	return nil
 }
 
 func networkView(document map[string]any, kind string) any {
@@ -1100,22 +1269,7 @@ func (s *coreState) applyNetworkChange(kind string, body []byte) error {
 		return fmt.Errorf("%s cannot be configured on this platform", kind)
 	}
 
-	raw, err := yaml.Marshal(document)
-	if err != nil {
-		return err
-	}
-	merged, err := buildConfig(raw, s.configPort+1, s.secret, s.tunFd)
-	if err != nil {
-		return err
-	}
-	cfg, err := config.Parse(merged)
-	if err != nil {
-		return err
-	}
-	executor.ApplyConfig(cfg, true)
-	s.cfg = cfg
-	s.raw = raw
-	return nil
+	return s.applyDocument(document)
 }
 
 func (s *coreState) handleTraffic(writer http.ResponseWriter, request *http.Request) {

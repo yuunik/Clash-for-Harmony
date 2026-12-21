@@ -313,6 +313,65 @@ export struct Overview {
     }
   }
 
+  /**
+   * Only the two listeners the tunnel owns are switched from here. The rest are
+   * a read-out of the kernel's own configuration, and a switch that does nothing
+   * reads as broken, so each of those rows says where the setting lives.
+   */
+  /**
+   * The listeners the kernel can really switch: the two the tunnel owns - they
+   * are the connect button - plus the mixed port and the DNS socket, which the
+   * kernel binds and unbinds on request while it runs. Everything else has no
+   * equivalent on this platform.
+   */
+  private listenerSwitchable(type: string): boolean {
+    if (type === 'VPN' || type === 'TUN') {
+      return true;
+    }
+    return (type === 'DNS' || type === 'HTTPSocks5') && this.running;
+  }
+
+  /** Whether the row explains why it cannot be switched. */
+  private listenerNoteable(type: string): boolean {
+    return type === 'SystemProxy' || type === 'Redirect' || type === 'TransProxy'
+      || type === 'ExternalController';
+  }
+
+  /** Why a row cannot be switched, shown in place of a switch that does nothing. */
+  private listenerNote(type: string): ResourceStr {
+    switch (type) {
+      case 'SystemProxy':
+        return $r('app.string.i18n_settings_inbounds_unavailable_system_proxy');
+      case 'Redirect':
+        return $r('app.string.i18n_settings_inbounds_unavailable_redirect');
+      case 'TransProxy':
+        return $r('app.string.i18n_settings_inbounds_unavailable_trans_proxy');
+      default:
+        return $r('app.string.i18n_settings_inbounds_unavailable_external_controller');
+    }
+  }
+
+  /**
+   * The row key carries every value the row shows.
+   *
+   * ForEach reuses a row whose key it has seen, so a key made of the listener
+   * type alone freezes the switch at the value it was built with: the row never
+   * moves when the tunnel connects, and a tap on it lands on a control that is
+   * still reporting the old state.
+   */
+  private listenerKey(listener: ClashListener): string {
+    const status = listener.status;
+    let detail: string = '';
+    if (status !== undefined && status !== null) {
+      const users: string[] = status.users ?? [];
+      detail = `${status.listenAt ?? ''}|${status.secret ?? ''}|${users.length}` +
+        `|${status.dnsHijacked ? 1 : 0}|${status.routeInserted ? 1 : 0}` +
+        `|${status.boosted ? 1 : 0}|${status.ipv6 ? 1 : 0}|${status.useHosts ? 1 : 0}` +
+        `|${status.udp ? 1 : 0}`;
+    }
+    return `${listener.type}:${listener.enabled ? 1 : 0}:${detail}`;
+  }
+
   private booleanText(value: boolean | undefined): ResourceStr {
     if (value === undefined) {
       return $r('app.string.i18n_overview_listeners_field_values_unsupported');
@@ -323,9 +382,9 @@ export struct Overview {
   }
 
   /**
-   * Only the listeners the tunnel itself provides can be switched from here:
-   * turning the VPN or TUN listener on or off is the same action as connecting
-   * or disconnecting. The rest are reported by the kernel and stay read-only.
+   * Switching a listener is two different actions: the tunnel's own listeners
+   * follow the connection, and the kernel's socket listeners - the mixed port
+   * and the DNS server - are bound or unbound by the kernel itself.
    */
   private async toggleListener(type: string, enabled: boolean): Promise<void> {
     if (type === 'VPN' || type === 'TUN') {
@@ -658,15 +717,23 @@ export struct Overview {
             Toggle({ type: ToggleType.Switch, isOn: listener.enabled })
               .selectedColor(Theme.PRIMARY)
               .switchStyle({ unselectedColor: Theme.OUTLINE })
-              // The kernel does not switch a running listener on or off; only
-              // the tunnel's own listeners map to connect and disconnect.
-              .enabled(listener.type === 'VPN' || listener.type === 'TUN')
+              // The tunnel's own listeners follow the connection and the kernel
+              // binds its socket listeners on request; the rest have nothing to
+              // switch, so their row says why instead of pretending.
+              .enabled(this.listenerSwitchable(listener.type))
               .onChange((next: boolean) => {
                 this.toggleListener(listener.type, next);
               })
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+
+          if (this.listenerNoteable(listener.type)) {
+            Text(this.listenerNote(listener.type))
+              .fontSize(12)
+              .fontColor(Theme.ON_SURFACE_VARIANT)
+              .width('100%')
+          }
 
           if (listener.status !== undefined && listener.status !== null) {
             this.ListenerStatusRows(listener)
@@ -677,7 +744,7 @@ export struct Overview {
         .borderRadius(12)
         .backgroundColor(Theme.PRIMARY_CONTAINER)
         .alignItems(HorizontalAlign.Start)
-      }, (listener: ClashListener) => listener.type)
+      }, (listener: ClashListener) => this.listenerKey(listener))
     }
     .width('100%')
   }

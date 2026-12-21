@@ -128,6 +128,45 @@ export interface ClashListenerStatus {
   udp?: boolean;
 }
 
+/**
+ * The order the overview lists the listeners in, matching the reference client.
+ *
+ * The kernel answers `/listeners` with a map, a map has no order, and a
+ * re-encoded one arrives in whatever order it was walked: without a fixed order
+ * on this side the rows shuffle on every refresh.
+ */
+export const ClashListenerOrder: string[] = [
+  'VPN',
+  'SystemProxy',
+  'TUN',
+  'DNS',
+  'HTTPSocks5',
+  'Redirect',
+  'TransProxy',
+  'ExternalController'
+];
+
+/** Where a type sits in the overview; unknown types go last. */
+export function listenerRank(type: string): number {
+  const index: number = ClashListenerOrder.indexOf(type);
+  return index < 0 ? ClashListenerOrder.length : index;
+}
+
+/**
+ * One row per listener type, all off.
+ *
+ * `/listeners` answers from the running configuration, so it goes silent with
+ * the core. Seeding these rows is what keeps the overview section in place,
+ * instead of collapsing to nothing whenever the tunnel is down.
+ */
+export function idleListeners(): ClashListener[] {
+  const rows: ClashListener[] = [];
+  for (const type of ClashListenerOrder) {
+    rows.push({ type: type, enabled: false, status: null });
+  }
+  return rows;
+}
+
 export interface ClashAccessControlConfig {
   mode: string;
   packages: string[];

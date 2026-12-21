@@ -17,7 +17,7 @@ import {
   ClashConnectionsCount, ClashExecutorStatus, ClashExecutorStatusType, ClashGeneralConfig,
   ClashListener, ClashListenerConfig, ClashListenerType, ClashProfile, ClashProxy, ClashProxyType,
   ClashProvider, ClashTransmitBytes, ClashMode, ClashResolver, ClashFakeIP, ClashHosts,
-  ClashNetworkInterface, ClashNetworkOutbound
+  ClashNetworkInterface, ClashNetworkOutbound, idleListeners
 } from '../model/ClashModels';
 
 /** One frame of the core's `/events` stream. */
@@ -93,7 +93,7 @@ export class CoreService {
   snapshot: CoreSnapshot = {
     status: { type: 'Idle' },
     general: { mode: ClashMode.RULE },
-    listeners: [],
+    listeners: idleListeners(),
     traffic: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
     bandwidth: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
     connections: { now: 0, history: 0 }
@@ -299,6 +299,20 @@ export class CoreService {
    * The extension ability stops the kernel in `onDisconnect`, which runs before
    * the interface disappears, so the kernel never reads a closed descriptor.
    */
+  /**
+   * The listener rows of a stopped core: the same list, none of it live.
+   *
+   * Nothing is bound while the core is down, so every switch reports off and the
+   * per-listener detail rows go away with the kernel that produced them.
+   */
+  private offlineListeners(): ClashListener[] {
+    const rows: ClashListener[] = [];
+    for (const listener of this.snapshot.listeners) {
+      rows.push({ type: listener.type, enabled: false, status: null });
+    }
+    return rows.length > 0 ? rows : idleListeners();
+  }
+
   private async shutdown(): Promise<void> {
     this.stopPolling();
     this.stopEvents();
@@ -307,7 +321,10 @@ export class CoreService {
     this.snapshot = {
       status: { type: ClashExecutorStatusType.IDLE, profileId: this.snapshot.status.profileId ?? null },
       general: this.snapshot.general,
-      listeners: [],
+      // The rows describe the listeners the app can offer, not the live kernel,
+      // so they survive a disconnect. Clearing the list is what used to make the
+      // whole overview section vanish until the next connect.
+      listeners: this.offlineListeners(),
       traffic: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
       bandwidth: { up: 0, down: 0, directUp: 0, directDown: 0, proxyUp: 0, proxyDown: 0 },
       connections: { now: 0, history: 0 }
@@ -485,7 +502,7 @@ export class CoreService {
               error: err.message
             },
             general: this.snapshot.general,
-            listeners: [],
+            listeners: this.offlineListeners(),
             traffic: this.snapshot.traffic,
             bandwidth: this.snapshot.bandwidth,
             connections: this.snapshot.connections

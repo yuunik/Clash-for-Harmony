@@ -338,6 +338,33 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
 组头第二行与高亮同步；Idle 时为空态 `No Group`；点 Connect 后 1 秒内切到 Proxy 已能看到分组。
 `BUILD SUCCESSFUL`，ArkTS 告警仍为基线 12 条。
 
+## 首页监听器开关已做成真功能（真机验收）
+
+- 三个根因：
+  1. `CoreService.shutdown()` 把 `listeners` 清成空数组，断开后整段监听器卡消失，
+     且控制面已关，`refresh()` 永远拿不回来；
+  2. `LocalCore.OVERVIEW_LISTENERS` 只写死 5 类，而运行期内核 `/listeners` 返回 8 类，
+     连接前后行数不一致，看起来像"点了就消失"；
+  3. `ForEach` 的 key 只有 `listener.type`，ArkUI 复用行 → `Toggle({isOn})` 冻结在创建时的值，
+     所以运行中 VPN/TUN/DNS 明明开着却显示关、点了也没反应。
+- 修复：`ClashListenerOrder` / `listenerRank()` / `idleListeners()`（`model/ClashModels.ets`）
+  统一 8 类与顺序；`ClashApi.getListeners()` 按 rank 排序（内核 `/listeners` 是 Go map，
+  JSON 键序随机，不排序行会乱跳）；`CoreService` 初始快照与离线态都用 8 行全关；
+  `Overview.listenerKey()` 把 enabled 与 status 各字段拼进 key 强制重建行。
+- 内核新增 `PUT /listeners/{type}/enabled`：DNS 真正 bind/unbind 套接字
+  （关只删 `dns.listen`，resolver 必须继续跑，否则隧道断）、HTTP&Socks5 真正开合 mixed port；
+  VPN/TUN 返回 501（由连接/断开驱动）；其余四类返回平台不支持。
+- **绝不能把正在运行的 config 再 `executor.ApplyConfig` 一次**：第一版这么做，
+  PUT 直接 60s 超时并把内核写锁永久卡死。改为 overlay 文档路线
+  （`yaml.Marshal` → `buildConfig` → `config.Parse` → `ApplyConfig`），往返 78–184ms。
+  `writeListenerConfig`（设置 → Inbounds 的 PATCH）原先同一隐患，一并改掉。
+- 真机验证（Mate 60 Pro）：空闲态 8 行齐全、系统代理/Redirect/Transport Proxy/外部控制器
+  各带不可用原因；连接后 VPN/TUN/DNS/HTTP&Socks5 四个开关变蓝；
+  UI 关 DNS → 内核 `DNS.enabled=false`（隧道保持 Running，经 mixed port 取 204 正常），再开回 true；
+  UI 关 HTTP&Socks5 → 内核 false 且 17891 端口探测失败，开回后 204；
+  UI 关 TUN → 等同断开，内核进程退出、8 行仍在（不再消失）。
+- 行数/顺序/开关值三处都是真机截图核对过的，不是只看代码。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）
