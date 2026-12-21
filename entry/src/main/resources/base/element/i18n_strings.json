@@ -765,6 +765,50 @@
       "value": "Upload"
     },
     {
+      "name": "i18n_profiles_edit_profile_script_title",
+      "value": "Script"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_description",
+      "value": "Not attached, so Script mode stays unavailable"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached",
+      "value": "Attached, %1$d characters, takes effect on reconnect"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached_title",
+      "value": "Script (attached)"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_choose",
+      "value": "Choose"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_title",
+      "value": "View / edit the script"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_description",
+      "value": "Change the script in place"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_title",
+      "value": "Remove the script"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_description",
+      "value": "Script mode stays unavailable once removed"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove",
+      "value": "Remove"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_empty",
+      "value": "The script is empty"
+    },
+    {
       "name": "i18n_profiles_edit_profile_upload_config_description",
       "value": "Upload clash configuration from local file."
     },

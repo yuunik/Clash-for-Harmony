@@ -393,6 +393,31 @@ supported on all devices`，`BugReportCrypto` 10 条 + `CoreSecret` 2 条，加 
   芯片行 y 从 `[1505,1610]` 变到 `[1371,1476]`，固定坐标点到了行下方。改用
   `uitest dumpLayout` 当场取 bounds 后一次成功。
 
+## 远程订阅也能用脚本模式（外挂 script.js，真机验收）
+
+- 起因：脚本模式的唯一可用条件是 profile 自带 `script:`，而远程订阅每次刷新都会被服务端整份
+  覆盖成自己的 YAML，`script:` 根本挂不住，所以订阅用户永远看不到亮起的脚本芯片。
+- 内核：`scriptOf(configPath, profileID, raw)` 先读文档里的 `script:`（字符串或 `code:` 块），
+  读不到就去同一目录找 `<profileID>.script.js` 作为兜底；两者都没有才视为没有脚本。
+- App：`ProfileStorage` 增 `readScript/writeScript/removeScript`（侧车文件
+  `<files>/profiles/<id>.script.js`，删 profile 时一并清掉）；`CoreApi` 增
+  `getSessionScript/putSessionScript/deleteSessionScript`（HTTP 实现直接拒，profile 一直是
+  设备侧文件）；`LocalCore` 的 session 带 `script` 字段，`storeSession` 落盘时写侧车，
+  编辑已存 profile 则立即写穿。
+- 编辑页：`BasicPage` 在「上传配置文件」与「自动更新」之间加「脚本」行——
+  未挂载时显示"未挂载，脚本模式不可用" + **选择**；已挂载时换成"已挂载 %d 字符，重连后生效"，
+  并追加「查看 / 编辑脚本」（复用配置 sheet，标题改成"脚本"，可改可提交）与「移除脚本」。
+- 踩坑：`@Builder` 的参数是按值传的，同一个 ActionRow 在状态变化后不会被重建，描述文案会留在
+  旧值（第一版就是这样：明明挂上了还显示"未挂载"）。改为 `if (script.length === 0) … else …`
+  两个分支，状态翻转时整棵子树重建，两个方向都验证过。
+- 真机验证（Mate 60 Pro，远程 profile `update.glados-config`）：文件选择器过滤 `.js/.txt` 可用；
+  选 `clash-sidecar.js`（122 B）后沙箱出现 `600513b9-….script.js`，编辑页文案变
+  "已挂载 122 字符，重连后生效"，三个脚本行齐全；连接后内核日志
+  `[Script] loaded (122 bytes)`、`/general` = `{"mode":"script","script":true}`，
+  经 mixed port 的请求 `chains=DIRECT`，`blocked.example.com` 被脚本 `REJECT` → 502；
+  点「移除脚本」侧车文件消失、文案回到"未挂载"，重建连接后 `/general` = `script:false`、
+  模式回落到 `rule`（App 回放 script 被内核 400 拒掉，不报错也不影响代理）。
+
 ## 待验收（代码已写，缺验证手段）
 
 1. **代理页 1000 节点滚动流畅**（阶段 4 验收项）

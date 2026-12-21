@@ -765,6 +765,50 @@
       "value": "업로드"
     },
     {
+      "name": "i18n_profiles_edit_profile_script_title",
+      "value": "스크립트"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_description",
+      "value": "연결되지 않아 스크립트 모드를 사용할 수 없습니다"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached",
+      "value": "%1$d자 연결됨, 재연결 후 적용됩니다"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached_title",
+      "value": "스크립트 (연결됨)"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_choose",
+      "value": "선택"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_title",
+      "value": "스크립트 보기 / 편집"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_description",
+      "value": "스크립트를 직접 편집합니다"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_title",
+      "value": "스크립트 삭제"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_description",
+      "value": "삭제하면 스크립트 모드를 사용할 수 없습니다"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove",
+      "value": "삭제"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_empty",
+      "value": "스크립트가 비어 있습니다"
+    },
+    {
       "name": "i18n_profiles_edit_profile_upload_config_description",
       "value": "로컬 파일에서 Clash 설정을 업로드합니다."
     },

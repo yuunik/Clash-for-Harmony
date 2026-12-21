@@ -223,7 +223,7 @@ func ClashStartCore(configPath *C.char, profileID *C.char, apiPort C.int, secret
 	// The script mode lives in the tunnel package (see ohos/patches/mihomo), and
 	// a script that does not compile is a profile error, reported the same way an
 	// unparsable profile is.
-	if err := tunnel.SetScript(scriptOf(raw)); err != nil {
+	if err := tunnel.SetScript(scriptOf(path, profile, raw)); err != nil {
 		state.setError(fmt.Sprintf("invalid configuration: %v", err))
 		return 5
 	}
@@ -497,20 +497,32 @@ func digestOf(raw []byte) string {
 // scriptOf pulls the `script:` block out of the profile. Clash Premium accepted
 // it either as the code itself or as a block carrying a `code:` field, and
 // profiles in the wild use both shapes.
-func scriptOf(raw []byte) string {
+//
+// A remote subscription cannot carry the block at all — the provider rewrites the
+// document — so the app keeps a sidecar `<id>.script.js` next to the profile and
+// the kernel falls back to it when the document has nothing to say.
+func scriptOf(configPath string, profileID string, raw []byte) string {
 	document := struct {
 		Script any `yaml:"script"`
 	}{}
-	if err := yaml.Unmarshal(raw, &document); err != nil {
+	if err := yaml.Unmarshal(raw, &document); err == nil {
+		switch value := document.Script.(type) {
+		case string:
+			if len(value) > 0 {
+				return value
+			}
+		case map[string]any:
+			if code, ok := value["code"].(string); ok && len(code) > 0 {
+				return code
+			}
+		}
+	}
+	if len(profileID) == 0 {
 		return ""
 	}
-	switch value := document.Script.(type) {
-	case string:
-		return value
-	case map[string]any:
-		if code, ok := value["code"].(string); ok {
-			return code
-		}
+	sidecar := filepath.Join(filepath.Dir(configPath), profileID+".script.js")
+	if content, err := os.ReadFile(sidecar); err == nil {
+		return string(content)
 	}
 	return ""
 }

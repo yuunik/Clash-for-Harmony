@@ -52,6 +52,8 @@ export struct ProfileEditor {
   @State private configText: string = '';
   @State private showConfig: boolean = false;
   @State private configEditable: boolean = false;
+  @State private script: string = '';
+  @State private editingScript: boolean = false;
   @State private busy: boolean = false;
   @State private progressText: string = '';
 
@@ -76,6 +78,11 @@ export struct ProfileEditor {
       this.applyAutoUpdateExpr(attributes.updateExpr);
     } catch (error) {
       // The editor keeps its defaults when the session cannot be read.
+    }
+    try {
+      this.script = await this.core.store.getSessionScript(this.sessionId);
+    } catch (error) {
+      this.script = '';
     }
     await this.loadProviders();
   }
@@ -306,6 +313,10 @@ export struct ProfileEditor {
   }
 
   private async saveConfig(): Promise<void> {
+    if (this.editingScript) {
+      await this.saveScript();
+      return;
+    }
     try {
       this.busy = true;
       this.progressText = I18n.text(
@@ -337,6 +348,84 @@ export struct ProfileEditor {
       this.progressText = '';
       this.notifyError(
         $r('app.string.i18n_profiles_edit_profile_errors_update_config'),
+        ProfileFiles.describe(error));
+    }
+  }
+
+  // ---- Script -------------------------------------------------------------
+  //
+  // The script is a file of its own: a remote subscription rewrites the whole
+  // configuration on every refresh, so a `script:` block typed into it would be
+  // gone with the next update. The kernel reads `<id>.script.js` next to the
+  // profile when `script:` is absent, which is what makes the Script mode usable
+  // with a subscription.
+
+  private async pickScript(): Promise<void> {
+    try {
+      const context = this.getUIContext().getHostContext();
+      if (context === undefined) {
+        return;
+      }
+      const uri = await ProfileFiles.pickDocument(context as common.Context, ['.js', '.txt']);
+      if (uri.length === 0) {
+        return;
+      }
+      const content = await ProfileFiles.readText(uri);
+      if (content.trim().length === 0) {
+        this.notifyError(
+          $r('app.string.i18n_profiles_edit_profile_errors_upload_file'),
+          I18n.text($r('app.string.i18n_profiles_edit_profile_script_empty')));
+        return;
+      }
+      this.busy = true;
+      this.progressText = I18n.text(
+        $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
+      await this.core.store.putSessionScript(this.sessionId, content);
+      this.script = content;
+      this.busy = false;
+      this.progressText = '';
+    } catch (error) {
+      this.busy = false;
+      this.progressText = '';
+      this.notifyError(
+        $r('app.string.i18n_profiles_edit_profile_errors_upload_file'),
+        ProfileFiles.describe(error));
+    }
+  }
+
+  private openScript(): void {
+    this.configText = this.script;
+    this.configEditable = true;
+    this.editingScript = true;
+    this.showConfig = true;
+  }
+
+  private async saveScript(): Promise<void> {
+    try {
+      this.busy = true;
+      this.progressText = I18n.text(
+        $r('app.string.i18n_profiles_edit_profile_status_uploading_resource'));
+      await this.core.store.putSessionScript(this.sessionId, this.configText);
+      this.script = this.configText;
+      this.busy = false;
+      this.progressText = '';
+      this.showConfig = false;
+    } catch (error) {
+      this.busy = false;
+      this.progressText = '';
+      this.notifyError(
+        $r('app.string.i18n_profiles_edit_profile_errors_upload_file'),
+        ProfileFiles.describe(error));
+    }
+  }
+
+  private async removeScript(): Promise<void> {
+    try {
+      await this.core.store.deleteSessionScript(this.sessionId);
+      this.script = '';
+    } catch (error) {
+      this.notifyError(
+        $r('app.string.i18n_profiles_edit_profile_errors_upload_file'),
         ProfileFiles.describe(error));
     }
   }
@@ -510,6 +599,52 @@ export struct ProfileEditor {
           this.uploadConfig();
         }
       )
+
+      // A builder takes its arguments by value, so a row that survives the state
+      // change would keep the text it was built with. Each script state therefore
+      // gets its own branch, and flipping it swaps the whole subtree.
+      if (this.script.length === 0) {
+        this.ActionRow(
+          $r('app.string.i18n_profiles_edit_profile_script_title'),
+          $r('app.string.i18n_profiles_edit_profile_script_description'),
+          $r('app.string.i18n_profiles_edit_profile_script_choose'),
+          true,
+          () => {
+            this.pickScript();
+          }
+        )
+      } else {
+        this.ActionRow(
+          $r('app.string.i18n_profiles_edit_profile_script_attached_title'),
+          I18n.format(
+            $r('app.string.i18n_profiles_edit_profile_script_attached'), [this.script.length]),
+          $r('app.string.i18n_profiles_edit_profile_script_choose'),
+          true,
+          () => {
+            this.pickScript();
+          }
+        )
+
+        this.ActionRow(
+          $r('app.string.i18n_profiles_edit_profile_script_edit_title'),
+          $r('app.string.i18n_profiles_edit_profile_script_edit_description'),
+          $r('app.string.i18n_profiles_edit_profile_open'),
+          true,
+          () => {
+            this.openScript();
+          }
+        )
+
+        this.ActionRow(
+          $r('app.string.i18n_profiles_edit_profile_script_remove_title'),
+          $r('app.string.i18n_profiles_edit_profile_script_remove_description'),
+          $r('app.string.i18n_profiles_edit_profile_script_remove'),
+          true,
+          () => {
+            this.removeScript();
+          }
+        )
+      }
 
       Row() {
         Column({ space: 2 }) {
@@ -757,6 +892,7 @@ export struct ProfileEditor {
           .fontColor(Theme.ON_SURFACE)
           .onClick(() => {
             this.showConfig = false;
+            this.editingScript = false;
           })
 
         if (this.configEditable) {
@@ -840,7 +976,11 @@ export struct ProfileEditor {
     .bindSheet($$this.showConfig, this.ConfigSheet(), {
       height: '80%',
       showClose: true,
-      title: { title: $r('app.string.i18n_components_file_editor_view_file') }
+      title: {
+        title: this.editingScript
+          ? $r('app.string.i18n_profiles_edit_profile_script_title')
+          : $r('app.string.i18n_components_file_editor_view_file')
+      }
     })
   }
 }

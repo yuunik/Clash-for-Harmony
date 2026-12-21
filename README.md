@@ -279,7 +279,9 @@ library is packaged.
    reports that the profile has no script, because the kernel rejects `mode: script` outright.
    The script may be written as a single-line body (`script: <expressions>`) or as a block ending in
    `code: |`, and must define `function main(ctx)` returning a proxy name, `DIRECT` or `REJECT`.
-   An unknown name fails only that connection, with the kernel's message.
+   An unknown name fails only that connection, with the kernel's message. A profile whose own
+   document has no `script:` can still use the mode: the editor's **Script** row attaches a sidecar
+   file, which the kernel reads instead (see Profiles).
 7. The status card follows a server-sent event stream (`/events`) instead of being polled: the kernel
    pushes the executor state, the loaded profile and the mode whenever they change, and the periodic
    poll only carries the traffic counters. When the stream ends it is re-subscribed a few seconds
@@ -325,6 +327,12 @@ library is packaged.
 7. The auto-update expression set in the editor is evaluated once a minute: `@every 1h`, `@daily`,
    `@weekly` and cron lines all work, and a due profile with a remote URL is re-downloaded without
    asking (a missed window runs on the next launch).
+8. The editor's **Script** row attaches a JavaScript file to the profile: **Choose** picks a `.js` or
+   `.txt` file, **View / edit** opens it in the same sheet the configuration uses, and **Remove**
+   detaches it. The script is stored next to the profile (`<id>.script.js`) instead of inside its
+   YAML, because a remote subscription rewrites the whole document on refresh and would drop a
+   `script:` block with it. The kernel reads the sidecar when the document carries no `script:`, so a
+   subscription becomes usable with the Script mode; a change takes effect on the next reconnect.
 
 ### 3. Proxies
 

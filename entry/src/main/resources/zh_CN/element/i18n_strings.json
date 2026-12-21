@@ -765,6 +765,50 @@
       "value": "上传"
     },
     {
+      "name": "i18n_profiles_edit_profile_script_title",
+      "value": "脚本"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_description",
+      "value": "未挂载，脚本模式不可用"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached",
+      "value": "已挂载 %1$d 字符，重连后生效"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached_title",
+      "value": "脚本（已挂载）"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_choose",
+      "value": "选择"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_title",
+      "value": "查看 / 编辑脚本"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_description",
+      "value": "直接修改脚本内容"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_title",
+      "value": "移除脚本"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_description",
+      "value": "移除后脚本模式不可用"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove",
+      "value": "移除"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_empty",
+      "value": "脚本内容为空"
+    },
+    {
       "name": "i18n_profiles_edit_profile_upload_config_description",
       "value": "从本地上传 Clash 配置文件。"
     },

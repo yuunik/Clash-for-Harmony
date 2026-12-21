@@ -126,6 +126,50 @@ export class ProfileStorage {
     } catch (error) {
       // The file is already gone.
     }
+    ProfileStorage.removeScript(context, id);
+  }
+
+  /**
+   * Script sidecar of a profile, empty when none is attached.
+   *
+   * A remote subscription cannot carry a `script:` block — the provider rewrites
+   * the whole document on every refresh — so the script lives in its own file
+   * next to the profile and the kernel reads it when it starts.
+   */
+  readScript(context: common.Context, id: string): string {
+    const path = ProfileStorage.scriptPath(context, id);
+    try {
+      return ProfileStorage.readText(path);
+    } catch (error) {
+      return '';
+    }
+  }
+
+  /** Attaches a script to a profile, replacing the previous one. */
+  writeScript(context: common.Context, id: string, content: string): void {
+    const directory = ProfileStorage.directory(context);
+    try {
+      if (!fileIo.accessSync(directory)) {
+        fileIo.mkdirSync(directory, true);
+      }
+    } catch (error) {
+      // The write below reports a directory it cannot use.
+    }
+    ProfileStorage.writeText(ProfileStorage.scriptPath(context, id), content);
+  }
+
+  /** Detaches the script of a profile, if any. */
+  static removeScript(context: common.Context, id: string): void {
+    try {
+      fileIo.unlinkSync(ProfileStorage.scriptPath(context, id));
+    } catch (error) {
+      // No script was attached.
+    }
+  }
+
+  /** Absolute path of the script sidecar the kernel reads. */
+  static scriptPath(context: common.Context, id: string): string {
+    return `${ProfileStorage.directory(context)}/${id}.script.js`;
   }
 
   /** Returns the directory holding the profiles. */

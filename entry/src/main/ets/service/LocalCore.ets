@@ -42,6 +42,8 @@ interface LocalSession {
   attributes: ClashSessionAttributes;
   /** Uploaded file provider contents keyed by `type/name`. */
   providerFiles: Record<string, string>;
+  /** Script drafted in the session, empty when the profile has none. */
+  script: string;
 }
 
 /**
@@ -326,7 +328,10 @@ export class LocalCore implements CoreApi {
         remoteURL: url,
         updateExpr: ''
       },
-      providerFiles: {}
+      providerFiles: {},
+      script: sourceProfileId.length > 0
+        ? ProfileStorage.get().readScript(this.requireContext(), sourceProfileId)
+        : ''
     };
     this.sessions.set(sessionId, session);
     return { sessionId: sessionId };
@@ -394,6 +399,31 @@ export class LocalCore implements CoreApi {
     }
   }
 
+  async getSessionScript(id: string): Promise<string> {
+    const session = this.requireSession(id);
+    return session.script;
+  }
+
+  async putSessionScript(id: string, content: string): Promise<void> {
+    const session = this.requireSession(id);
+    session.script = content;
+    // Same rule as the configuration: a stored profile takes the script
+    // immediately, so a reconnect can pick it up without another edit.
+    if (session.sourceProfileId.length === 0) {
+      return;
+    }
+    ProfileStorage.get().writeScript(this.requireContext(), session.sourceProfileId, content);
+  }
+
+  async deleteSessionScript(id: string): Promise<void> {
+    const session = this.requireSession(id);
+    session.script = '';
+    if (session.sourceProfileId.length === 0) {
+      return;
+    }
+    ProfileStorage.removeScript(this.requireContext(), session.sourceProfileId);
+  }
+
   async getSessionProvider(id: string, type: string, name: string): Promise<string> {
     const session = this.requireSession(id);
     return session.providerFiles[`${type}/${name}`] ?? '';
@@ -431,6 +461,9 @@ export class LocalCore implements CoreApi {
       content: session.config
     };
     await ProfileStorage.get().put(this.requireContext(), stored);
+    if (session.script.length > 0) {
+      ProfileStorage.get().writeScript(this.requireContext(), profileId, session.script);
+    }
     // Providers live in the same document, so the single write persists them all.
     report('Completed', providers, providers);
     this.activeId = profileId;

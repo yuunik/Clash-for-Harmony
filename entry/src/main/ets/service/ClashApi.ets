@@ -3,6 +3,7 @@ import { util } from '@kit.ArkTS';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { CoreApi } from './CoreApi';
+import { CoreNotRunningError } from './CoreErrors';
 import {
   ClashProxy, ClashProxiesAll, ClashProvider, ClashProviderAll, ClashProfile, ClashProfileAll,
   ClashProfilesConfig, ClashExecutorStatus, ClashGeneralConfig, ClashListener,
@@ -433,6 +434,24 @@ export class ClashApi implements CoreApi {
       `/profiles/sessions/${ClashApi.encode(id)}/providers/${kind}/${ClashApi.encode(name)}`,
       content
     );
+  }
+
+  /**
+   * The kernels that answer over HTTP (the Android one, Clash Premium) keep the
+   * script inside their own profile store and have no endpoint for it, and this
+   * port always stores profiles on the device. Reaching these means a caller
+   * bypassed {@link CoreService.store}.
+   */
+  async getSessionScript(id: string): Promise<string> {
+    throw new CoreNotRunningError();
+  }
+
+  async putSessionScript(id: string, content: string): Promise<void> {
+    throw new CoreNotRunningError();
+  }
+
+  async deleteSessionScript(id: string): Promise<void> {
+    throw new CoreNotRunningError();
   }
 
   /**

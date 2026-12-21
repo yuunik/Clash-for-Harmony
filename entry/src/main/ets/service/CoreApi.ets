@@ -126,6 +126,20 @@ export interface CoreApi {
 
   putSessionConfig(id: string, content: string): Promise<void>;
 
+  /**
+   * Script attached to the session's profile, empty when there is none.
+   *
+   * The script is a file of its own rather than a key inside the configuration,
+   * because a remote subscription overwrites the whole document on refresh.
+   */
+  getSessionScript(id: string): Promise<string>;
+
+  /** Attaches or replaces the script of the session's profile. */
+  putSessionScript(id: string, content: string): Promise<void>;
+
+  /** Detaches the script of the session's profile. */
+  deleteSessionScript(id: string): Promise<void>;
+
   getSessionProvider(id: string, type: string, name: string): Promise<string>;
 
   putSessionProvider(id: string, type: string, name: string, content: string): Promise<void>;

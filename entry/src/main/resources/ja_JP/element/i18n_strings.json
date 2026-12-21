@@ -765,6 +765,50 @@
       "value": "アップロード"
     },
     {
+      "name": "i18n_profiles_edit_profile_script_title",
+      "value": "スクリプト"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_description",
+      "value": "未設定のため、スクリプトモードは使用できません"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached",
+      "value": "%1$d 文字を設定済み、再接続で反映されます"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_attached_title",
+      "value": "スクリプト（設定済み）"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_choose",
+      "value": "選択"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_title",
+      "value": "スクリプトを表示 / 編集"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_edit_description",
+      "value": "スクリプトを直接編集します"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_title",
+      "value": "スクリプトを削除"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove_description",
+      "value": "削除するとスクリプトモードは使用できません"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_remove",
+      "value": "削除"
+    },
+    {
+      "name": "i18n_profiles_edit_profile_script_empty",
+      "value": "スクリプトが空です"
+    },
+    {
       "name": "i18n_profiles_edit_profile_upload_config_description",
       "value": "ローカルファイルから Clash 設定をアップロードします。"
     },
