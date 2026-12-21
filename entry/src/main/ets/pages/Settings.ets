@@ -101,6 +101,7 @@ export struct Settings {
 
   // ---- Help / tools ------------------------------------------------------
   @State private diagnostics: boolean = false;
+  @State private showBugReportOptions: boolean = false;
 
   private core: CoreService = CoreService.get();
   private prefs: Preferences = Preferences.get();
@@ -1455,7 +1456,7 @@ export struct Settings {
         title: $r('app.string.i18n_settings_help_tools_bug_report_title'),
         summary: $r('app.string.i18n_settings_help_tools_bug_report_summary'),
         onTap: () => {
-          this.createBugReport();
+          this.showBugReportOptions = true;
         }
       })
 
@@ -1496,14 +1497,14 @@ export struct Settings {
     this.notifyError(I18n.text($r('app.string.i18n_components_clipboard_failed')));
   }
 
-  private async createBugReport(): Promise<void> {
+  private async createBugReport(encrypt: boolean): Promise<void> {
     try {
       const context = this.getUIContext().getHostContext();
       if (context === undefined) {
         return;
       }
       this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_saving')));
-      const uri = await BugReporter.create(context as common.Context);
+      const uri = await BugReporter.create(context as common.Context, encrypt);
       if (uri.length === 0) {
         this.notifySuccess(I18n.text($r('app.string.i18n_components_bug_report_cancelled')));
         return;
@@ -1518,6 +1519,36 @@ export struct Settings {
   }
 
   // ---- Navigation --------------------------------------------------------
+
+  /**
+   * Asks whether the report should be encrypted.
+   *
+   * The reference client shows both entries side by side; a plain text report is
+   * what a user falls back to when the crypto kit is unavailable, so the choice
+   * is offered instead of failing on a device that cannot encrypt.
+   */
+  @Builder
+  BugReportSheet() {
+    Column({ space: 2 }) {
+      LinkPreference({
+        title: $r('app.string.i18n_components_bug_report_create'),
+        onTap: () => {
+          this.showBugReportOptions = false;
+          this.createBugReport(true);
+        }
+      })
+
+      LinkPreference({
+        title: $r('app.string.i18n_components_bug_report_create_without_encrypt'),
+        onTap: () => {
+          this.showBugReportOptions = false;
+          this.createBugReport(false);
+        }
+      })
+    }
+    .width('100%')
+    .padding({ left: 16, right: 16, top: 8, bottom: 16 })
+  }
 
   @Builder
   PackagePickerSheet() {
@@ -1595,6 +1626,11 @@ export struct Settings {
       height: '85%',
       showClose: true,
       title: { title: $r('app.string.i18n_settings_inbounds_vpn_access_control_packages_picker_title') }
+    })
+    .bindSheet($$this.showBugReportOptions, this.BugReportSheet(), {
+      height: SheetSize.FIT_CONTENT,
+      showClose: true,
+      title: { title: $r('app.string.i18n_components_bug_report_title') }
     })
   }
 

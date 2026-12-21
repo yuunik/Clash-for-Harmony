@@ -16,12 +16,19 @@ import { ProfileFiles } from '../common/ProfileFiles';
 export class BugReporter {
   /**
    * Creates the report and lets the user pick the destination file.
+   *
+   * The reference client offers a plain text report for the case where the
+   * crypto kit refuses to run: a report that cannot be produced is worse than
+   * one the user has to read before sending, and the settings page asks which
+   * of the two is wanted instead of hiding the fallback.
    */
-  static async create(context: common.Context): Promise<string> {
+  static async create(context: common.Context, encrypt: boolean = true): Promise<string> {
     const content = await BugReporter.collect();
+    if (!encrypt) {
+      return BugReporter.save(context, content, 'clash-bugreport.txt');
+    }
     const encrypted = await BugReportCrypto.encrypt(content);
-    const uri = await BugReporter.save(context, encrypted);
-    return uri;
+    return BugReporter.save(context, encrypted, 'clash-bugreport.bin');
   }
 
   /** Collects the plain text report. */
@@ -82,10 +89,10 @@ export class BugReporter {
   }
 
   /** Lets the user pick a file and writes the report into it. */
-  private static async save(context: common.Context, content: Uint8Array): Promise<string> {
+  private static async save(context: common.Context, content: Uint8Array, fileName: string): Promise<string> {
     const pickerInstance = new picker.DocumentViewPicker(context);
     const options = new picker.DocumentSaveOptions();
-    options.newFileNames = ['clash-bugreport.bin'];
+    options.newFileNames = [fileName];
     const uris = await pickerInstance.save(options);
     if (uris.length === 0) {
       return '';
