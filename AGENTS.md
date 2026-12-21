@@ -93,6 +93,26 @@ Use the command above unless you have verified the wrapper actually runs.
 - Core or native changes: rebuild through `core_go/build.sh` (Go) or the CMake
   step respectively, and say whether the resulting library was refreshed.
 
+### Native lint
+
+`.clang-tidy` and `.clangd` carry the clang-tidy profile for the native bridge:
+the NAPI checks Huawei ships (`misc-napi-module-name`, `capi-version-validation`,
+…) plus a few upstream ones. It is not wired into the build, so run it by hand
+with DevEco's own clang-tidy:
+
+```powershell
+& 'F:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\native\llvm\bin\clang-tidy.exe' `
+  entry\src\main\cpp\clash_napi.cpp -- -x c++ -std=c++17 --target=aarch64-linux-ohos `
+  '-IF:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\native\sysroot\usr\include' `
+  '-IF:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\native\sysroot\usr\include\arm64-v8a' `
+  -Ientry\src\main\cpp -Ientry\src\main\cpp\include -Ientry\libs\arm64-v8a
+```
+
+`entry/libs/arm64-v8a/libclash_core.h` is generated, so build the kernel first or
+the run stops on a missing header. The baseline is zero warnings in user code;
+silence an unused NAPI callback parameter by commenting its name out
+(`napi_callback_info /*info*/`) rather than by dropping the check.
+
 ## README and docs
 
 - `README.md` is the public description: feature list, page/settings map, directory

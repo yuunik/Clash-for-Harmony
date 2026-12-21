@@ -66,21 +66,21 @@ static napi_value StartCore(napi_env env, napi_callback_info info) {
     return code;
 }
 
-static napi_value StopCore(napi_env env, napi_callback_info info) {
+static napi_value StopCore(napi_env env, napi_callback_info /*info*/) {
     int32_t result = ClashStopCore();
     napi_value code;
     napi_create_int32(env, result, &code);
     return code;
 }
 
-static napi_value IsCoreRunning(napi_env env, napi_callback_info info) {
+static napi_value IsCoreRunning(napi_env env, napi_callback_info /*info*/) {
     int32_t running_code = ClashIsRunning();
     napi_value running;
     napi_get_boolean(env, running_code == 1, &running);
     return running;
 }
 
-static napi_value LastError(napi_env env, napi_callback_info info) {
+static napi_value LastError(napi_env env, napi_callback_info /*info*/) {
     char* reason = ClashLastError();
     napi_value message;
     napi_create_string_utf8(env, reason == nullptr ? "" : reason, NAPI_AUTO_LENGTH, &message);
